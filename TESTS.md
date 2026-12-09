@@ -4,7 +4,7 @@ Run every check after each change: `sh tests/run-all.sh` (build, plain checks, e
 The checks themselves live in `tests/checks.mjs` and `tests/browser.cjs`; this file is the human-readable record.
 
 ## Latest full run
-2026-12-09 (home screen): ALL CHECKS PASS — 54/54 plain checks, 1,051/1,051 engine-vs-v1, safety, 54/54 browser (phone + desktop).
+2026-12-09 (card window): ALL CHECKS PASS — 54/54 plain checks, 1,051/1,051 engine-vs-v1, safety, 118/118 browser (phone + desktop). Browser checks now run over a local web server so prices.json loads like on the real site.
 
 Re-run every line after each change. Sizes: **phone 390×844**, **desktop 1440×900**.
 Mark each run with the date. A screen is "finished" only after Z signs it off.
@@ -48,5 +48,24 @@ Each screen gets its own section here: buttons, back, refresh, pop-ups, phone an
 | Back on a screen with nothing behind it goes home, never off the app | 2026-12-09 | ✓ both |
 | Moving around home writes no saved data | 2026-12-09 | ✓ both |
 | Every word has a casual and a formal version; never "loops" / "wish list" | 2026-12-09 | ✓ |
+
+### Card window + all versions & prices (built 2026-12-09, waiting on Z's sign-off)
+Opens over any screen; for now reachable with an address ending `#card=OP05-119` until search is built.
+| Check (phone + desktop) | Last run | Result |
+|---|---|---|
+| #card=ID opens that card's window over the current screen | 2026-12-09 | ✓ both |
+| Shows cost/life, power, counter, color, type, attribute | 2026-12-09 | ✓ both |
+| Shows the TCGplayer price for the picked art | 2026-12-09 | ✓ both |
+| Shows every art with its price (or name) underneath | 2026-12-09 | ✓ both |
+| Tapping an art switches the big picture; refresh keeps that art | 2026-12-09 | ✓ both |
+| Tapping the picture or the price opens "all versions & prices" on top | 2026-12-09 | ✓ both |
+| Prices pop-up lists every TCGplayer version, cheapest first, each linking to its TCGplayer page, with the prices' date | 2026-12-09 | ✓ both |
+| Refresh keeps both pop-ups open | 2026-12-09 | ✓ both |
+| Back/swipe and the back arrow close only the top pop-up; Escape too | 2026-12-09 | ✓ both |
+| × in the prices pop-up closes both; × on the card window closes only it | 2026-12-09 | ✓ both |
+| "add to deck" opens the library; back returns to the still-open card window | 2026-12-09 | ✓ both |
+| Banned / rotated out / pair ban: soft see-through tag, top-center of the picture, plus a line saying why | 2026-12-09 | ✓ both |
+| Legal cards show no tag; leaders show life and "build a deck" | 2026-12-09 | ✓ both |
+| Nothing spills off the side | 2026-12-09 | ✓ both |
 
 Screens not built yet (search, create new, library, account) show a "being rebuilt" page with a working back arrow.

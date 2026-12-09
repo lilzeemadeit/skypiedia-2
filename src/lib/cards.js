@@ -1,0 +1,28 @@
+/* Card helpers shared by every screen that shows cards: pictures, status tags (banned, rotated out, pair ban),
+   stat lines and TCGplayer prices. Prices come from prices.json (daily job), read relative to the page. */
+const cardImg=v=>{const p=E.tcgPid(v);return p?`https://tcgplayer-cdn.tcgplayer.com/product/${p}_200w.jpg`:CONFIG.cardImg+encodeURIComponent(String(v).split('@')[0])};
+const tcgImg=pid=>`https://tcgplayer-cdn.tcgplayer.com/product/${pid}_200w.jpg`;
+const tcgUrl=pid=>`https://www.tcgplayer.com/product/${pid}`;
+const tcgSearchUrl=c=>`https://www.tcgplayer.com/search/one-piece-card-game/product?q=${encodeURIComponent(c.name+' '+c.id)}`;
+/* if a picture can't load, show the soft card-shaped placeholder instead of a broken-image icon */
+const NOIMG="this.classList.add('noimg')";
+const money=n=>n==null?'':'$'+(+n).toFixed(2);
+/* why a card can't go in a legal deck, or null. Tags are soft and sit top-center on pictures. */
+function cardStatus(c){
+  if(E.BANNED.has(c.id))return {key:'banned',tag:W('stBanned'),why:W('stBannedWhy')};
+  if(!E.legal(c))return {key:'rotated',tag:W('stRotated'),why:W('stRotatedWhy')};
+  const pair=E.PAIRS.find(p=>p.includes(c.id));
+  if(pair){const o=E.BY[pair[0]===c.id?pair[1]:pair[0]];return {key:'pair',tag:W('stPair'),why:W('stPairWhy',o?o.name+' ('+o.id+')':'')}}
+  return null;
+}
+const statusTag=c=>{const s=cardStatus(c);return s?`<span class="stag st-${s.key}">${esc(s.tag)}</span>`:''};
+/* prices: loaded once, then every screen redraws with them */
+const PRICES={P:null,loading:null,failed:false,
+  load(){if(this.P||this.loading)return this.loading;
+    this.loading=fetch(CONFIG.pricesUrl,{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{this.P=j;nav.redraw()}).catch(()=>{this.failed=true;nav.redraw()});
+    return this.loading},
+  of(k){return this.P?E.priceOf(this.P,k):null},
+  /* every TCGplayer listing of a card, cheapest first: [productId, name, price, set] */
+  all(cid){const cs=(this.P&&this.P.c&&this.P.c[cid])||[];return [...cs].sort((a,b)=>(a[2]??1e9)-(b[2]??1e9))},
+  cheapest(cid){const a=this.all(cid).find(x=>x[2]!=null);return a?a[2]:null},
+};
