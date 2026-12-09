@@ -1,0 +1,25 @@
+/* Skypiedia 2 — settings in one place.
+   Storage keys all start with "skypiedia2." so this app never reads or overwrites Skypiedia 1's saved data
+   (both sites live on the same web address while we build).
+   No web address of the site itself appears anywhere: prices.json and extras.json are read relative to the page,
+   so the app works the same at its current address or on Z's own domain later. */
+const CONFIG={
+  appName:'Skypiedia',
+  keys:{
+    state:'skypiedia2.v1',        // decks, lists, collection, settings
+    auth:'skypiedia2.auth',       // sign-in session
+    defTheme:'skypiedia2.deftheme',
+    prices:'skypiedia2.prices',
+    added:'skypiedia2.added',     // admin-approved extra arts
+    extras:'skypiedia2.extras',
+    extrasT:'skypiedia2.extras.t',
+    nav:'skypiedia2.nav',         // sessionStorage: where you are, so refresh keeps your place
+  },
+  // Supabase project "skypiedia" (ref bqprvejfkspwboofazfh). Never the Bounty Board project.
+  supabaseUrl:'https://bqprvejfkspwboofazfh.supabase.co',
+  supabaseKey:'sb_publishable_enxIyUcAcw1cap32C-5yyw_rH5Gkpr7',
+  // written by the daily price job into the repo root, served next to index.html
+  pricesUrl:'prices.json',
+  extrasUrl:'extras.json',
+};
+CONFIG.cardImg=CONFIG.supabaseUrl+'/functions/v1/card-img?id=';

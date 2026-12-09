@@ -1,0 +1,7 @@
+/* Placeholder until the home screen design is approved. */
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:Inter,system-ui,-apple-system,sans-serif;background:#0f1724;color:#fff;-webkit-font-smoothing:antialiased}
+#app{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px}
+.wip{max-width:420px;text-align:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:24px;padding:28px}
+.wip h1{margin:0 0 6px;font-size:28px;font-weight:800}.wip p{margin:6px 0;opacity:.75;line-height:1.5}
+.wip .ok{display:inline-block;margin-top:12px;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.12);font-size:13px}
