@@ -4,8 +4,8 @@ import os, time, glob
 SRC = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(SRC)
 r = lambda f: open(os.path.join(SRC, f), encoding='utf-8').read()
-# one file per screen: every src/screens/*.js is included, then start-up runs
-SCRIPTS = ['config.js', 'engine.js', 'app.js'] + sorted(os.path.relpath(f, SRC) for f in glob.glob(os.path.join(SRC, 'screens', '*.js')))
+# shared helpers in src/lib/*.js, then one file per screen (src/screens/*.js), then start-up runs
+SCRIPTS = ['config.js', 'engine.js', 'app.js'] + sorted(os.path.relpath(f, SRC) for f in glob.glob(os.path.join(SRC, 'lib', '*.js'))) + sorted(os.path.relpath(f, SRC) for f in glob.glob(os.path.join(SRC, 'screens', '*.js')))
 stamp = time.strftime('%b %d %H:%M UTC', time.gmtime())
 html = '''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer">

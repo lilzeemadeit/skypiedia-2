@@ -75,13 +75,22 @@ check('The price job runs every day', () => /cron: '43 21 \* \* \*'/.test(read('
 check('The price job has saved prices in the last 3 days', () => { const d = new Date(P.asOf + ' UTC'); const days = (Date.now() - d) / 864e5; return [days < 3, P.asOf]; });
 
 // ---- safety ----
-const src = ['src/config.js', 'src/engine.js', 'src/app.js', ...fs.readdirSync(path.join(ROOT, 'src/screens')).map(f => 'src/screens/' + f)].map(f => [f, read(f)]);
+const src = ['src/config.js', 'src/engine.js', 'src/app.js', ...fs.readdirSync(path.join(ROOT, 'src/lib')).map(f => 'src/lib/' + f), ...fs.readdirSync(path.join(ROOT, 'src/screens')).map(f => 'src/screens/' + f)].map(f => [f, read(f)]);
 check('Every saved-data key starts with skypiedia2. (never the old app\'s keys)', () => { const bad = src.filter(([, t]) => /['"`]skypiedia\.[a-z]/.test(t)).map(([f]) => f); return [bad.length === 0, bad.join(', ')]; });
 check('The site\'s own web address isn\'t written into the app', () => { const bad = src.filter(([, t]) => /github\.io|raw\.githubusercontent\.com/.test(t)).map(([f]) => f); return [bad.length === 0, bad.join(', ')]; });
 check('Nothing points at the Bounty Board database', () => { const all = [...src, ['tools/prices.py', read('tools/prices.py')], ['.github/workflows/prices.yml', read('.github/workflows/prices.yml')]]; const bad = all.filter(([, t]) => t.includes('ebsgqefxokkgihfjrvvh')).map(([f]) => f); return [bad.length === 0, bad.join(', ')]; });
 check('Card pictures come from the Skypiedia 2 database', () => /bqprvejfkspwboofazfh/.test(read('src/config.js')));
-check('index.html is rebuilt from the current files', () => { const h = read('index.html'); return src.every(([f, t]) => f === 'src/app.js' || f.startsWith('src/screens/') || f === 'src/config.js' || f === 'src/engine.js' ? h.includes(t.trim().split('\n').slice(-1)[0]) : true); });
+check('index.html is rebuilt from the current files', () => { const h = read('index.html'); return src.every(([f, t]) => f === 'src/app.js' || f.startsWith('src/screens/') || f.startsWith('src/lib/') || f === 'src/config.js' || f === 'src/engine.js' ? h.includes(t.trim().split('\n').slice(-1)[0]) : true); });
+check('No shared helper file is longer than 300 lines (small helpers, not a second giant file)', () => { const big = src.filter(([f, t]) => f.startsWith('src/lib/') && t.split('\n').length > 300).map(([f]) => f); return [big.length === 0, big.join(', ')]; });
 check('No screen file is longer than 600 lines (one file per screen, no giant files)', () => { const big = src.filter(([f, t]) => f.startsWith('src/screens/') && t.split('\n').length > 600).map(([f]) => f); return [big.length === 0, big.join(', ')]; });
+
+// ---- words (both wording styles) ----
+const wordsSrc = read('src/lib/words.js');
+const WORDS = new Function('store', wordsSrc + '; return WORDS;')({ get: () => ({}) });
+check('Every word in the words file has a casual and a formal version', () => { const bad = Object.entries(WORDS).filter(([, v]) => !Array.isArray(v) || v.length !== 2 || !v[0] || !v[1]).map(([k]) => k); return [bad.length === 0, bad.join(', ')]; });
+check('The app never says "loops" or "wish list" (just "lists")', () => { const bad = Object.entries(WORDS).filter(([, v]) => v.some(x => typeof x === 'string' && /loops?|wish ?list/i.test(x))).map(([k]) => k); return [bad.length === 0, bad.join(', ')]; });
+check('Home counts read "1 deck · 2 lists" (singular and plural right)', () => WORDS.libCount[0](1, 2) === '1 deck · 2 lists' && WORDS.libCount[1](0, 1) === '0 decks · 1 list');
+check('Every screen file registers itself in SCREENS', () => { const bad = src.filter(([f, t]) => f.startsWith('src/screens/') && !/SCREENS\.[a-z]\w*\s*=/.test(t)).map(([f]) => f); return [bad.length === 0, bad.join(', ')]; });
 
 const pass = results.filter(r => r.ok).length;
 for (const r of results) console.log(`${r.ok ? '✓' : '✗'} ${r.name}${r.note ? '  (' + r.note + ')' : ''}`);

@@ -17,7 +17,34 @@ const results=[];const check=(name,ok,note)=>results.push({name,ok:!!ok,note});
     check(`Only skypiedia2.* keys are added on ${nm}`,keys.every(k=>k==='skypiedia.v1'||k.startsWith('skypiedia2.')),keys.join(', '));
     const over=await p.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth);check(`Nothing spills off the side on ${nm}`,!over);
     await p.reload();await p.waitForTimeout(400);check(`Refresh shows the page again on ${nm}`,(await p.textContent('#app')).trim().length>0);
-    await p.screenshot({path:path.join(__dirname,'shots',nm+'.png')});await p.close()}
+    // ---- home ----
+    const scr=()=>p.getAttribute('#app','data-screen');
+    const t=async sel=>((await p.textContent(sel))||'').trim();
+    check(`Home is the first screen on ${nm}`,(await scr())==='home');
+    check(`Home shows "search cards", "create new" and "your library" on ${nm}`,/search cards/.test(await t('#go-search'))&&/create new/.test(await t('#go-create'))&&/your library/.test(await t('#go-library')));
+    check(`The name pill reads "sign in" when signed out on ${nm}`,(await t('#namepill'))==='sign in');
+    check(`Your library counts "0 decks · 0 lists" on a fresh start on ${nm}`,/0 decks · 0 lists/.test(await t('#go-library')));
+    const fits=await p.evaluate(()=>['#go-search','#go-create','#go-library','#namepill'].every(s=>{const r=document.querySelector(s).getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight}));
+    check(`All home buttons fit on screen without scrolling on ${nm}`,fits);
+    await p.screenshot({path:path.join(__dirname,'shots',nm+'.png')});
+    for(const [id,name] of [['#go-search','search'],['#go-create','create'],['#go-library','library'],['#namepill','account']]){
+      await p.click(id);await p.waitForTimeout(150);
+      check(`Tapping ${id.slice(1)} opens the ${name} screen on ${nm}`,(await scr())==='soon'&&(await p.evaluate(()=>history.state.name))===name);
+      await p.reload();await p.waitForTimeout(400);
+      check(`Refresh on the ${name} screen stays there on ${nm}`,(await p.evaluate(()=>history.state.name))===name);
+      await p.click('[data-back]');await p.waitForTimeout(200);
+      check(`The back arrow on ${name} returns home on ${nm}`,(await scr())==='home');
+    }
+    await p.click('#go-search');await p.waitForTimeout(150);await p.goBack();await p.waitForTimeout(200);
+    check(`Browser back (or swipe) from search returns home on ${nm}`,(await scr())==='home');
+    await p.goForward();await p.waitForTimeout(200);
+    check(`Browser forward goes to search again on ${nm}`,(await p.evaluate(()=>history.state.name))==='search');
+    await p.evaluate(()=>{history.replaceState({name:'library',params:{},depth:0},'');});await p.reload();await p.waitForTimeout(400);
+    await p.click('[data-back]');await p.waitForTimeout(200);
+    check(`Back on a screen with nothing behind it goes home (never off the app) on ${nm}`,(await scr())==='home');
+    const keys2=await p.evaluate(()=>Object.keys(localStorage));
+    check(`Moving around home writes no saved data on ${nm}`,keys2.every(k=>k==='skypiedia.v1'),keys2.join(', '));
+    await p.close()}
   await b.close();
   for(const r of results)console.log(`${r.ok?'✓':'✗'} ${r.name}${r.note?'  ('+r.note+')':''}`);
   const pass=results.filter(r=>r.ok).length;console.log(`\n${pass} of ${results.length} browser checks pass`);process.exit(pass===results.length?0:1)})();
