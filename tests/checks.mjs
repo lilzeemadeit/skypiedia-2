@@ -1,0 +1,89 @@
+// Skypiedia 2 — plain checks. Every check is one sentence that must stay true.
+// Add a check for every new thing we build. Never weaken a check to make it pass:
+// if a check is wrong, change it on purpose and say why in the commit.
+// Run everything with: sh tests/run-all.sh
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const ROOT = path.join(path.dirname(new URL(import.meta.url).pathname), '..');
+const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const dataSrc = read('src/data.js');
+const DATA = JSON.parse(dataSrc.slice(dataSrc.indexOf('{'), dataSrc.lastIndexOf('}') + 1));
+const { makeEngine } = require(path.join(ROOT, 'src/engine.js'));
+const E = makeEngine(DATA);
+
+const results = [];
+const check = (name, fn) => { let ok = false, note = ''; try { const r = fn(); ok = r === true || (Array.isArray(r) && r[0] === true); if (Array.isArray(r)) note = r[1] || ''; } catch (e) { note = 'error: ' + e.message; } results.push({ name, ok, note }); };
+const search = (typed, opts = {}) => { const s = E.newS(); Object.assign(s, opts); if (typed) E.applyTyped(s, typed); return E.runSearch(s, opts.sort); };
+const n = x => x.toLocaleString('en-US');
+
+// ---- card data ----
+check('The card data has 2,969 cards', () => [E.CARDS.length === 2969, n(E.CARDS.length)]);
+check('The card data has more than 5,000 versions (alt arts, reprints)', () => { const v = E.CARDS.reduce((a, c) => a + c.ver.length, 0); return [v > 5000, n(v)]; });
+check('Every card has a number, name and card type', () => E.CARDS.every(c => c.id && c.name && ['Leader', 'Character', 'Event', 'Stage'].includes(c.cat)));
+check('OP-18 is in the card data (newest set)', () => E.SETS.includes('OP-18'));
+
+// ---- search ----
+check('Searching "has:Rush" returns more than 50 cards', () => { const r = search('has:Rush'); return [r.length > 50, n(r.length) + ' cards']; });
+check('Every card found by "has:Rush" really has Rush', () => search('has:Rush').every(c => c.has.includes('Rush')));
+check('Searching "has:Blocker" returns more than 100 cards', () => { const r = search('has:Blocker'); return [r.length > 100, n(r.length) + ' cards']; });
+check('Searching "type:Revolutionary Army" finds only Revolutionary Army cards', () => { const r = search('type:"Revolutionary Army"'); return [r.length > 20 && r.every(c => c.types.includes('Revolutionary Army')), n(r.length) + ' cards']; });
+check('Searching a name ("luffy") finds Luffy cards', () => { const r = search('luffy'); return [r.length > 30 && r.every(c => /luffy/i.test(c.name + ' ' + c.alias.join(' '))), n(r.length) + ' cards']; });
+check('Searching text ("draw 2 cards") finds cards whose text says it', () => { const r = search('"draw 2 cards"'); return [r.length > 20 && r.every(c => /draw 2 cards/i.test(c.text + ' ' + c.trig)), n(r.length) + ' cards']; });
+check('Legal only shows fewer cards than All cards', () => { const a = search('', { legal: true }).length, b = search('', { legal: false }).length; return [a < b, `${n(a)} legal of ${n(b)}`]; });
+check('Banned cards never show in Legal only', () => search('', { legal: true }).every(c => !E.BANNED.has(c.id)));
+check('Red filter shows only cards that are at least partly red', () => search('', { colors: ['R'] }).every(c => c.col.includes('R')));
+check('Cost 1–3 shows only cards costing 1, 2 or 3', () => search('cost:1-3').every(c => c.cost >= 1 && c.cost <= 3));
+check('Counter 2000 shows only +2000 counter cards', () => { const r = search('counter:2000'); return [r.length > 50 && r.every(c => c.counter === 2000), n(r.length) + ' cards']; });
+check('Power ≥ 7000 shows only cards with 7000 power or more', () => search('power:>=7000').every(c => c.power >= 7000));
+check('"-has:Blocker" leaves out every Blocker', () => search('has:Rush -has:Blocker').every(c => !c.has.includes('Blocker')));
+check('"luffy or zoro" finds both Luffy and Zoro cards', () => { const r = search('luffy or zoro'); return r.some(c => /luffy/i.test(c.name)) && r.some(c => /zoro/i.test(c.name)); });
+check('Typing a word the search doesn\'t know ("nonsense:zzz") is reported back, not silently dropped', () => { const s = E.newS(); return E.applyTyped(s, 'nonsense:zzz').length === 1; });
+check('While adding to a deck, Leaders don\'t show in results', () => search('', { noLeaders: true }).every(c => c.cat !== 'Leader'));
+check('All versions shows more rows than One per card', () => { const s = E.newS(); const l = E.runSearch(s); const one = E.expand(l, s).length; s.versions = true; const all = E.expand(l, s).length; return [all > one, `${n(one)} → ${n(all)}`]; });
+check('Sort by Cost puts cheaper cards first', () => { const r = search('', { sort: 'cost' }).filter(c => c.cost != null); return r.every((c, i) => i === 0 || r[i - 1].cost <= c.cost); });
+check('Sort by Power, high to low puts the strongest first', () => { const r = search('', { sort: 'powerdn' }).filter(c => c.power != null); return r.every((c, i) => i === 0 || r[i - 1].power >= c.power); });
+check('Newest sort puts an OP-18 card before an OP-01 card', () => { const a = E.CARDS.find(c => c.ver[0][2] === 'OP-18'), b = E.CARDS.find(c => c.ver[0][2] === 'OP-01'); return E.relRank(a) < E.relRank(b); });
+check('Typing "rev" suggests the Revolutionary Army type', () => E.suggest('rev').some(g => g.items.some(i => i.k === 'type' && i.v === 'Revolutionary Army')));
+check('"Reads as" describes a search in plain words', () => { const s = E.newS(); s.colors = ['R']; return E.readsAs(s) === 'Red, Legal cards'; });
+
+// ---- decks ----
+const leader = E.BY['OP01-001'];
+const legalFill = (col, skip = []) => E.CARDS.filter(c => c.cat !== 'Leader' && E.legal(c) && c.col === col && !skip.includes(c.id) && E.maxCopies(c) === 4);
+const makeDeck = () => { const d = { type: 'deck', leader: leader.id, cards: {} }; let left = 50; for (const c of legalFill(leader.col[0])) { if (!left) break; const k = Math.min(4, left); d.cards[c.id] = k; left -= k; } return d; };
+check('A 50-card, single-color, legal deck passes the legality check', () => { const d = makeDeck(); const i = E.deckCheck(d); return [i.length === 0, i.join('; ')]; });
+check('A deck with 49 cards says "1 to go"', () => { const d = makeDeck(); const k = Object.keys(d.cards)[0]; d.cards[k]--; return E.deckCheck(d).some(t => /49 of 50 cards — 1 to go/.test(t)); });
+check('5 copies of a card is flagged', () => { const d = makeDeck(); const ks = Object.keys(d.cards); d.cards[ks[0]] = 5; d.cards[ks[1]]--; return E.deckCheck(d).some(t => /5 copies/.test(t)); });
+check('A card that doesn\'t match the Leader\'s colors is flagged', () => { const d = makeDeck(); const off = legalFill('B')[0]; const ks = Object.keys(d.cards); d.cards[ks[0]]--; d.cards[off.id] = 1; return E.deckCheck(d).some(t => /doesn't match the Leader's colors/.test(t)); });
+check('A banned card is flagged', () => { const d = makeDeck(); const b = [...E.BANNED].map(id => E.BY[id]).find(c => c && c.cat !== 'Leader'); d.cards[b.id] = 1; return E.deckCheck(d).some(t => /is banned/.test(t)); });
+check('Deck stats count the cost curve to 50', () => { const s = E.deckNumbers(makeDeck()); return s.curve.reduce((a, b) => a + b, 0) === 50; });
+check('A sample hand is 5 cards from the deck', () => { const d = makeDeck(); const h = E.shuffleHand(d); return h.length === 5 && h.every(id => d.cards[id]); });
+check('Importing "4xOP01-016" reads 4 copies of OP01-016', () => E.parseDeckText('4xOP01-016').cards['OP01-016'] === 4);
+check('Importing "4 Nami (OP01-016)" reads 4 copies of OP01-016', () => E.parseDeckText('4 Nami (OP01-016)').cards['OP01-016'] === 4);
+check('Importing a list with the Leader sets the Leader', () => E.parseDeckText('1xOP01-001\n4xOP01-016').leader === 'OP01-001');
+
+// ---- prices ----
+const P = JSON.parse(read('prices.json'));
+const X = JSON.parse(read('extras.json'));
+check('prices.json has a date', () => [!!P.asOf, P.asOf]);
+check('prices.json prices more than 3,000 card versions', () => { const k = Object.keys(P.v).length; return [k > 3000, n(k)]; });
+check('A regular print (EB01-001) has a TCGplayer price', () => { const p = E.priceOf(P, 'EB01-001'); return [!!p && p.pid > 0, p ? `product ${p.pid}, $${p.m}` : 'none']; });
+check('extras.json lists extra TCGplayer arts and art names', () => Object.keys(X.x).length > 50 && Object.keys(X.lab).length > 50);
+check('Art names drop number tags ("Black Maria (Illustration Box Vol.2) (119)" → "Illustration Box Vol.2")', () => E.artName('Black Maria (Illustration Box Vol.2) (119)') === 'Illustration Box Vol.2');
+check('The price job runs every day', () => /cron: '43 21 \* \* \*'/.test(read('.github/workflows/prices.yml')));
+check('The price job has saved prices in the last 3 days', () => { const d = new Date(P.asOf + ' UTC'); const days = (Date.now() - d) / 864e5; return [days < 3, P.asOf]; });
+
+// ---- safety ----
+const src = ['src/config.js', 'src/engine.js', 'src/app.js', ...fs.readdirSync(path.join(ROOT, 'src/screens')).map(f => 'src/screens/' + f)].map(f => [f, read(f)]);
+check('Every saved-data key starts with skypiedia2. (never the old app\'s keys)', () => { const bad = src.filter(([, t]) => /['"`]skypiedia\.[a-z]/.test(t)).map(([f]) => f); return [bad.length === 0, bad.join(', ')]; });
+check('The site\'s own web address isn\'t written into the app', () => { const bad = src.filter(([, t]) => /github\.io|raw\.githubusercontent\.com/.test(t)).map(([f]) => f); return [bad.length === 0, bad.join(', ')]; });
+check('Nothing points at the Bounty Board database', () => { const all = [...src, ['tools/prices.py', read('tools/prices.py')], ['.github/workflows/prices.yml', read('.github/workflows/prices.yml')]]; const bad = all.filter(([, t]) => t.includes('ebsgqefxokkgihfjrvvh')).map(([f]) => f); return [bad.length === 0, bad.join(', ')]; });
+check('Card pictures come from the Skypiedia 2 database', () => /bqprvejfkspwboofazfh/.test(read('src/config.js')));
+check('index.html is rebuilt from the current files', () => { const h = read('index.html'); return src.every(([f, t]) => f === 'src/app.js' || f.startsWith('src/screens/') || f === 'src/config.js' || f === 'src/engine.js' ? h.includes(t.trim().split('\n').slice(-1)[0]) : true); });
+check('No screen file is longer than 600 lines (one file per screen, no giant files)', () => { const big = src.filter(([f, t]) => f.startsWith('src/screens/') && t.split('\n').length > 600).map(([f]) => f); return [big.length === 0, big.join(', ')]; });
+
+const pass = results.filter(r => r.ok).length;
+for (const r of results) console.log(`${r.ok ? '✓' : '✗'} ${r.name}${r.note ? '  (' + r.note + ')' : ''}`);
+console.log(`\n${pass} of ${results.length} checks pass`);
+process.exit(pass === results.length ? 0 : 1);

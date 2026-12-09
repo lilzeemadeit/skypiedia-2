@@ -1,5 +1,11 @@
 # Skypiedia 2 — running test checklist
 
+Run every check after each change: `sh tests/run-all.sh` (build, plain checks, engine vs Skypiedia 1, safety, browser at phone + desktop). Nothing is finished until all pass.
+The checks themselves live in `tests/checks.mjs` and `tests/browser.cjs`; this file is the human-readable record.
+
+## Latest full run
+2026-12-09: ALL CHECKS PASS — 49/49 plain checks, 1,051/1,051 engine-vs-v1, safety, 12/12 browser (phone + desktop).
+
 Re-run every line after each change. Sizes: **phone 390×844**, **desktop 1440×900**.
 Mark each run with the date. A screen is "finished" only after Z signs it off.
 

@@ -1,6 +1,6 @@
 # Working on Skypiedia 2
 
-Read `TESTS.md` before changing anything.
+Read `TESTS.md` before changing anything. Run `sh tests/run-all.sh` before and after every change.
 
 Rules from Z (the owner):
 1. One screen or feature at a time. Show a mockup and wait for Z's OK before building it.
@@ -10,6 +10,8 @@ Rules from Z (the owner):
 5. Never close a pop-up the user didn't ask to close; never lose their place. Back, refresh and swipe always go somewhere sensible.
 6. Nothing deletes decks or lists without asking first.
 7. When unsure, ask Z one short question.
+8. Tests: every new thing gets plain checks in `tests/checks.mjs` (logic) or `tests/browser.cjs` (taps, back, refresh, pop-ups), written as sentences like "searching Rush returns more than 50 cards" or "tapping Done in the cost picker leaves the Add cards window open". Run ALL of them after every change with `sh tests/run-all.sh`. Nothing is finished until they all pass. Never weaken a check to make it pass. Tell Z what ran and what passed.
+9. One file per screen in `src/screens/` (home.js, search.js, card.js, buylist.js, themes.js…), each registering itself in `SCREENS`. Shared helpers go in their own small files, not into a screen. Edit the lines that need changing; don't regenerate whole functions or files.
 
 Hard limits:
 - Never modify the old repo `lilzeemadeit/skypiedia` or its site.
