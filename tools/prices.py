@@ -5,15 +5,12 @@ TCGplayer's One Piece products and prices from tcgcsv.com (which itself updates
 once a day), matches each TCGplayer product to a Skypiedia card version, and
 writes prices.json for the app plus prices-report.txt for checking the matches.
 
-prices.json: {"asOf": "...", "v": {versionId: [productId, market, low, how]}}
-  Only certain matches go in "v": how = 1 matched by name (one candidate for one version),
-  3 matched by picture (tools/artmatch.py) when names alone can't tell the arts apart. For everything
+prices.json: {"asOf": "...", "v": {versionId: [productId, market, low, sure]}}
+  Only certain matches go in "v" (one candidate for one version). For everything
   else, and for every card, "c": {cardNumber: [[productId, name, price, set], ...]}
   lists every TCGplayer product with that number; the app shows them by picture.
 """
 import json, re, time, urllib.request, collections, datetime, os, sys
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from artmatch import Matcher
 
 B = 'https://tcgcsv.com/tcgplayer/68'
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -90,8 +87,6 @@ def is_plain(name):
 
 PROMO_LIKE = ('Promotion card', 'Other Product Card')
 out, report, stats = {}, [], collections.Counter()
-matcher = Matcher()
-vers_ids = lambda r: [v[0] for v in r[14]]
 need_pick = set()
 for cid, r in cards.items():
     vers = r[14]
@@ -124,44 +119,25 @@ for cid, r in cards.items():
                 out[v] = [p[1], p[3], p[4], 1]
             stats['sure' if sure == 1 else 'order'] += 1
             report.append(f'{"OK " if sure == 1 else "ORD"} {v:16} -> {p[1]:7} {p[2]} [{gname.get(p[0], "")}] ${p[3]}')
-        # versions still without a sure match: pair them with the leftover listings by picture
-        left_v = [v for v in vids if v not in out]
-        taken = {out[v][0] for v in vers_ids(r) if v in out}
-        left_p = [p for p in pool if p[1] not in taken]
-        if left_v and left_p:
-            for v, (pid, dist) in matcher.pair(left_v, [p[1] for p in left_p]).items():
-                p = next(x for x in left_p if x[1] == pid)
-                out[v] = [p[1], p[3], p[4], 3]
-                stats['picture'] += 1
-                report.append(f'PIC {v:16} -> {p[1]:7} {p[2]} [{gname.get(p[0], "")}] ${p[3]} (picture difference {dist})')
         for v in vids:
             if v not in out:
                 need_pick.add(cid)
             if v not in out and v not in [x[0] for x in pairs]:
                 stats['unmatched'] += 1
                 report.append(f'--- {v:16} (set {s}) candidates: ' + '; '.join(f'{p[1]} {p[2]} [{gname.get(p[0], "")}]' for p in pool[:6]))
-    # one listing given to two versions by name (e.g. two promo printings with one listing): settle it by picture or leave both out
+    # one listing named for two versions (e.g. two promo printings, one listing): we can't tell which, so leave both out
     by_pid = collections.defaultdict(list)
-    for v in vers_ids(r):
+    for v in [x[0] for x in vers]:
         if v in out:
             by_pid[out[v][0]].append(v)
     for pid, vs in by_pid.items():
-        if len(vs) < 2:
-            continue
-        row = out[vs[0]]
-        for v in vs:
-            del out[v]
-        stats['shared_listing'] += 1
-        report.append(f'DUP {", ".join(vs)} all named {pid}; settling by picture')
-        for v, (pid_, dist) in matcher.pair(vs, [pid]).items():
-            out[v] = [pid, row[1], row[2], 3]
-            stats['picture'] += 1
-            report.append(f'PIC {v:16} -> {pid:7} (picture difference {dist})')
-        need_pick.add(cid)
+        if len(vs) > 1:
+            for v in vs:
+                del out[v]
+            need_pick.add(cid)
+            stats['shared_listing'] += 1
+            report.append(f'DUP {", ".join(vs)} all named {pid}; left out')
 
-matcher.save()
-stats['pictures_downloaded'] = matcher.fetched
-stats['pictures_failed'] = matcher.failed
 asof = datetime.datetime.now(datetime.timezone.utc).strftime('%b %-d, %Y')
 # every TCGplayer product with this card number, so the app can let you pick the right art
 short = lambda gid: gname.get(gid, '').split(':')[0]
