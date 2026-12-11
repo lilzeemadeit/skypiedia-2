@@ -23,7 +23,7 @@ SCREENS.card=p=>{
   const strip=L.length?`<div class="cw-label">${esc(W('arts',L.length))}</div><div class="cw-thumbs">${L.map(tthumb).join('')}</div>`
     :c.ver.length>1&&(PRICES.P||PRICES.failed)?`<div class="cw-label">${esc(W('arts',c.ver.length))}</div><div class="cw-thumbs">${c.ver.map(thumb).join('')}</div>`:'';
   return `<div class="pop-head"><div class="pop-title"><div class="cw-name">${esc(c.name)}</div>
-      <div class="sub">${esc([c.id,(c.ver[0][1]||'').replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase(),c.cat.toLowerCase()].filter(Boolean).join(' · '))}</div></div>
+      <div class="sub">${esc([c.id,(c.ver[0][1]||'').replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase(),c.cat.toLowerCase()].filter(Boolean).join(' · '))}</div>${c.cat==='Leader'?'':ctagRow(p,c)}</div>
     <button class="round dark" data-close aria-label="${esc(W('close'))}">${ICON.x}</button></div>
   <div class="pop-body">
     <div class="cw-top">
@@ -46,6 +46,17 @@ SCREENS.card.popup=true;
 /* add to deck / add to list (the add pop-up opens on top, keeping the art you're looking at); leaders get "build a deck" */
 const addBtns=(c,art,cls)=>`<div class="${cls}">${c.cat==='Leader'?`<button class="btn accent" data-go="create">${ICON.plus}${esc(W('buildDeck'))}</button>`
   :['deck','list'].map((k,i)=>`<button class="btn ${i?'dark':'accent'}" data-pop="addto" data-params="${esc(JSON.stringify({id:c.id,art,tab:k}))}">${ICON.plus}${esc(W(i?'addList':'addDeck'))}</button>`).join('')}</div>`;
+/* tag this card to a leader or color (small, under the name; Z 2026-12-09): shows on that leader's page, cards tab */
+const ctagRow=(p,c)=>`<div class="cw-ctags">${CTAGS.of(c.id).map(id=>{const t=LIB.tag(id);return `<span class="lib-tag" style="--tc:${esc(t.color)}"><i></i>${esc(t.name)}<button class="ls-untag" data-ctagrm="${esc(id)}" aria-label="${esc(W('removeTag',t.name))}">×</button></span>`}).join('')}<button class="ls-plus cw-ctag" data-ctagopen="${p.ctag?0:1}" aria-expanded="${!!p.ctag}">+ ${esc(W('tagLeaderBtn'))}</button></div>
+  ${p.ctag?`<div class="ls-pop sheet"><input class="lib-input" id="cw-ctagq" value="${esc(p.ctq||'')}" placeholder="${esc(W('ctagFind'))}" autocomplete="off"><div id="cw-ctsugg">${CTAGS.sugg(c.id,p.ctq||'')}</div></div>`:''}`;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-ctagopen],[data-ctagadd],[data-ctagrm]');if(!t)return;
+  const top=(nav.cur().pops||[]).slice(-1)[0];if(!top||top.name!=='card')return;e.preventDefault();const cid=top.params.id,a=t.dataset;
+  if(a.ctagopen)return nav.update({ctag:a.ctagopen==='1'?1:0,ctq:''});
+  if(a.ctagadd){CTAGS.add(cid,a.ctagadd);return nav.update({ctag:0,ctq:''})}
+  if(a.ctagrm){CTAGS.remove(cid,a.ctagrm);return nav.redraw()}});
+document.addEventListener('input',e=>{if(e.target.id!=='cw-ctagq')return;const top=(nav.cur().pops||[]).slice(-1)[0];if(!top||top.name!=='card')return;
+  nav.quiet({ctq:e.target.value});document.getElementById('cw-ctsugg').innerHTML=CTAGS.sugg(top.params.id,e.target.value)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='cw-ctagq'){e.preventDefault();const b=document.querySelector('#cw-ctsugg [data-ctagadd]');if(b)b.click()}});
 /* opened from a deck: "in this deck" with −/+ (adding keeps the art you're looking at), and its highlight:
    color dots from the theme (+ none) and a strength slider, off → strong. Changes this deck only. */
 const cwDeck=p=>{const d=p.deck&&LIB.byId(p.deck);return d&&d.type==='deck'?d:null};

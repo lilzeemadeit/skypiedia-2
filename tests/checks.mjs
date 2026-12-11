@@ -87,9 +87,10 @@ check('No shared helper file is longer than 300 lines (small helpers, not a seco
 check('No screen file is longer than 600 lines (one file per screen, no giant files)', () => { const big = src.filter(([f, t]) => f.startsWith('src/screens/') && t.split('\n').length > 600).map(([f]) => f); return [big.length === 0, big.join(', ')]; });
 
 // ---- words (both wording styles) ----
-const wordsSrc = read('src/lib/words.js');
+// words.js plus every words_<screen>.js (same format), so every word is checked
+const wordsSrc = [read('src/lib/words.js'), ...src.filter(([f]) => /^src\/lib\/words_\w+\.js$/.test(f)).map(([, t]) => t)].join('\n');
 const WORDS = new Function('store', wordsSrc + '; return WORDS;')({ get: () => ({}) });
-check('Every word in the words file has a casual and a formal version', () => { const bad = Object.entries(WORDS).filter(([, v]) => !Array.isArray(v) || v.length !== 2 || !v[0] || !v[1]).map(([k]) => k); return [bad.length === 0, bad.join(', ')]; });
+check('Every word in the words files has a casual and a formal version', () => { const bad = Object.entries(WORDS).filter(([, v]) => !Array.isArray(v) || v.length !== 2 || !v[0] || !v[1]).map(([k]) => k); return [bad.length === 0, bad.join(', ')]; });
 check('The app never says "loops" or "wish list" (just "lists")', () => { const bad = Object.entries(WORDS).filter(([, v]) => v.some(x => typeof x === 'string' && /loops?|wish ?list/i.test(x))).map(([k]) => k); return [bad.length === 0, bad.join(', ')]; });
 check('Home counts read "1 deck · 2 lists" (singular and plural right)', () => WORDS.libCount[0](1, 2) === '1 deck · 2 lists' && WORDS.libCount[1](0, 1) === '0 decks · 1 list');
 check('Every screen file registers itself in SCREENS', () => { const bad = src.filter(([f, t]) => f.startsWith('src/screens/') && !/SCREENS\.[a-z]\w*\s*=/.test(t)).map(([f]) => f); return [bad.length === 0, bad.join(', ')]; });

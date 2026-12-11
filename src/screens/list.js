@@ -56,7 +56,7 @@ SCREENS.list=p=>{
     if(d.lsview)return nav.update({view:d.lsview});
     if(d.lstag)return nav.update({tagging:d.lstag==='1'?1:0,tq:''});
     if(d.untag){l.tags=(l.tags||[]).filter(x=>x!==d.untag);store.save();return nav.redraw()}
-    if(d.tagid){l.tags=[...(l.tags||[]),d.tagid];store.save();return nav.update({tq:'',tagging:0})}
+    if(d.tagid){l.tags=[...(l.tags||[]),d.tagid];if(d.tagid.startsWith('L:')&&l.notFor)l.notFor=l.notFor.filter(x=>x!==d.tagid.slice(2));store.save();return nav.update({tq:'',tagging:0})}
     if(d.tagcolor){TAGPICK.color=+d.tagcolor;document.querySelectorAll('.ls-col').forEach((x,i)=>x.classList.toggle('on',i===TAGPICK.color));return}
     if('tagnew' in d){const q=(document.getElementById('ls-tagq')||{}).value||'';if(!q.trim())return;const t=LIB.mkTag(q,LIB.TAGCOLORS[TAGPICK.color]);l.tags=[...(l.tags||[]),t.id];TAGPICK.color=(TAGPICK.color+1)%LIB.TAGCOLORS.length;store.save();return nav.update({tq:'',tagging:0})}
     if(d.lstep){const k=d.lstep;if(+d.d>0)l.cards[k]=(l.cards[k]||0)+1;else if(l.cards[k]&&--l.cards[k]<=0){delete l.cards[k];if(l.cnotes)delete l.cnotes[k]}l.ts=Date.now();store.save();return nav.redraw()}

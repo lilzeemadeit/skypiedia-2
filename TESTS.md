@@ -4,7 +4,7 @@ Run every check after each change: `sh tests/run-all.sh` (build, plain checks, e
 The checks themselves live in `tests/checks.mjs` and `tests/browser.cjs`; this file is the human-readable record.
 
 ## Latest full run
-2026-12-11 (your library): ALL CHECKS PASS — 56/56 plain checks, 1,051/1,051 engine-vs-v1, safety, 550/550 browser (phone + desktop).
+2026-12-11 (leader page + card tags): ALL CHECKS PASS — 56/56 plain checks, 1,051/1,051 engine-vs-v1, safety, 598/598 browser (phone + desktop).
 
 Re-run every line after each change. Sizes: **phone 390×844**, **desktop 1440×900**.
 Mark each run with the date. A screen is "finished" only after Z signs it off.
@@ -147,4 +147,17 @@ Opens over any screen; for now reachable with an address ending `#card=OP05-119`
 | List ⋯: pin, move to archive, delete asks first; "archived" shows archived lists; buy lists says coming soon | 2026-12-11 | ✓ both |
 | Tapping a list opens it and back returns to the lists tab; + opens create new | 2026-12-11 | ✓ both |
 
-Screens not built yet (search, create new, leader page, account) show a "being rebuilt" page with a working back arrow.
+### A leader's page + card tags (built 2026-12-11 from the signed-off mockups, waiting on Z's sign-off)
+| Check (phone + desktop) | Last run | Result |
+|---|---|---|
+| Tapping a leader in the library opens its page: name, colors · id · life · power, picture, ability text; opens on decks with tab counts | 2026-12-11 | ✓ both |
+| Decks tab: this leader's decks and + new build; ⋯ › build a deck makes one and opens it | 2026-12-11 | ✓ both |
+| Lists tab: lists tagged to the leader or its colors only; slim rows (name · count · why, ↑ ↓, remove ×, card strip) | 2026-12-11 | ✓ both |
+| ↑ and dragging ⠿ reorder lists; the order is kept after refresh | 2026-12-11 | ✓ both |
+| Tap a name → cards bigger; tap a card → card window, back returns | 2026-12-11 | ✓ both |
+| remove × takes a list off this leader only (keeps the list and its color tag); tagging it with the leader again brings it back | 2026-12-11 | ✓ both |
+| Card window "+ tag": offers only leaders and colors; the tag shows under the name (refresh keeps it) | 2026-12-11 | ✓ both |
+| Cards tab: cards tagged to the leader or its colors; sort by cost; drag ⠿ in my order (kept); tap picks (move to list / deck opens the add pop-up; remove tag), tap again opens the card window | 2026-12-11 | ✓ both |
+| remove tag: off this leader only for a color-tagged card (color tag kept); taken off for a leader-tagged card | 2026-12-11 | ✓ both |
+
+Screens not built yet (search, create new, account) show a "being rebuilt" page with a working back arrow.
