@@ -116,6 +116,17 @@ const results=[];const check=(name,ok,note)=>results.push({name,ok:!!ok,note});
     check(`A leader shows life (not cost) and "build a deck" on ${nm}`,/life 4/.test(ls)&&!/cost/.test(ls)&&/build a deck/.test(await t('.cw-acts')));
     const spill=await p.evaluate(()=>{const s=document.querySelector('.pop-sheet');return s.scrollWidth>s.clientWidth+1});
     check(`Nothing in the card window spills off the side on ${nm}`,!spill);
+    // ---- newer version on the site ----
+    let loads=0;p.on('load',()=>loads++);
+    await p.goto(FILE()+'#card=OP05-119');await p.waitForTimeout(500);
+    await p.click('.cw-th:nth-child(3)');await p.waitForTimeout(150);const pickedT=await p.getAttribute('#cw-img','data-t');
+    loads=0;await p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));await p.waitForTimeout(1200);
+    check(`With no newer version on the site, coming back to the page doesn't reload it on ${nm}`,loads===0,'loads '+loads);
+    await p.route('**/version.json*',r=>r.fulfill({contentType:'application/json',body:'{"v":"newer-test"}'}));
+    loads=0;await p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));await p.waitForTimeout(1500);
+    check(`When the site has a newer version, the page reloads itself exactly once (no loop) and keeps the card window on the same art on ${nm}`,loads===1&&(await pops())==='card'&&(await p.getAttribute('#cw-img','data-t'))===pickedT,'loads '+loads+', pops '+(await pops()));
+    check(`The newer-version note is kept under a skypiedia2.* key on ${nm}`,await p.evaluate(()=>sessionStorage.getItem('skypiedia2.fresh'))==='newer-test');
+    await p.unroute('**/version.json*');
     await p.close()}
   await b.close();server.close();
   for(const r of results)console.log(`${r.ok?'✓':'✗'} ${r.name}${r.note?'  ('+r.note+')':''}`);

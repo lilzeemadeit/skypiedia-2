@@ -5,6 +5,7 @@
    so the app works the same at its current address or on Z's own domain later. */
 const CONFIG={
   appName:'Skypiedia',
+  versionUrl:'version.json',     // which version of the app is newest (read relative to the page)
   keys:{
     state:'skypiedia2.v1',        // decks, lists, collection, settings
     auth:'skypiedia2.auth',       // sign-in session
@@ -14,6 +15,7 @@ const CONFIG={
     extras:'skypiedia2.extras',
     extrasT:'skypiedia2.extras.t',
     nav:'skypiedia2.nav',         // sessionStorage: where you are, so refresh keeps your place
+    fresh:'skypiedia2.fresh',     // sessionStorage: the newer version we already reloaded for (so we never loop)
   },
   // Supabase project "skypiedia" (ref bqprvejfkspwboofazfh). Never the Bounty Board project.
   supabaseUrl:'https://bqprvejfkspwboofazfh.supabase.co',

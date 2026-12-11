@@ -4,7 +4,7 @@ Run every check after each change: `sh tests/run-all.sh` (build, plain checks, e
 The checks themselves live in `tests/checks.mjs` and `tests/browser.cjs`; this file is the human-readable record.
 
 ## Latest full run
-2026-12-11 (art prices: the art strip is the TCGplayer list): ALL CHECKS PASS — 55/55 plain checks, 1,051/1,051 engine-vs-v1, safety, 124/124 browser (phone + desktop). Daily price job run time after the change: 40 seconds.
+2026-12-11 (page updates itself when a newer version is out): ALL CHECKS PASS — 56/56 plain checks, 1,051/1,051 engine-vs-v1, safety, 130/130 browser (phone + desktop).
 
 Re-run every line after each change. Sizes: **phone 390×844**, **desktop 1440×900**.
 Mark each run with the date. A screen is "finished" only after Z signs it off.
@@ -16,6 +16,7 @@ Mark each run with the date. A screen is "finished" only after Z signs it off.
 | Storage keys are all `skypiedia2.*`, no hard-coded site address, no Bounty Board | `sh tests/static-checks.sh` | 2026-12-09 | ✓ |
 | Page loads with no console errors (phone + desktop) | open the site (local file until Pages is on) | 2026-12-09 | ✓ local, phone + desktop |
 | Skypiedia 1 data untouched: v2 writes no `skypiedia.*` keys | browser storage | 2026-12-09 | ✓ placeholder writes no keys at all |
+| Newer version out: the page reloads itself once (never loops) and keeps your place; no newer version = no reload; version.json matches the built page | browser + plain | 2026-12-11 | ✓ both |
 
 ## Engine (set up 2026-12-09)
 | Check | Last run | Result |

@@ -2,4 +2,4 @@
    Each screen lives in its own file in src/screens/ and registers itself in SCREENS. */
 const E=makeEngine(window.DATA);
 const SCREENS={};
-function boot(){nav.start()}
+function boot(){nav.start();FRESH.start()}
