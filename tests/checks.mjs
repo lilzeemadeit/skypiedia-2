@@ -71,6 +71,7 @@ check('prices.json prices more than 3,000 card versions', () => { const k = Obje
 check('A regular print (EB01-001) has a TCGplayer price', () => { const p = E.priceOf(P, 'EB01-001'); return [!!p && p.pid > 0, p ? `product ${p.pid}, $${p.m}` : 'none']; });
 check('extras.json lists extra TCGplayer arts and art names', () => Object.keys(X.x).length > 50 && Object.keys(X.lab).length > 50);
 check('Art names drop number tags ("Black Maria (Illustration Box Vol.2) (119)" → "Illustration Box Vol.2")', () => E.artName('Black Maria (Illustration Box Vol.2) (119)') === 'Illustration Box Vol.2');
+check('No two versions of a card share one TCGplayer listing', () => { const seen = {}, bad = []; for (const [k, v] of Object.entries(P.v)) { const key = k.split('_')[0] + ':' + v[0]; if (seen[key]) bad.push(seen[key] + '+' + k); seen[key] = k; } return [bad.length === 0, bad.slice(0, 5).join(', ')]; });
 check('The price job runs every day', () => /cron: '43 21 \* \* \*'/.test(read('.github/workflows/prices.yml')));
 check('The price job has saved prices in the last 3 days', () => { const d = new Date(P.asOf + ' UTC'); const days = (Date.now() - d) / 864e5; return [days < 3, P.asOf]; });
 

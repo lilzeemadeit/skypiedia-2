@@ -125,6 +125,18 @@ for cid, r in cards.items():
             if v not in out and v not in [x[0] for x in pairs]:
                 stats['unmatched'] += 1
                 report.append(f'--- {v:16} (set {s}) candidates: ' + '; '.join(f'{p[1]} {p[2]} [{gname.get(p[0], "")}]' for p in pool[:6]))
+    # one listing named for two versions (e.g. two promo printings, one listing): we can't tell which, so leave both out
+    by_pid = collections.defaultdict(list)
+    for v in [x[0] for x in vers]:
+        if v in out:
+            by_pid[out[v][0]].append(v)
+    for pid, vs in by_pid.items():
+        if len(vs) > 1:
+            for v in vs:
+                del out[v]
+            need_pick.add(cid)
+            stats['shared_listing'] += 1
+            report.append(f'DUP {", ".join(vs)} all named {pid}; left out')
 
 asof = datetime.datetime.now(datetime.timezone.utc).strftime('%b %-d, %Y')
 # every TCGplayer product with this card number, so the app can let you pick the right art

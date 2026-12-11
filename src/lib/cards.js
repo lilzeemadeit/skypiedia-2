@@ -2,6 +2,9 @@
    stat lines and TCGplayer prices. Prices come from prices.json (daily job), read relative to the page. */
 const cardImg=v=>{const p=E.tcgPid(v);return p?`https://tcgplayer-cdn.tcgplayer.com/product/${p}_200w.jpg`:CONFIG.cardImg+encodeURIComponent(String(v).split('@')[0])};
 const tcgImg=pid=>`https://tcgplayer-cdn.tcgplayer.com/product/${pid}_200w.jpg`;
+const tcgBig=pid=>`https://tcgplayer-cdn.tcgplayer.com/product/${pid}_in_1000x1000.jpg`;
+/* big TCGplayer picture; if it's missing, the small one, then the placeholder */
+const tcgBigErr=pid=>`if(!this.dataset.f){this.dataset.f=1;this.src='${tcgImg(pid)}'}else{${NOIMG}}`;
 const tcgUrl=pid=>`https://www.tcgplayer.com/product/${pid}`;
 const tcgSearchUrl=c=>`https://www.tcgplayer.com/search/one-piece-card-game/product?q=${encodeURIComponent(c.name+' '+c.id)}`;
 /* if a picture can't load, show the soft card-shaped placeholder instead of a broken-image icon */
