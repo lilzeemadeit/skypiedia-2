@@ -21,6 +21,7 @@ Object.assign(WORDS,{
   nothingArchived:['nothing archived','Nothing archived'],
   allListsChip:['all lists','All lists'],
   buyLists:   ['buy lists','Buy lists'],
+  noPkgYet:   ['no packages yet. tag a list with a leader or a color on its page and it shows here.','No packages yet. Tag a list with a leader or color.'],
   buySoon:    ['buy lists are coming soon (with shop mode)','Buy lists are coming soon.'],
   findList:   ['find a list…','Find a list'],
   all:        ['all','All'],

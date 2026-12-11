@@ -4,7 +4,7 @@
    - decks: filter chips working on · completed · archived · your symbols (★…) · # tags ▾; decks grouped under their
      leader (tap the leader for its page; "N decks ▾" opens its decks as pictures: cover, name, N/50 · when);
      view ▾ = most recent first or leader A–Z
-   - lists: all lists · buy lists (soon) · archived, find a list…, tag chips, sort (newest / oldest / name / most cards)
+   - lists: all lists · packages · buy lists (soon) · archived, find a list…, tag chips, sort (newest / oldest / name / most cards)
      with ↑↓, group by tag, ▦ / ☰; pinned lists first; each list has ⋯ (pin · archive · delete, which asks)
    Nothing is deleted without asking. Archiving only hides a deck or list here until you restore it. */
 const LB={
@@ -14,8 +14,9 @@ const LB={
     return LIB.decks(true).filter(d=>!!d.archived===arch&&(p.df!=='working'||!d.done)&&(p.df!=='done'||d.done)&&(!p.dm||d.mark===p.dm)&&(!p.dt||(d.tags||[]).includes(p.dt)))},
   groups(ds,sort){const m={};[...ds].sort((a,b)=>(b.ts||0)-(a.ts||0)).forEach(d=>(m[d.leader]=m[d.leader]||[]).push(d));
     return Object.entries(m).sort((a,b)=>sort==='name'?E.BY[a[0]].name.localeCompare(E.BY[b[0]].name):(b[1][0].ts||0)-(a[1][0].ts||0))},
+  isPkg(l){return (l.tags||[]).some(id=>/^(L|C):/.test(id))},
   lists(p){const arch=p.lf==='archived',q=E.norm(p.q||'');
-    const ls=LIB.lists(true).filter(l=>!!l.archived===arch&&(!p.lt||(l.tags||[]).includes(p.lt))&&(!q||E.norm(l.name).includes(q)||(l.tags||[]).some(id=>{const t=LIB.tag(id);return t&&E.norm(t.name).includes(q)})));
+    const ls=LIB.lists(true).filter(l=>!!l.archived===arch&&(p.lf!=='pkg'||LB.isPkg(l))&&(!p.lt||(l.tags||[]).includes(p.lt))&&(!q||E.norm(l.name).includes(q)||(l.tags||[]).some(id=>{const t=LIB.tag(id);return t&&E.norm(t.name).includes(q)})));
     const dir=p.ldir===-1?-1:1,by={newest:(a,b)=>(b.ts||0)-(a.ts||0),name:(a,b)=>a.name.localeCompare(b.name),size:(a,b)=>LIB.size(b)-LIB.size(a)}[p.lsort||'newest'];
     return ls.sort((a,b)=>by(a,b)*dir)},
   pic(k,cls){return `<span class="ph ${cls}">${k?`<img loading="lazy" referrerpolicy="no-referrer" src="${cardImg(k)}" alt="" onerror="${NOIMG}">`:''}</span>`},
@@ -30,7 +31,7 @@ const LB={
         :`${l.archived?'':`<button class="ls-mi" data-lbrm="pin">${esc(W(l.pinned?'mUnpin':'mPin'))}</button>`}<button class="ls-mi" data-lbrm="arch">${esc(W(l.archived?'restore':'mArchive'))}</button><button class="ls-mi" data-lbrm="del" style="color:#ffb4b4">${esc(W('mDelete'))}</button>`}</div>`:''}`};
     const tile=l=>{const on=sel.includes(l.id);return `<button class="lb-tile${on?' on':''}" ${ed?`data-lbsel="${esc(l.id)}"`:`data-go="list" data-params='${esc(JSON.stringify({id:l.id}))}'`}>${LB.pic(LB.cover(l),'lb-cov')}${ed?`<span class="pk-box lb-tick">${on?'✓':''}</span>`:''}<b>${esc(l.name)}</b><span class="sub">${esc(W('nCards',LIB.size(l)))}</span></button>`};
     const block=arr=>grid?`<div class="lb-tiles">${arr.map(tile).join('')}</div>`:`<div class="lib-col">${arr.map(row).join('')}</div>`;
-    if(!ls.length)return `<p class="sub lib-empty">${esc(W(p.lf==='archived'?'nothingArchived':p.q||p.lt?'noListsMatch':'noListsYet'))}</p>`;
+    if(!ls.length)return `<p class="sub lib-empty">${esc(W(p.lf==='archived'?'nothingArchived':p.lf==='pkg'&&!p.q&&!p.lt?'noPkgYet':p.q||p.lt?'noListsMatch':'noListsYet'))}</p>`;
     if(p.group){const used=LIB.tagsIn(ls),none=ls.filter(l=>!tags(l).length);
       return used.map(t=>{const arr=ls.filter(l=>(l.tags||[]).includes(t.id));return `<div class="lib-label" style="color:${esc(t.color)}">#${esc(t.name)} · ${arr.length}</div>${block(arr)}`}).join('')+(none.length?`<div class="lib-label">${esc(W('noTag'))} · ${none.length}</div>${block(none)}`:'')}
     const pin=ls.filter(l=>l.pinned&&!l.archived),rest=ls.filter(l=>!(l.pinned&&!l.archived));
@@ -53,7 +54,7 @@ SCREENS.library=p=>{
         :`<p class="sub lib-empty">${esc(W(p.df==='archived'?'nothingArchived':all.length?'noDecksMatch':'noDecksYet'))}</p>`}`;
   }else{
     const ls=LIB.lists(true).filter(l=>!!l.archived===(p.lf==='archived')),ltags=LIB.tagsIn(ls);
-    body=`<div class="dk-chips">${chip(!p.lf,'data-lblf','',esc(W('allListsChip')))}${chip(p.lf==='buy','data-lblf','buy',esc(W('buyLists')))}${chip(p.lf==='archived','data-lblf','archived',esc(W('archived')))}</div>
+    body=`<div class="dk-chips">${chip(!p.lf,'data-lblf','',esc(W('allListsChip')))}${chip(p.lf==='pkg','data-lblf','pkg',esc(W('packages')))}${chip(p.lf==='buy','data-lblf','buy',esc(W('buyLists')))}${chip(p.lf==='archived','data-lblf','archived',esc(W('archived')))}</div>
       ${p.lf==='buy'?'':`<div class="lb-find dark">${ICON.search}<input id="lb-q" value="${esc(p.q||'')}" placeholder="${esc(W('findList'))}" autocomplete="off"></div>
       ${ltags.length?`<div class="dk-chips">${chip(!p.lt,'data-lblt','',esc(W('all')))}${ltags.map(t=>chip(p.lt===t.id,'data-lblt',t.id,'#'+esc(t.name),` style="--tc:${esc(t.color)}"`)).join('')}</div>`:''}
       <div class="dk-chips"><label class="lb-sort chip"><select id="lb-sort" aria-label="${esc(W('sortBy'))}">${[['newest','sNewest'],['name','sName'],['size','sSize']].map(([k,w])=>`<option value="${k}"${(p.lsort||'newest')===k?' selected':''}>${esc(W(w))}</option>`).join('')}</select> ▾</label>
