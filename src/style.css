@@ -225,3 +225,6 @@ body.has-pop{overflow:hidden}
 .pk-pick{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;color:#fff;text-align:left;width:100%}
 .pk-box{width:24px;height:24px;border-radius:7px;border:2px solid rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex-shrink:0}
 .pk-pick.on .pk-box{background:var(--accent);border-color:var(--accent)}
+.dk-mark{font-size:18px;color:#fff}.dk-mark.on{background:var(--accent)}
+.dk-marks{gap:6px;padding:12px}
+.dk-done-pill{display:inline-flex;align-items:center;height:28px;padding:0 11px;border-radius:999px;font-size:13px;font-weight:800;color:#fff;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.55)}

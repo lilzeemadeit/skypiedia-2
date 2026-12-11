@@ -1,6 +1,6 @@
 /* Your decks, lists and list tags, saved with store (same shapes as Skypiedia 1, so the engine's deck checks work):
    deck = {id, type:'deck', name, leader, cards:{cardId:n}, vers:{cardId:art}, ts}  (a deck keeps the art you picked)
-          + tags:[tagId], done (finished ☆), cover (art), hl:{cardId:{c,s,g}} highlights, pk:[listId] packages added
+          + tags:[tagId], mark (a symbol you pick, e.g. ★; means whatever you want), done (completed ✓), cover (art), hl:{cardId:{c,s,g}} highlights, pk:[listId] packages added
    list = {id, type:'list', name, tags:[tagId], cards:{art:n}, ts}                  (a list keeps each exact art)
    tag  = {id, name, color}  (made on a list page, each with its own color)
    Nothing deletes a deck or a list without asking: taking a card down to 0 only takes that card out, and LIB.remove

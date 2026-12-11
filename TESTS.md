@@ -4,7 +4,7 @@ Run every check after each change: `sh tests/run-all.sh` (build, plain checks, e
 The checks themselves live in `tests/checks.mjs` and `tests/browser.cjs`; this file is the human-readable record.
 
 ## Latest full run
-2026-12-11 (deck page, part 2: packages + highlights): ALL CHECKS PASS — 56/56 plain checks, 1,051/1,051 engine-vs-v1, safety, 466/466 browser (phone + desktop).
+2026-12-11 (deck symbols + completed ✓): ALL CHECKS PASS — 56/56 plain checks, 1,051/1,051 engine-vs-v1, safety, 476/476 browser (phone + desktop).
 
 Re-run every line after each change. Sizes: **phone 390×844**, **desktop 1440×900**.
 Mark each run with the date. A screen is "finished" only after Z signs it off.
@@ -107,7 +107,8 @@ Opens over any screen; for now reachable with an address ending `#card=OP05-119`
 |---|---|---|
 | Library stand-in lists your decks; tapping one opens its page: name, ☆, ⋯, legal ✓, 50 / 50 and the leader | 2026-12-11 | ✓ both |
 | Cards tab: leader + one picture per card with ×count; add cards · import · share along the bottom | 2026-12-11 | ✓ both |
-| ☆ marks the deck finished (★); refresh keeps it | 2026-12-11 | ✓ both |
+| ☆ opens a few symbols (★ ♥ 🔥 ⚑ ◆, meaning whatever you want); picking one shows it (refresh keeps it); none takes it off | 2026-12-11 | ✓ both |
+| ⋯ › mark as completed shows "completed ✓" next to legal, separate from the symbol; move back to cooking takes it off | 2026-12-11 | ✓ both |
 | ☰ rows with − / +; + greyed out at 4 copies; − gives 49 / 50 and "⚠ 1 to fix", which opens the list; + makes it legal again | 2026-12-11 | ✓ both |
 | "show only ▾" by cost (and type) with "showing N of 50"; refresh keeps it; show all clears it | 2026-12-11 | ✓ both |
 | Stats: cost curve adds up to 50; card types, counters + abilities; sample hand of 5; tapping a bar shows only that cost on the cards tab | 2026-12-11 | ✓ both |
@@ -117,7 +118,7 @@ Opens over any screen; for now reachable with an address ending `#card=OP05-119`
 | + tag adds a deck tag; refresh keeps it | 2026-12-11 | ✓ both |
 | Import: refresh keeps what you pasted; adds cards and lists lines it couldn't read; replace asks first ("keep them" keeps every card) | 2026-12-11 | ✓ both |
 | Share: sim list (leader first), names + numbers, copy says copied!, a picture to screenshot; refresh keeps the tab | 2026-12-11 | ✓ both |
-| ⋯: rename (Enter), cover card, make a copy (opens it), delete asks first ("keep it" keeps it; "yes, delete" removes only that deck and goes back) | 2026-12-11 | ✓ both |
+| ⋯: rename (Enter), mark as completed, cover card, make a copy (opens it), delete asks first ("keep it" keeps it; "yes, delete" removes only that deck and goes back) | 2026-12-11 | ✓ both |
 | Back from the deck page goes to where you came from | 2026-12-11 | ✓ both |
 
 ### A deck's page, part 2: packages + highlights (built 2026-12-11 from the signed-off mockups, waiting on Z's sign-off)
