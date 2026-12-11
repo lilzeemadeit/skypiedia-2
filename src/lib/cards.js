@@ -9,6 +9,8 @@ const tcgUrl=pid=>`https://www.tcgplayer.com/product/${pid}`;
 const tcgSearchUrl=c=>`https://www.tcgplayer.com/search/one-piece-card-game/product?q=${encodeURIComponent(c.name+' '+c.id)}`;
 /* if a picture can't load, show the soft card-shaped placeholder instead of a broken-image icon */
 const NOIMG="this.classList.add('noimg')";
+/* card window details for an art key: a TCGplayer listing (CID~tPID) or a Bandai version */
+const artParams=k=>{const cid=E.baseOf(k),pid=E.tcgPid(k);return pid?{id:cid,t:pid}:{id:cid,v:k}};
 const money=n=>n==null?'':'$'+(+n).toFixed(2);
 /* why a card can't go in a legal deck, or null. Tags are soft and sit top-center on pictures. */
 function cardStatus(c){

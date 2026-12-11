@@ -1,0 +1,126 @@
+/* A deck's page. Signed-off mockups "deck" and "deck stats" (Z, 2026-12-09), carrying every Skypiedia 1 deck feature.
+   - top: back, the deck's name, ☆ (finished deck, like v1's "Completed"), ⋯ (rename · make a copy · cover card ·
+     copy deck list · delete, which asks first)
+   - legal ✓, or "⚠ N to fix ▾" that opens the list of what to fix; "N / 50 · leader Name ID" (tap the leader to see it)
+   - tabs cards · stats · hand, with the deck's tags (same tags as lists) on the right
+   - cards: ▦ pictures / ☰ rows (rows have −/+), "show only ▾" (cost, card type); tap a card for the card window,
+     which has −/+ for this deck. add cards · import · share along the bottom.
+   - stats: cost curve (tap a bar to show only those), card types, counters + abilities, average power, a sample hand
+   - hand: 5 cards, draw again, one mulligan
+   The deck keeps the exact art you picked for each card. Packages and highlights come next (part 2). */
+const DK={
+  /* the art this deck uses for a card: the one you picked (a Bandai version or a TCGplayer listing), else the regular print */
+  art(d,id){const c=E.BY[id],v=d.vers&&d.vers[id];return v&&E.baseOf(v)===id&&(E.tcgPid(v)||c.ver.some(x=>x[0]===v))?v:c.ver[0][0]},
+  cover(d){return d.cover&&E.BY[E.baseOf(d.cover)]?d.cover:this.art(d,d.leader)},
+  TYPES:['Character','Event','Stage'],
+  shown(d,p){const fc=p.fc||[],ft=p.ft||null;return E.deckCards(d).filter(({c})=>(!fc.length||fc.includes(Math.min(10,c.cost??-1)))&&(!ft||c.cat===ft))},
+  order(d){return [d.leader,...E.deckCards(d).map(x=>x.c.id)]},
+  /* deck list as text, the Skypiedia 1 ways: sim (4xOP01-016), names + numbers, names only */
+  text(d,f){const rows=[{c:E.BY[d.leader],n:1},...E.deckCards(d)];
+    if(f==='names')return rows.map(({c,n})=>`${n} ${c.name} (${c.id})`).join('\n');
+    if(f==='plain')return rows.map(({c,n})=>`${n} ${c.name}`).join('\n');
+    return rows.map(({c,n})=>`${n}x${c.id}`).join('\n')},
+  hand(d){return E.shuffleHand(d)},
+  open(d,id){CARDSEQ.set(this.order(d));nav.pop('card',{...artParams(this.art(d,id)),deck:d.id})},
+};
+SCREENS.deck=p=>{
+  const d=LIB.byId(p.id);
+  if(!d||d.type!=='deck'||!E.BY[d.leader])return `<div class="page">${topBar(W('deckGone'))}</div>`;
+  const ld=E.BY[d.leader],n=LIB.size(d),iss=E.deckCheck(d),tab=['stats','hand'].includes(p.tab)?p.tab:'cards',grid=p.view!=='rows',menu=p.menu;
+  const pic=(k,cls,extra='')=>`<img loading="lazy" referrerpolicy="no-referrer" src="${cardImg(k)}" alt="" onerror="${NOIMG}"${extra}>`;
+  const mi=(k,w,extra='')=>`<button class="ls-mi" data-dkmenu="${k}"${extra}>${esc(W(w))}</button>`;
+  const menuBox=!menu?'':menu==='rename'?`<div class="ls-menu sheet"><input class="lib-input" id="dk-name" value="${esc(d.name)}" autocomplete="off"><div class="lib-foot"><button class="btn dark" data-dkmenu="close">${esc(W('back'))}</button><button class="btn accent" data-dkmenu="rename-save">${esc(W('save'))}</button></div></div>`
+    :menu==='del'?`<div class="ls-menu sheet"><b>${esc(W('delAsk',d.name))}</b><p class="sub">${esc(W('delDeckWhy'))}</p><div class="lib-foot"><button class="btn accent" data-dkmenu="close">${esc(W('keepIt'))}</button><button class="btn dark ls-danger" data-dkmenu="del-yes">${esc(W('yesDelete'))}</button></div></div>`
+    :menu==='cover'?`<div class="ls-menu sheet"><b>${esc(W('pickCover'))}</b><p class="sub">${esc(W('pickCoverHint'))}</p><div class="dk-covers">${DK.order(d).map(id=>{const k=DK.art(d,id);return `<button class="ph dk-cov${DK.cover(d)===k?' on':''}" data-dkcover="${esc(k)}" aria-label="${esc(E.BY[id].name)}">${pic(k)}</button>`}).join('')}</div><div class="lib-foot"><button class="btn dark" data-dkmenu="close">${esc(W('done'))}</button></div></div>`
+    :`<div class="ls-menu sheet">${mi('rename','mRename')}${mi('dup','mDup')}${mi('cover','mCover')}${mi('text','mCopyDeck')}${menu==='copied'?`<p class="sub ls-msg">${esc(W('mCopied'))}</p>`:''}${mi('buy','mBuyMissing')}${menu==='buy'?`<p class="sub ls-msg">${esc(W('mBuySoon'))}</p>`:''}${mi('del','mDelete',' style="color:#ffb4b4"')}</div>`;
+  const chip=t=>`<span class="lib-tag" style="--tc:${esc(t.color)}"><i></i>${esc(t.name)}<button class="ls-untag" data-dkuntag="${esc(t.id)}" aria-label="${esc(W('removeTag',t.name))}">×</button></span>`;
+  const tabBtn=(k,w)=>`<button class="dk-tab${tab===k?' on':''}" data-dktab="${k}">${esc(W(w))}</button>`;
+  const stepper=(id,k)=>`<span class="lib-step"><button class="dark" data-dkstep="${esc(id)}" data-d="-1" aria-label="${esc(W('oneLess'))}">−</button><b>${k}</b><button class="accent" data-dkstep="${esc(id)}" data-d="1" ${LIB.room(d,id)?'':'disabled'} aria-label="${esc(W('oneMore'))}">+</button></span>`;
+  let body='';
+  if(tab==='cards'){
+    const rows=DK.shown(d,p),fc=p.fc||[],ft=p.ft||null,filt=fc.length||ft;
+    const tile=({c,n})=>`<button class="ph ls-tile" data-dkcard="${esc(c.id)}" aria-label="${esc(c.name)}">${pic(DK.art(d,c.id))}${statusTag(c)}<span class="dk-n">×${n}</span></button>`;
+    const row=({c,n})=>`<div class="lib-row dark lib-card ls-row"><span class="dk-bar" style="background:${E.HEX[c.col[0]]}"></span><button class="ph ls-pic" data-dkcard="${esc(c.id)}" aria-label="${esc(c.name)}">${pic(DK.art(d,c.id))}</button><div class="lib-mid"><b>${esc(c.name)}</b><span class="sub">${esc([c.id,c.cat.toLowerCase(),c.cost!=null?W('costN',c.cost):''].filter(Boolean).join(' · '))}</span></div>${stepper(c.id,n)}</div>`;
+    const lead=`<button class="ph ls-tile" data-dkcard="${esc(ld.id)}" aria-label="${esc(ld.name)}">${pic(DK.art(d,ld.id))}<span class="dk-n dk-lead">${esc(W('leader'))}</span></button>`;
+    const leadRow=`<div class="lib-row dark lib-card ls-row"><span class="dk-bar" style="background:${E.HEX[ld.col[0]]}"></span><button class="ph ls-pic" data-dkcard="${esc(ld.id)}" aria-label="${esc(ld.name)}">${pic(DK.art(d,ld.id))}</button><div class="lib-mid"><b>${esc(ld.name)}</b><span class="sub">${esc(ld.id)} · ${esc(W('leader'))}</span></div></div>`;
+    body=`<div class="dk-bar-row"><button class="chip${grid?' on':''}" data-dkview="grid" aria-label="${esc(W('gridView'))}">▦</button><button class="chip${grid?'':' on'}" data-dkview="rows" aria-label="${esc(W('rowView'))}">☰</button><button class="chip${p.show||filt?' on':''}" data-dkshow="${p.show?0:1}" aria-expanded="${!!p.show}">${esc(W('showOnly'))} ${p.show?'▴':'▾'}</button></div>
+      ${p.show?`<div class="ls-pop sheet dk-filter"><div class="lib-label">${esc(W('cost'))}</div><div class="qs-cost">${[...Array(11).keys()].map(i=>`<button class="${fc.includes(i)?'on':''}" data-dkfc="${i}">${i===10?'10+':i}</button>`).join('')}</div>
+        <div class="lib-label">${esc(W('cardType'))}</div><div class="dk-chips">${DK.TYPES.map(t=>`<button class="chip${ft===t?' on':''}" data-dkft="${t}">${esc(W('type'+t))}</button>`).join('')}</div></div>`:''}
+      ${filt?`<div class="dk-shown sub">${esc(W('showingN',rows.reduce((a,x)=>a+x.n,0),n))} <button class="dk-link" data-dkfclear>${esc(W('showAll'))}</button></div>`:''}
+      ${n||!filt?(grid?`<div class="ls-grid dk-grid">${filt?'':lead}${rows.map(tile).join('')}</div>`:`<div class="lib-col">${filt?'':leadRow}${rows.map(row).join('')}</div>`):''}
+      ${n?'':`<p class="sub lib-empty">${esc(W('deckEmpty'))}</p>`}
+      <div class="dk-foot"><button class="btn accent" data-pop="addcards" data-id="${esc(d.id)}">${ICON.plus}${esc(W('addCards'))}</button><button class="btn dark" data-pop="deckimport" data-id="${esc(d.id)}">${esc(W('import'))}</button><button class="btn dark" data-pop="deckshare" data-id="${esc(d.id)}">${esc(W('share'))}</button></div>`;
+  }else if(tab==='stats'){
+    const s=E.deckNumbers(d),mx=Math.max(1,...s.curve);
+    const pill=(w,v)=>`<span class="chip dk-stat">${esc(W(w))} ${v}</span>`;
+    body=`<div class="lib-label">${esc(W('costCurve'))} <span class="dk-quiet">· ${esc(W('tapBar'))}</span></div>
+      <div class="dk-curve dark">${s.curve.map((v,i)=>`<button class="dk-col" data-dkcurve="${i}" aria-label="${esc(W('costN',i===10?'10+':i))}: ${v}"><small>${v}</small><i style="height:${Math.round(v/mx*96)}px"></i><span>${i===10?'10+':i}</span></button>`).join('')}</div>
+      <div class="lib-label">${esc(W('cardTypes'))}</div><div class="dk-chips">${pill('characters',s.characters)}${pill('events',s.events)}${pill('stages',s.stages)}</div>
+      <div class="lib-label">${esc(W('countersAbilities'))}</div><div class="dk-chips">${pill('counter1000',s.counter1000)}${pill('counter2000',s.counter2000)}${pill('trigger',s.trigger)}${pill('blocker',s.blocker)}${pill('rush',s.rush)}</div>
+      ${s.avgPower?`<p class="sub">${esc(W('avgPower',s.avgPower.toLocaleString()))}</p>`:''}
+      <div class="lib-label">${esc(W('sampleHand'))}</div>
+      ${n<5?`<p class="sub">${esc(W('handNeeds5'))}</p>`:`<div class="dk-mini">${(p.hand||[]).filter(id=>E.BY[id]).map(id=>`<button class="ph dk-hc" data-dkcard="${esc(id)}" aria-label="${esc(E.BY[id].name)}">${pic(DK.art(d,id))}</button>`).join('')}<button class="btn dark" data-dkhand="new">${esc(W('drawAgain'))}</button></div>`}`;
+  }else{
+    const h=(p.hand||[]).filter(id=>E.BY[id]);
+    body=n<5?`<p class="sub lib-empty">${esc(W('handNeeds5'))}</p>`:!h.length?`<button class="btn accent" data-dkhand="new">${esc(W('drawHand'))}</button>`
+      :`<div class="dk-hand">${h.map(id=>`<button class="ph dk-hc" data-dkcard="${esc(id)}" aria-label="${esc(E.BY[id].name)}">${pic(DK.art(d,id))}</button>`).join('')}</div>
+      <p class="sub dk-names">${h.map(id=>esc(E.BY[id].name)).join(' · ')}</p>
+      <div class="lib-foot"><button class="btn dark" data-dkhand="new">${esc(W('drawAgain'))}</button><button class="btn dark" data-dkhand="mull" ${p.mull?'disabled':''}>${esc(W(p.mull?'mulliganUsed':'mulligan'))}</button></div>
+      <p class="sub">${esc(W('mulliganHint'))}</p>`;
+  }
+  return `<div class="page dk-page"><div class="top"><button class="round dark" data-back aria-label="${esc(W('back'))}">${ICON.back}</button><h1>${esc(d.name)}</h1>
+      <button class="round dark dk-star${d.done?' on':''}" data-dkstar aria-pressed="${!!d.done}" aria-label="${esc(W(d.done?'markNotDone':'markDone'))}">${d.done?'★':'☆'}</button>
+      <button class="round dark ls-more" data-dkmenu="${menu?'close':'open'}" aria-label="${esc(W('menu'))}" aria-expanded="${!!menu}">⋯</button></div>
+    ${menuBox}
+    <div class="dk-status">${iss.length?`<button class="dk-warn" data-dkchk aria-expanded="${!!p.chk}">⚠ ${esc(W('toFix',iss.length))} ${p.chk?'▴':'▾'}</button>`:`<span class="dk-legal">${esc(W('legalDeck'))} ✓</span>`}
+      <span class="sub">${n} / 50 · ${esc(W('leader'))} <button class="dk-link" data-dkcard="${esc(ld.id)}">${esc(ld.name)} ${esc(ld.id)}</button>${d.done?' · '+esc(W('finished')):''}</span></div>
+    ${iss.length&&p.chk?`<div class="dk-issues">${iss.map(x=>`<div>${esc(x)}</div>`).join('')}</div>`:''}
+    <div class="dk-tabrow"><div class="dk-tabs">${tabBtn('cards','tabCards')}${tabBtn('stats','tabStats')}${tabBtn('hand','tabHand')}</div>
+      <div class="ls-tags">${(d.tags||[]).map(id=>LIB.tag(id)).filter(Boolean).map(chip).join('')}<button class="ls-plus" data-dktag="${p.tagging?'0':'1'}" aria-label="${esc(W('addTag'))}" aria-expanded="${!!p.tagging}">+ ${esc(W('tagWord'))}</button></div></div>
+    ${p.tagging?`<div class="ls-pop sheet"><input class="lib-input" id="dk-tagq" value="${esc(p.tq||'')}" placeholder="${esc(W('tagFind'))}" autocomplete="off"><div id="dk-sugg">${TAGPICK.sugg(d,p.tq||'')}</div></div>`:''}
+    ${body}</div>`;
+};
+
+(()=>{
+  const cur=()=>{const s=nav.cur();return s.name==='deck'&&!(s.pops||[]).length?s.params:null};
+  const D=()=>{const p=cur();const d=p&&LIB.byId(p.id);return d&&d.type==='deck'?d:null};
+  document.addEventListener('input',e=>{const d=D();if(!d)return;
+    if(e.target.id==='dk-tagq'){nav.quiet({tq:e.target.value});document.getElementById('dk-sugg').innerHTML=TAGPICK.sugg(d,e.target.value)}});
+  document.addEventListener('keydown',e=>{if(!D())return;
+    if(e.key==='Enter'&&e.target.id==='dk-tagq'){e.preventDefault();const b=document.querySelector('#dk-sugg [data-tagid],#dk-sugg [data-tagnew]');if(b)b.click();return}
+    if(e.key==='Enter'&&e.target.id==='dk-name'){e.preventDefault();document.querySelector('[data-dkmenu="rename-save"]').click()}});
+  document.addEventListener('click',e=>{
+    const p=cur(),d=D();if(!p||!d)return;
+    const b=e.target.closest('[data-dkmenu],[data-dkview],[data-dktab],[data-dktag],[data-dkuntag],[data-tagid],[data-tagcolor],[data-tagnew],[data-dkstep],[data-dkcard],[data-dkstar],[data-dkchk],[data-dkshow],[data-dkfc],[data-dkft],[data-dkfclear],[data-dkcurve],[data-dkhand],[data-dkcover]');if(!b)return;e.preventDefault();
+    const a=b.dataset,save=()=>{d.ts=Date.now();store.save()};
+    if(a.dkview)return nav.update({view:a.dkview});
+    if(a.dktab)return nav.update({tab:a.dktab,hand:a.dktab!=='cards'&&!(p.hand||[]).length&&LIB.size(d)>=5?DK.hand(d):p.hand,mull:p.mull,menu:null});
+    if(a.dktag)return nav.update({tagging:a.dktag==='1'?1:0,tq:''});
+    if(a.dkuntag){d.tags=(d.tags||[]).filter(x=>x!==a.dkuntag);save();return nav.redraw()}
+    if(a.tagid){d.tags=[...(d.tags||[]),a.tagid];save();return nav.update({tq:'',tagging:0})}
+    if(a.tagcolor){TAGPICK.color=+a.tagcolor;document.querySelectorAll('.ls-col').forEach((x,i)=>x.classList.toggle('on',i===TAGPICK.color));return}
+    if('tagnew' in a){const q=(document.getElementById('dk-tagq')||{}).value||'';if(!q.trim())return;const t=LIB.mkTag(q,LIB.TAGCOLORS[TAGPICK.color]);d.tags=[...(d.tags||[]),t.id];TAGPICK.color=(TAGPICK.color+1)%LIB.TAGCOLORS.length;save();return nav.update({tq:'',tagging:0})}
+    if(a.dkstep){LIB.step(d,a.dkstep,DK.art(d,a.dkstep),+a.d);return nav.redraw()}
+    if(a.dkcard)return DK.open(d,a.dkcard);
+    if('dkstar' in a){d.done=!d.done;save();return nav.redraw()}
+    if('dkchk' in a)return nav.update({chk:p.chk?0:1});
+    if(a.dkshow)return nav.update({show:a.dkshow==='1'?1:0});
+    if(a.dkfc){const i=+a.dkfc,fc=p.fc||[];return nav.update({fc:fc.includes(i)?fc.filter(x=>x!==i):[...fc,i]})}
+    if(a.dkft)return nav.update({ft:p.ft===a.dkft?null:a.dkft});
+    if('dkfclear' in a)return nav.update({fc:[],ft:null});
+    if(a.dkcurve)return nav.update({tab:'cards',fc:[+a.dkcurve],ft:null,show:1});
+    if(a.dkhand){if(LIB.size(d)<5)return;return nav.update({hand:DK.hand(d),mull:a.dkhand==='mull'?1:0})}
+    if(a.dkcover){d.cover=a.dkcover;save();return nav.redraw()}
+    const m=a.dkmenu;
+    if(m==='open')return nav.update({menu:'deck'});
+    if(m==='close')return nav.update({menu:null});
+    if(m==='rename')return nav.update({menu:'rename'});
+    if(m==='rename-save'){const v=(document.getElementById('dk-name')||{}).value||'';if(v.trim()){d.name=v.trim();save()}return nav.update({menu:null})}
+    if(m==='dup'){const c=LIB.copyList(d);nav.update({menu:null});return nav.go('deck',{id:c.id})}
+    if(m==='cover')return nav.update({menu:'cover'});
+    if(m==='text'){const txt=DK.text(d,'sim');return (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).catch(()=>{}).finally(()=>nav.update({menu:'copied'}))}
+    if(m==='buy')return nav.update({menu:'buy'});
+    if(m==='del')return nav.update({menu:'del'});
+    if(m==='del-yes'){LIB.remove(d);return nav.back()}
+  });
+})();

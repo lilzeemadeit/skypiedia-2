@@ -40,8 +40,8 @@ const LIB={
   mkDeck(leader){const c=E.BY[leader],n=this.decks().filter(d=>d.leader===leader).length+1,t=new Date();
     const d={id:this.newId('d'),type:'deck',name:`${c.name} v${n} ${t.getMonth()+1}/${t.getDate()}`,leader,cards:{},vers:{},ts:Date.now()};
     this.all().push(d);store.save();return d},
-  copyList(l){const c=JSON.parse(JSON.stringify(l));c.id=this.newId('l');c.name=l.name+' copy';c.pinned=false;c.ts=Date.now();this.all().push(c);store.save();return c},
-  /* the only way a list goes away: the list page asks first, then calls this */
+  copyList(l){const c=JSON.parse(JSON.stringify(l));c.id=this.newId(l.type==='deck'?'d':'l');c.done=false;c.name=l.name+' copy';c.pinned=false;c.ts=Date.now();this.all().push(c);store.save();return c},
+  /* the only way a deck or list goes away: its page asks first, then calls this */
   remove(l){const a=this.all(),i=a.indexOf(l);if(i>=0){a.splice(i,1);store.save()}},
   mkList(name){const l={id:this.newId('l'),type:'list',name:name.trim(),tags:[],cards:{},ts:Date.now()};this.all().push(l);store.save();return l},
 };

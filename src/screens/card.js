@@ -37,6 +37,7 @@ SCREENS.card=p=>{
     ${strip}
     ${st?`<div class="cw-warn st-${st.key}">${esc(st.tag)} · ${esc(st.why)}</div>`:''}
     ${c.text?`<div class="cw-text">${esc(c.text)}</div>`:''}${c.trig?`<div class="cw-text">${esc(c.trig)}</div>`:''}
+    ${inDeck(p,c,own?(E.tcgOwnVer(PRICES.P,c.id,own[0])||c.id+'~t'+own[0]):v)}
     ${addBtns(c,own?(E.tcgOwnVer(PRICES.P,c.id,own[0])||c.id+'~t'+own[0]):v,'cw-acts')}
   </div>`;
 };
@@ -45,10 +46,19 @@ SCREENS.card.popup=true;
 /* add to deck / add to list (the add pop-up opens on top, keeping the art you're looking at); leaders get "build a deck" */
 const addBtns=(c,art,cls)=>`<div class="${cls}">${c.cat==='Leader'?`<button class="btn accent" data-go="create">${ICON.plus}${esc(W('buildDeck'))}</button>`
   :['deck','list'].map((k,i)=>`<button class="btn ${i?'dark':'accent'}" data-pop="addto" data-params="${esc(JSON.stringify({id:c.id,art,tab:k}))}">${ICON.plus}${esc(W(i?'addList':'addDeck'))}</button>`).join('')}</div>`;
+/* opened from a deck: "in this deck" with −/+ (adding keeps the art you're looking at) */
+const inDeck=(p,c,art)=>{const d=p.deck&&LIB.byId(p.deck);if(!d||d.type!=='deck'||c.cat==='Leader')return '';const n=d.cards[c.id]||0;
+  return `<div class="cw-indeck dark"><b>${esc(W('inThisDeck'))}</b><span class="lib-step"><button class="dark" data-cwdeck="-1" data-cwart="${esc(art)}" ${n?'':'disabled'} aria-label="${esc(W('oneLess'))}">−</button><b id="cw-deckn">${n}</b><button class="accent" data-cwdeck="1" data-cwart="${esc(art)}" ${LIB.room(d,c.id)?'':'disabled'} aria-label="${esc(W('oneMore'))}">+</button></span></div>`};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-cwdeck]');if(!t)return;e.preventDefault();e.stopPropagation();
+  const top=(nav.cur().pops||[]).slice(-1)[0],d=top&&top.name==='card'&&LIB.byId(top.params.deck);if(!d)return;
+  LIB.step(d,top.params.id,t.dataset.cwart,+t.dataset.cwdeck);nav.redraw()},true);
 /* card before / after: same history entry too, so back still closes the card window instead of stepping through cards.
    From the big picture it moves the big picture and the card window underneath together, so closing it lands on that card. */
-const cardGo=id=>{if(!id||!E.BY[id])return;const s=nav.cur(),pops=s.pops||[];if(pops.some(p=>p.name==='zoom'))nav.carry({card:{id}},'zoom');
-  nav.replace({...s,pops:pops.map(p=>p.name==='card'||p.name==='zoom'?{...p,params:{id}}:p)})};
+const cardGo=id=>{if(!id||!E.BY[id])return;const s=nav.cur(),pops=s.pops||[];
+  /* from a deck, the card window stays "in this deck" and shows the deck's art for the next card */
+  const cw=pops.find(p=>p.name==='card'),dk=cw&&cw.params.deck&&LIB.byId(cw.params.deck),cp=dk?{...artParams(DK.art(dk,id)),deck:dk.id}:{id};
+  if(pops.some(p=>p.name==='zoom'))nav.carry({card:cp},'zoom');
+  nav.replace({...s,pops:pops.map(p=>p.name==='card'?{...p,params:cp}:p.name==='zoom'?{...p,params:{id}}:p)})};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-card]');if(!t)return;e.preventDefault();cardGo(t.dataset.card)});
 addEventListener('keydown',e=>{const c=nav.cur(),top=(c.pops||[]).slice(-1)[0];if(!top||(top.name!=='card'&&top.name!=='zoom')||e.target.closest&&e.target.closest('input,textarea,select'))return;
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const nb=CARDSEQ.near(top.params.id);cardGo(e.key==='ArrowLeft'?nb.prev:nb.next)}});
