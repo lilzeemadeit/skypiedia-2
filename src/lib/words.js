@@ -27,6 +27,7 @@ const WORDS={
   art:        ['art','Art'],
   arts:       [n=>`arts · ${n}`,n=>`Arts (${n})`],
   allPrices:  ['all prices','All prices'],
+  noArtPrice: ['see prices for this art','See prices for this art'],
   allPricesTitle:['all versions & prices','All versions & prices'],
   pricesAsOf: [d=>`every version on TCGplayer, cheapest first. prices as of ${d}. tap one to open it on TCGplayer.`,d=>`Every TCGplayer version, cheapest first. Market prices as of ${d}. Tap one to open it on TCGplayer.`],
   pricesFailed:['prices didn\'t load. you can still look on TCGplayer.','Prices could not be loaded. You can still search TCGplayer.'],

@@ -5,8 +5,9 @@ SCREENS.card=p=>{
   const c=E.BY[p.id];if(!c)return `<div class="pop-body"><p>${esc(W('notFound'))}</p></div>`;
   const v=c.ver.some(x=>x[0]===p.v)?p.v:c.ver[0][0];
   PRICES.load();
-  const st=cardStatus(c), pr=PRICES.of(v), cheap=PRICES.cheapest(c.id);
-  const price=pr&&pr.m!=null?money(pr.m):cheap!=null?money(cheap):'—';
+  const st=cardStatus(c), pr=PRICES.of(v);
+  /* only ever the picked art's own price; if that art isn't matched to a TCGplayer listing yet, say so instead of borrowing another art's price */
+  const price=pr&&pr.m!=null?money(pr.m):'—';
   const lead=c.cat==='Leader';
   const stat=(k,val)=>val==null||val===''?'':`<div><b>${esc(W(k))}</b> ${esc(val)}</div>`;
   const thumb=x=>{const q=PRICES.of(x[0]);return `<button class="cw-th${x[0]===v?' on':''}" data-art="${esc(x[0])}" aria-label="${esc(E.artLabel(x[0])||W('art'))}"><span class="ph"><img loading="lazy" referrerpolicy="no-referrer" src="${cardImg(x[0])}" alt="" onerror="${NOIMG}"></span><small>${q&&q.m!=null?money(q.m):esc((E.artLabel(x[0])||'').split(' · ')[0]||'—')}</small></button>`};
@@ -19,7 +20,7 @@ SCREENS.card=p=>{
       <div class="cw-stats">
         ${lead?stat('life',c.cost):stat('cost',c.cost)}${stat('power',c.power)}${lead?'':stat('counter',c.counter==null?'—':c.counter)}
         ${stat('color',E.colorNames(c).toLowerCase().replace(/ · /g,' / '))}${stat('type',c.types.join(' / '))}${stat('attribute',(c.attrs||[]).join(' / ').toLowerCase())}
-        <button class="cw-price" data-pop="prices" data-id="${esc(c.id)}" id="cw-price"><span class="big">${price}</span><span class="sub">${esc(W('allPrices'))} ›</span></button>
+        <button class="cw-price" data-pop="prices" data-id="${esc(c.id)}" id="cw-price"><span class="big">${price}</span><span class="sub">${esc(W(pr&&pr.m!=null?'allPrices':'noArtPrice'))} ›</span></button>
       </div>
     </div>
     ${c.ver.length>1?`<div class="cw-label">${esc(W('arts',c.ver.length))}</div><div class="cw-thumbs">${c.ver.map(thumb).join('')}</div>`:''}

@@ -60,6 +60,12 @@ const results=[];const check=(name,ok,note)=>results.push({name,ok:!!ok,note});
     check(`The card window shows all 9 arts, each with a price or a name under it on ${nm}`,th.length===9&&th.every(x=>x.length>0),th.join(' | '));
     const want=await p.getAttribute('.cw-th:nth-child(2)','data-art');await p.click('.cw-th:nth-child(2)');await p.waitForTimeout(150);
     check(`Tapping another art switches the big picture to that art and marks it on ${nm}`,(await p.getAttribute('#cw-img','data-v'))===want&&(await p.getAttribute('#cw-img','src')).includes(encodeURIComponent(want))&&(await p.$$('.cw-th.on')).length===1&&await p.$eval('.cw-th:nth-child(2)',x=>x.classList.contains('on')));
+    const nth=await p.$$('.cw-th');let bad=[];
+    for(let i=0;i<nth.length;i++){await p.click(`.cw-th:nth-child(${i+1})`);await p.waitForTimeout(80);
+      const lab=await t(`.cw-th:nth-child(${i+1}) small`),big=await t('#cw-price .big');
+      if(/^\$/.test(lab)?big!==lab:big!=='—')bad.push(`${i+1}: ${lab} vs ${big}`)}
+    check(`The big price always matches the picked art (its own price, or "—" if that art has none yet) on ${nm}`,bad.length===0,bad.join(' | '));
+    await p.click('.cw-th:nth-child(2)');await p.waitForTimeout(100);
     await p.reload();await p.waitForTimeout(700);
     check(`Refresh keeps the card window open on the same art on ${nm}`,(await pops())==='card'&&await p.$eval('.cw-th:nth-child(2)',x=>x.classList.contains('on')));
     await p.click('.cw-art');await p.waitForTimeout(400);
