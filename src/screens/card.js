@@ -44,7 +44,7 @@ SCREENS.card=p=>{
 SCREENS.card.popup=true;
 /* switching art: same history entry, so refresh keeps the art but back doesn't step through every art */
 /* add to deck / add to list (the add pop-up opens on top, keeping the art you're looking at); leaders get "build a deck" */
-const addBtns=(c,art,cls)=>`<div class="${cls}">${c.cat==='Leader'?`<button class="btn accent" data-go="create">${ICON.plus}${esc(W('buildDeck'))}</button>`
+const addBtns=(c,art,cls)=>`<div class="${cls}">${c.cat==='Leader'?`<button class="btn accent" data-buildwith="${esc(c.id)}">${ICON.plus}${esc(W('buildDeck'))}</button>`
   :['deck','list'].map((k,i)=>`<button class="btn ${i?'dark':'accent'}" data-pop="addto" data-params="${esc(JSON.stringify({id:c.id,art,tab:k}))}">${ICON.plus}${esc(W(i?'addList':'addDeck'))}</button>`).join('')}</div>`;
 /* tag this card to a leader or color (small, under the name; Z 2026-12-09): shows on that leader's page, cards tab */
 const ctagRow=(p,c)=>`<div class="cw-ctags">${CTAGS.of(c.id).map(id=>{const t=LIB.tag(id);return `<span class="lib-tag" style="--tc:${esc(t.color)}"><i></i>${esc(t.name)}<button class="ls-untag" data-ctagrm="${esc(id)}" aria-label="${esc(W('removeTag',t.name))}">×</button></span>`}).join('')}<button class="ls-plus cw-ctag" data-ctagopen="${p.ctag?0:1}" aria-expanded="${!!p.ctag}">+ ${esc(W('tagLeaderBtn'))}</button></div>
@@ -77,6 +77,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-cwhl]');if
 document.addEventListener('change',e=>{if(e.target.id!=='cw-hls')return;
   const top=(nav.cur().pops||[]).slice(-1)[0],d=top&&top.name==='card'&&cwDeck(top.params),h=d&&HL.of(d,top.params.id);if(!h)return;
   h.s=+e.target.value;d.ts=Date.now();store.save();nav.redraw()});
+/* a leader's "build a deck": makes the deck and opens it; back comes back to this card window */
+document.addEventListener('click',e=>{const t=e.target.closest('[data-buildwith]');if(!t)return;e.preventDefault();const d=LIB.mkDeck(t.dataset.buildwith);nav.go('deck',{id:d.id})});
 /* card before / after: same history entry too, so back still closes the card window instead of stepping through cards.
    From the big picture it moves the big picture and the card window underneath together, so closing it lands on that card. */
 const cardGo=id=>{if(!id||!E.BY[id])return;const s=nav.cur(),pops=s.pops||[];

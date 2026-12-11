@@ -10,7 +10,7 @@ SCREENS.home=()=>{
   <a href="#" class="tile accent search-tile" data-go="search" id="go-search"><span class="ico">${ICON.search}</span>
     <span class="tt"><span class="t1">${esc(W('search'))}</span><span class="t2">${esc(W('searchSub'))}</span></span></a>
   <div class="two">
-    <a href="#" class="tile dark" data-go="create" id="go-create"><span class="t1">${esc(W('createNew'))}</span><span class="t2">${esc(W('createSub'))}</span></a>
+    <a href="#" class="tile dark" data-pop="create" id="go-create"><span class="t1">${esc(W('createNew'))}</span><span class="t2">${esc(W('createSub'))}</span></a>
     <a href="#" class="tile dark" data-go="library" id="go-library"><span class="t1">${esc(W('library'))}</span><span class="t2">${esc(W('libCount',decks,lists))}</span></a>
   </div>
   <div class="grow2"></div>

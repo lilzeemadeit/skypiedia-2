@@ -4,7 +4,7 @@ Run every check after each change: `sh tests/run-all.sh` (build, plain checks, e
 The checks themselves live in `tests/checks.mjs` and `tests/browser.cjs`; this file is the human-readable record.
 
 ## Latest full run
-2026-12-11 (leader page + card tags): ALL CHECKS PASS — 56/56 plain checks, 1,051/1,051 engine-vs-v1, safety, 598/598 browser (phone + desktop).
+2026-12-11 (create new + pick a leader): ALL CHECKS PASS — 56/56 plain checks, 1,051/1,051 engine-vs-v1, safety, 632/632 browser (phone + desktop).
 
 Re-run every line after each change. Sizes: **phone 390×844**, **desktop 1440×900**.
 Mark each run with the date. A screen is "finished" only after Z signs it off.
@@ -145,7 +145,7 @@ Opens over any screen; for now reachable with an address ending `#card=OP05-119`
 | edit: tapping picks instead of opening; archive / restore; delete asks first ("keep them" / "yes, delete" removes only the picked) | 2026-12-11 | ✓ both |
 | Lists: pinned first then newest; counts + colored tags; find a list… keeps the keyboard up and refresh keeps it; tag chips; sort by name with ↑↓; group by tag; ▦ pictures | 2026-12-11 | ✓ both |
 | List ⋯: pin, move to archive, delete asks first; "archived" shows archived lists; buy lists says coming soon | 2026-12-11 | ✓ both |
-| Tapping a list opens it and back returns to the lists tab; + opens create new | 2026-12-11 | ✓ both |
+| Tapping a list opens it and back returns to the lists tab; + opens create new over the library | 2026-12-11 | ✓ both |
 
 ### A leader's page + card tags (built 2026-12-11 from the signed-off mockups, waiting on Z's sign-off)
 | Check (phone + desktop) | Last run | Result |
@@ -160,4 +160,14 @@ Opens over any screen; for now reachable with an address ending `#card=OP05-119`
 | Cards tab: cards tagged to the leader or its colors; sort by cost; drag ⠿ in my order (kept); tap picks (move to list / deck opens the add pop-up; remove tag), tap again opens the card window | 2026-12-11 | ✓ both |
 | remove tag: off this leader only for a color-tagged card (color tag kept); taken off for a leader-tagged card | 2026-12-11 | ✓ both |
 
-Screens not built yet (search, create new, account) show a "being rebuilt" page with a working back arrow.
+### Create new + pick a leader (built 2026-12-11 from the signed-off mockups, waiting on Z's sign-off)
+| Check (phone + desktop) | Last run | Result |
+|---|---|---|
+| create new pops up over home (and over the library from +): deck open first, list, buy list; typed name survives refresh | 2026-12-11 | ✓ both |
+| pick a leader: legal leaders only, newest set first; typing narrows and keeps the keyboard up; colors; life; all leaders adds rotated-out ones greyed with their tag; refresh keeps filters | 2026-12-11 | ✓ both |
+| A rotated-out leader asks "build anyway?" first ("pick another" just closes it) | 2026-12-11 | ✓ both |
+| Picking a leader makes the deck with your name and opens it; back → pick a leader → home with create new still open | 2026-12-11 | ✓ both |
+| list: name it, make it (Enter too) opens the list; back returns to create new; buy list says coming soon; × closes | 2026-12-11 | ✓ both |
+| A leader's card window "build a deck" makes the deck and opens it; back returns to the card window | 2026-12-11 | ✓ both |
+
+Screens not built yet (search, account) show a "being rebuilt" page with a working back arrow.
