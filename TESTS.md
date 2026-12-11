@@ -4,7 +4,7 @@ Run every check after each change: `sh tests/run-all.sh` (build, plain checks, e
 The checks themselves live in `tests/checks.mjs` and `tests/browser.cjs`; this file is the human-readable record.
 
 ## Latest full run
-2026-12-11 (deck symbols + completed ✓): ALL CHECKS PASS — 56/56 plain checks, 1,051/1,051 engine-vs-v1, safety, 476/476 browser (phone + desktop).
+2026-12-11 (your library): ALL CHECKS PASS — 56/56 plain checks, 1,051/1,051 engine-vs-v1, safety, 550/550 browser (phone + desktop).
 
 Re-run every line after each change. Sizes: **phone 390×844**, **desktop 1440×900**.
 Mark each run with the date. A screen is "finished" only after Z signs it off.
@@ -91,13 +91,13 @@ Opens over any screen; for now reachable with an address ending `#card=OP05-119`
 ### A list's page + add cards (built 2026-12-11 from the signed-off mockups, waiting on Z's sign-off)
 | Check (phone + desktop) | Last run | Result |
 |---|---|---|
-| Library stand-in lists your lists; tapping one opens its page (name, ⋯, pictures / rows, notes, cards with − / +, add cards) | 2026-12-11 | ✓ both |
+| Library's lists tab shows your lists; tapping one opens its page (name, ⋯, pictures / rows, notes, cards with − / +, add cards) | 2026-12-11 | ✓ both |
 | Notes save as you type (refresh keeps them) | 2026-12-11 | ✓ both |
 | Tags: + opens a type-ahead with your tags, colors and leaders; "+ new tag" with a color you pick; chips show in their color; × takes a tag off this list only | 2026-12-11 | ✓ both |
 | Card notes: tap a name to write a little note under it (Enter or save); refresh keeps it; empty removes it; copies keep them | 2026-12-11 | ✓ both |
 | + / − change counts; at 0 the card leaves, the list stays; pictures view with counts, refresh keeps the view | 2026-12-11 | ✓ both |
 | Tapping a card opens the card window on it; ‹ › follow the list's order; back returns to the list | 2026-12-11 | ✓ both |
-| ⋯: rename (refresh keeps it), pin, make a copy (opens it; back returns), delete asks first ("keep it" keeps it; "yes, delete" removes only that list) | 2026-12-11 | ✓ both |
+| ⋯: rename (refresh keeps it), pin, move to archive, make a copy (opens it; back returns), delete asks first ("keep it" keeps it; "yes, delete" removes only that list) | 2026-12-11 | ✓ both |
 | Add cards: quick search (bar, colors, cost 0–10, legal / all, 1 art / all arts, sort); typing keeps focus and refresh keeps it; cost and color narrow; + adds right away; all arts keeps the exact art | 2026-12-11 | ✓ both |
 | Adding to a deck only shows cards its leader can hold | 2026-12-11 | ✓ both |
 | Tags made on a list show in the add-to-list filter | 2026-12-11 | ✓ both |
@@ -105,7 +105,7 @@ Opens over any screen; for now reachable with an address ending `#card=OP05-119`
 ### A deck's page, part 1 (built 2026-12-11 from the signed-off mockups, waiting on Z's sign-off)
 | Check (phone + desktop) | Last run | Result |
 |---|---|---|
-| Library stand-in lists your decks; tapping one opens its page: name, ☆, ⋯, legal ✓, 50 / 50 and the leader | 2026-12-11 | ✓ both |
+| Library's decks tab shows the deck under its leader; tapping it opens its page: name, ☆, ⋯, legal ✓, 50 / 50 and the leader | 2026-12-11 | ✓ both |
 | Cards tab: leader + one picture per card with ×count; add cards · import · share along the bottom | 2026-12-11 | ✓ both |
 | ☆ opens a few symbols (★ ♥ 🔥 ⚑ ◆, meaning whatever you want); picking one shows it (refresh keeps it); none takes it off | 2026-12-11 | ✓ both |
 | ⋯ › mark as completed shows "completed ✓" next to legal, separate from the symbol; move back to cooking takes it off | 2026-12-11 | ✓ both |
@@ -133,4 +133,18 @@ Opens over any screen; for now reachable with an address ending `#card=OP05-119`
 | clear ›: groups with counts and cards one by one; clear N / clear all take only the color off (every card stays); pop-up stays open | 2026-12-11 | ✓ both |
 | A card taken down to 0 drops its highlight | 2026-12-11 | ✓ both |
 
-Screens not built yet (search, create new, library, account) show a "being rebuilt" page with a working back arrow.
+### Your library (built 2026-12-11 from the signed-off mockups, waiting on Z's sign-off)
+| Check (phone + desktop) | Last run | Result |
+|---|---|---|
+| Home counts decks and lists (archived left out) | 2026-12-11 | ✓ both |
+| Decks grouped under their leader, most recent first; first leader open, others closed with "N decks"; up to 5 then "see all N"; refresh keeps which are open | 2026-12-11 | ✓ both |
+| Deck pictures show the symbol, ✓ when completed, "N/50 · when" | 2026-12-11 | ✓ both |
+| Chips: completed ✓, working on, archived, symbols, # tags ▾; view ▾ → leader A–Z | 2026-12-11 | ✓ both |
+| Tapping a leader opens its page | 2026-12-11 | ✓ both |
+| Deck ⋯ › move to archive (stays on the page, shows "archived"); archived decks leave the library and add-to-deck; "archived" shows them; restore brings them back | 2026-12-11 | ✓ both |
+| edit: tapping picks instead of opening; archive / restore; delete asks first ("keep them" / "yes, delete" removes only the picked) | 2026-12-11 | ✓ both |
+| Lists: pinned first then newest; counts + colored tags; find a list… keeps the keyboard up and refresh keeps it; tag chips; sort by name with ↑↓; group by tag; ▦ pictures | 2026-12-11 | ✓ both |
+| List ⋯: pin, move to archive, delete asks first; "archived" shows archived lists; buy lists says coming soon | 2026-12-11 | ✓ both |
+| Tapping a list opens it and back returns to the lists tab; + opens create new | 2026-12-11 | ✓ both |
+
+Screens not built yet (search, create new, leader page, account) show a "being rebuilt" page with a working back arrow.

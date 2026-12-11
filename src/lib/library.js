@@ -7,8 +7,9 @@
    is only called after the person says yes. */
 const LIB={
   all(){const s=store.get();return s.lists||(s.lists=[])},
-  decks(){return this.all().filter(l=>l.type==='deck'&&E.BY[l.leader])},
-  lists(){return this.all().filter(l=>l.type==='list')},
+  /* archived decks and lists (v1's archive) are left out unless asked for; they only show under "archived" in the library */
+  decks(arch){return this.all().filter(l=>l.type==='deck'&&E.BY[l.leader]&&(arch||!l.archived))},
+  lists(arch){return this.all().filter(l=>l.type==='list'&&(arch||!l.archived))},
   byId(id){return this.all().find(l=>l.id===id)},
   tags(){return store.get().tags||[]},
   /* a tag id is one you made ('t…', with the color you picked), a leader ('L:OP09-001', in its first color) or a color ('C:Y') */
@@ -38,10 +39,10 @@ const LIB={
     l.ts=Date.now();store.save();return true;
   },
   /* a new deck, named for you the Skypiedia 1 way: "Zoro v2 12/9" */
-  mkDeck(leader){const c=E.BY[leader],n=this.decks().filter(d=>d.leader===leader).length+1,t=new Date();
+  mkDeck(leader){const c=E.BY[leader],n=this.decks(true).filter(d=>d.leader===leader).length+1,t=new Date();
     const d={id:this.newId('d'),type:'deck',name:`${c.name} v${n} ${t.getMonth()+1}/${t.getDate()}`,leader,cards:{},vers:{},ts:Date.now()};
     this.all().push(d);store.save();return d},
-  copyList(l){const c=JSON.parse(JSON.stringify(l));c.id=this.newId(l.type==='deck'?'d':'l');c.done=false;c.name=l.name+' copy';c.pinned=false;c.ts=Date.now();this.all().push(c);store.save();return c},
+  copyList(l){const c=JSON.parse(JSON.stringify(l));c.id=this.newId(l.type==='deck'?'d':'l');c.done=false;c.archived=false;c.name=l.name+' copy';c.pinned=false;c.ts=Date.now();this.all().push(c);store.save();return c},
   /* the only way a deck or list goes away: its page asks first, then calls this */
   remove(l){const a=this.all(),i=a.indexOf(l);if(i>=0){a.splice(i,1);store.save()}},
   mkList(name){const l={id:this.newId('l'),type:'list',name:name.trim(),tags:[],cards:{},ts:Date.now()};this.all().push(l);store.save();return l},

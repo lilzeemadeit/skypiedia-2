@@ -2,7 +2,7 @@
    Signed-off mockup: "Phone · home" board in the mockup canvas. */
 SCREENS.home=()=>{
   const s=store.get();
-  const decks=(s.decks||[]).length, lists=(s.lists||[]).length;
+  const decks=LIB.decks().length, lists=LIB.lists().length;
   const who=(s.profile&&s.profile.name)||W('signIn');
   return `<div class="home">
   <div class="home-top"><h1 class="home-title">${esc(W('appTitle'))}</h1><button class="pill" data-go="account" id="namepill">${esc(who)}</button></div>
