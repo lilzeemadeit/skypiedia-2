@@ -7,13 +7,19 @@
      which has −/+ for this deck. add cards · import · share along the bottom.
    - stats: cost curve (tap a bar to show only those), card types, counters + abilities, average power, a sample hand
    - hand: 5 cards, draw again, one mulligan
-   The deck keeps the exact art you picked for each card. Packages and highlights come next (part 2). */
+   The deck keeps the exact art you picked for each card.
+   Part 2 (mockups "package cards glow", "packages pop-up", "clear highlights", "card window from a deck"):
+   - "+ packages" opens lists made for this leader or its colors; adding one copies its cards in and asks
+     "highlight these N cards?" with the next unused color picked (packages.js)
+   - highlighted cards glow (pictures) or get a stripe (rows); color chips show only those; the "highlights" switch
+     hides them for this visit only; "clear ›" takes colors off (never cards). Each card's color and strength are set
+     in the card window. */
 const DK={
   /* the art this deck uses for a card: the one you picked (a Bandai version or a TCGplayer listing), else the regular print */
   art(d,id){const c=E.BY[id],v=d.vers&&d.vers[id];return v&&E.baseOf(v)===id&&(E.tcgPid(v)||c.ver.some(x=>x[0]===v))?v:c.ver[0][0]},
   cover(d){return d.cover&&E.BY[E.baseOf(d.cover)]?d.cover:this.art(d,d.leader)},
   TYPES:['Character','Event','Stage'],
-  shown(d,p){const fc=p.fc||[],ft=p.ft||null;return E.deckCards(d).filter(({c})=>(!fc.length||fc.includes(Math.min(10,c.cost??-1)))&&(!ft||c.cat===ft))},
+  shown(d,p){const fc=p.fc||[],ft=p.ft||null,fh=p.hloff?null:p.fh;return E.deckCards(d).filter(({c})=>(!fc.length||fc.includes(Math.min(10,c.cost??-1)))&&(!ft||c.cat===ft)&&(fh==null||(fh==='none'?!HL.of(d,c.id):(HL.of(d,c.id)||{}).c===+fh)))},
   order(d){return [d.leader,...E.deckCards(d).map(x=>x.c.id)]},
   /* deck list as text, the Skypiedia 1 ways: sim (4xOP01-016), names + numbers, names only */
   text(d,f){const rows=[{c:E.BY[d.leader],n:1},...E.deckCards(d)];
@@ -38,12 +44,16 @@ SCREENS.deck=p=>{
   const stepper=(id,k)=>`<span class="lib-step"><button class="dark" data-dkstep="${esc(id)}" data-d="-1" aria-label="${esc(W('oneLess'))}">−</button><b>${k}</b><button class="accent" data-dkstep="${esc(id)}" data-d="1" ${LIB.room(d,id)?'':'disabled'} aria-label="${esc(W('oneMore'))}">+</button></span>`;
   let body='';
   if(tab==='cards'){
-    const rows=DK.shown(d,p),fc=p.fc||[],ft=p.ft||null,filt=fc.length||ft;
-    const tile=({c,n})=>`<button class="ph ls-tile" data-dkcard="${esc(c.id)}" aria-label="${esc(c.name)}">${pic(DK.art(d,c.id))}${statusTag(c)}<span class="dk-n">×${n}</span></button>`;
-    const row=({c,n})=>`<div class="lib-row dark lib-card ls-row"><span class="dk-bar" style="background:${E.HEX[c.col[0]]}"></span><button class="ph ls-pic" data-dkcard="${esc(c.id)}" aria-label="${esc(c.name)}">${pic(DK.art(d,c.id))}</button><div class="lib-mid"><b>${esc(c.name)}</b><span class="sub">${esc([c.id,c.cat.toLowerCase(),c.cost!=null?W('costN',c.cost):''].filter(Boolean).join(' · '))}</span></div>${stepper(c.id,n)}</div>`;
+    const rows=DK.shown(d,p),fc=p.fc||[],ft=p.ft||null,hon=!p.hloff,filt=fc.length||ft||(hon&&p.fh!=null);
+    const glow=id=>hon?HL.style(HL.of(d,id)):'',hls=HL.list(d);
+    const used=[...new Set(hls.map(x=>x.h.c))].sort((a,b)=>a-b),plain=E.deckCards(d).filter(x=>!HL.of(d,x.c.id)).reduce((a,x)=>a+x.n,0);
+    const tile=({c,n})=>`<button class="ph ls-tile${glow(c.id)?' dk-glow':''}"${glow(c.id)} data-dkcard="${esc(c.id)}" aria-label="${esc(c.name)}">${pic(DK.art(d,c.id))}${statusTag(c)}<span class="dk-n">×${n}</span></button>`;
+    const row=({c,n})=>`<div class="lib-row dark lib-card ls-row${glow(c.id)?' dk-stripe':''}"${glow(c.id)}><span class="dk-bar" style="background:${E.HEX[c.col[0]]}"></span><button class="ph ls-pic" data-dkcard="${esc(c.id)}" aria-label="${esc(c.name)}">${pic(DK.art(d,c.id))}</button><div class="lib-mid"><b>${esc(c.name)}</b><span class="sub">${esc([c.id,c.cat.toLowerCase(),c.cost!=null?W('costN',c.cost):''].filter(Boolean).join(' · '))}</span></div>${stepper(c.id,n)}</div>`;
     const lead=`<button class="ph ls-tile" data-dkcard="${esc(ld.id)}" aria-label="${esc(ld.name)}">${pic(DK.art(d,ld.id))}<span class="dk-n dk-lead">${esc(W('leader'))}</span></button>`;
     const leadRow=`<div class="lib-row dark lib-card ls-row"><span class="dk-bar" style="background:${E.HEX[ld.col[0]]}"></span><button class="ph ls-pic" data-dkcard="${esc(ld.id)}" aria-label="${esc(ld.name)}">${pic(DK.art(d,ld.id))}</button><div class="lib-mid"><b>${esc(ld.name)}</b><span class="sub">${esc(ld.id)} · ${esc(W('leader'))}</span></div></div>`;
-    body=`<div class="dk-bar-row"><button class="chip${grid?' on':''}" data-dkview="grid" aria-label="${esc(W('gridView'))}">▦</button><button class="chip${grid?'':' on'}" data-dkview="rows" aria-label="${esc(W('rowView'))}">☰</button><button class="chip${p.show||filt?' on':''}" data-dkshow="${p.show?0:1}" aria-expanded="${!!p.show}">${esc(W('showOnly'))} ${p.show?'▴':'▾'}</button></div>
+    body=`<div class="dk-bar-row"><button class="chip${grid?' on':''}" data-dkview="grid" aria-label="${esc(W('gridView'))}">▦</button><button class="chip${grid?'':' on'}" data-dkview="rows" aria-label="${esc(W('rowView'))}">☰</button><button class="chip${p.show||filt?' on':''}" data-dkshow="${p.show?0:1}" aria-expanded="${!!p.show}">${esc(W('showOnly'))} ${p.show?'▴':'▾'}</button><button class="chip" data-pop="packages" data-id="${esc(d.id)}">${esc(W('plusPackages'))}</button></div>
+      ${hls.length?`<div class="dk-hlbar dark"><b>${esc(W('highlights'))}</b><button class="dk-link dk-clear" data-pop="hlclear" data-id="${esc(d.id)}">${esc(W('clearHl'))} ›</button><button class="dk-switch${hon?' on':''}" data-dkhl role="switch" aria-checked="${hon}" aria-label="${esc(W('highlights'))}"><i></i></button></div>
+        ${hon?`<div class="dk-chips">${used.map(k=>`<button class="chip${p.fh!=null&&+p.fh===k?' on':''}" data-dkfh="${k}" aria-label="${esc(W('onlyColor'))}"><i class="dk-dot" style="background:${HL.COLORS[k]}"></i>${hls.filter(x=>x.h.c===k).reduce((a,x)=>a+x.n,0)}</button>`).join('')}<button class="chip${p.fh==='none'?' on':''}" data-dkfh="none">${esc(W('noHlN',plain))}</button></div>`:''}`:''}
       ${p.show?`<div class="ls-pop sheet dk-filter"><div class="lib-label">${esc(W('cost'))}</div><div class="qs-cost">${[...Array(11).keys()].map(i=>`<button class="${fc.includes(i)?'on':''}" data-dkfc="${i}">${i===10?'10+':i}</button>`).join('')}</div>
         <div class="lib-label">${esc(W('cardType'))}</div><div class="dk-chips">${DK.TYPES.map(t=>`<button class="chip${ft===t?' on':''}" data-dkft="${t}">${esc(W('type'+t))}</button>`).join('')}</div></div>`:''}
       ${filt?`<div class="dk-shown sub">${esc(W('showingN',rows.reduce((a,x)=>a+x.n,0),n))} <button class="dk-link" data-dkfclear>${esc(W('showAll'))}</button></div>`:''}
@@ -91,7 +101,7 @@ SCREENS.deck=p=>{
     if(e.key==='Enter'&&e.target.id==='dk-name'){e.preventDefault();document.querySelector('[data-dkmenu="rename-save"]').click()}});
   document.addEventListener('click',e=>{
     const p=cur(),d=D();if(!p||!d)return;
-    const b=e.target.closest('[data-dkmenu],[data-dkview],[data-dktab],[data-dktag],[data-dkuntag],[data-tagid],[data-tagcolor],[data-tagnew],[data-dkstep],[data-dkcard],[data-dkstar],[data-dkchk],[data-dkshow],[data-dkfc],[data-dkft],[data-dkfclear],[data-dkcurve],[data-dkhand],[data-dkcover]');if(!b)return;e.preventDefault();
+    const b=e.target.closest('[data-dkmenu],[data-dkview],[data-dktab],[data-dktag],[data-dkuntag],[data-tagid],[data-tagcolor],[data-tagnew],[data-dkstep],[data-dkcard],[data-dkstar],[data-dkchk],[data-dkshow],[data-dkfc],[data-dkft],[data-dkfclear],[data-dkcurve],[data-dkhand],[data-dkcover],[data-dkhl],[data-dkfh]');if(!b)return;e.preventDefault();
     const a=b.dataset,save=()=>{d.ts=Date.now();store.save()};
     if(a.dkview)return nav.update({view:a.dkview});
     if(a.dktab)return nav.update({tab:a.dktab,hand:a.dktab!=='cards'&&!(p.hand||[]).length&&LIB.size(d)>=5?DK.hand(d):p.hand,mull:p.mull,menu:null});
@@ -107,7 +117,9 @@ SCREENS.deck=p=>{
     if(a.dkshow)return nav.update({show:a.dkshow==='1'?1:0});
     if(a.dkfc){const i=+a.dkfc,fc=p.fc||[];return nav.update({fc:fc.includes(i)?fc.filter(x=>x!==i):[...fc,i]})}
     if(a.dkft)return nav.update({ft:p.ft===a.dkft?null:a.dkft});
-    if('dkfclear' in a)return nav.update({fc:[],ft:null});
+    if('dkfclear' in a)return nav.update({fc:[],ft:null,fh:null});
+    if('dkhl' in a)return nav.update({hloff:p.hloff?0:1,fh:null});
+    if(a.dkfh!=null&&a.dkfh!=='')return nav.update({fh:String(p.fh)===a.dkfh?null:a.dkfh});
     if(a.dkcurve)return nav.update({tab:'cards',fc:[+a.dkcurve],ft:null,show:1});
     if(a.dkhand){if(LIB.size(d)<5)return;return nav.update({hand:DK.hand(d),mull:a.dkhand==='mull'?1:0})}
     if(a.dkcover){d.cover=a.dkcover;save();return nav.redraw()}

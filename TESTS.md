@@ -4,7 +4,7 @@ Run every check after each change: `sh tests/run-all.sh` (build, plain checks, e
 The checks themselves live in `tests/checks.mjs` and `tests/browser.cjs`; this file is the human-readable record.
 
 ## Latest full run
-2026-12-11 (deck page, part 1): ALL CHECKS PASS — 56/56 plain checks, 1,051/1,051 engine-vs-v1, safety, 408/408 browser (phone + desktop).
+2026-12-11 (deck page, part 2: packages + highlights): ALL CHECKS PASS — 56/56 plain checks, 1,051/1,051 engine-vs-v1, safety, 466/466 browser (phone + desktop).
 
 Re-run every line after each change. Sizes: **phone 390×844**, **desktop 1440×900**.
 Mark each run with the date. A screen is "finished" only after Z signs it off.
@@ -119,5 +119,17 @@ Opens over any screen; for now reachable with an address ending `#card=OP05-119`
 | Share: sim list (leader first), names + numbers, copy says copied!, a picture to screenshot; refresh keeps the tab | 2026-12-11 | ✓ both |
 | ⋯: rename (Enter), cover card, make a copy (opens it), delete asks first ("keep it" keeps it; "yes, delete" removes only that deck and goes back) | 2026-12-11 | ✓ both |
 | Back from the deck page goes to where you came from | 2026-12-11 | ✓ both |
+
+### A deck's page, part 2: packages + highlights (built 2026-12-11 from the signed-off mockups, waiting on Z's sign-off)
+| Check (phone + desktop) | Last run | Result |
+|---|---|---|
+| + packages lists only lists tagged for this leader or its colors ("N cards · for …"); empty lists can't be added; peek › shows every card with its count | 2026-12-11 | ✓ both |
+| add asks "highlight these N cards?" with the next unused color picked; another color can be tapped; "no highlight" adds without color | 2026-12-11 | ✓ both |
+| Adding copies the list's cards at their counts (never more than 4), the list doesn't change, the pop-up stays open with "added ✓" | 2026-12-11 | ✓ both |
+| Highlighted cards glow (pictures) / get a stripe (rows); color chips count and filter; "no highlight · N" | 2026-12-11 | ✓ both |
+| The highlights switch hides them for this visit (refresh keeps it off); opening the deck again brings them back | 2026-12-11 | ✓ both |
+| Card window from a deck: color, "from <list>", strength slider (off stops the glow, strong brings it back), dashed circle removes the color; deck only, list unchanged | 2026-12-11 | ✓ both |
+| clear ›: groups with counts and cards one by one; clear N / clear all take only the color off (every card stays); pop-up stays open | 2026-12-11 | ✓ both |
+| A card taken down to 0 drops its highlight | 2026-12-11 | ✓ both |
 
 Screens not built yet (search, create new, library, account) show a "being rebuilt" page with a working back arrow.

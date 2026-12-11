@@ -1,5 +1,6 @@
 /* Your decks, lists and list tags, saved with store (same shapes as Skypiedia 1, so the engine's deck checks work):
    deck = {id, type:'deck', name, leader, cards:{cardId:n}, vers:{cardId:art}, ts}  (a deck keeps the art you picked)
+          + tags:[tagId], done (finished ☆), cover (art), hl:{cardId:{c,s,g}} highlights, pk:[listId] packages added
    list = {id, type:'list', name, tags:[tagId], cards:{art:n}, ts}                  (a list keeps each exact art)
    tag  = {id, name, color}  (made on a list page, each with its own color)
    Nothing deletes a deck or a list without asking: taking a card down to 0 only takes that card out, and LIB.remove
@@ -29,7 +30,7 @@ const LIB={
   step(l,cid,art,d){
     if(l.type==='deck'){
       if(d>0){if(!this.room(l,cid))return false;l.cards[cid]=(l.cards[cid]||0)+1;l.vers=l.vers||{};l.vers[cid]=art}
-      else{if(!l.cards[cid])return false;if(--l.cards[cid]<=0){delete l.cards[cid];if(l.vers)delete l.vers[cid]}}
+      else{if(!l.cards[cid])return false;if(--l.cards[cid]<=0){delete l.cards[cid];if(l.vers)delete l.vers[cid];if(l.hl)delete l.hl[cid]}}
     }else{
       if(d>0)l.cards[art]=(l.cards[art]||0)+1;
       else{const k=l.cards[art]?art:Object.keys(l.cards).find(k=>E.baseOf(k)===cid);if(!k)return false;if(--l.cards[k]<=0)delete l.cards[k]}

@@ -27,7 +27,7 @@ SCREENS.card=p=>{
     <button class="round dark" data-close aria-label="${esc(W('close'))}">${ICON.x}</button></div>
   <div class="pop-body">
     <div class="cw-top">
-      ${side('prev',nb.prev)}${side('next',nb.next)}<button class="cw-art" data-pop="zoom" data-params="${esc(JSON.stringify(own?{id:c.id,t:own[0]}:{id:c.id,v}))}" aria-label="${esc(W('seeBig'))}">${own?`<img id="cw-img" data-t="${own[0]}" referrerpolicy="no-referrer" src="${tcgBig(own[0])}" alt="" onerror="${tcgBigErr(own[0])}">`:`<img id="cw-img" data-v="${esc(v)}" referrerpolicy="no-referrer" src="${cardImg(v)}" alt="" onerror="${NOIMG}">`}${st?`<span class="stag st-${st.key}">${esc(st.tag)}</span>`:''}</button>
+      ${side('prev',nb.prev)}${side('next',nb.next)}<button class="cw-art${cwHl(p,c)?' dk-glow':''}"${cwHl(p,c)} data-pop="zoom" data-params="${esc(JSON.stringify(own?{id:c.id,t:own[0]}:{id:c.id,v}))}" aria-label="${esc(W('seeBig'))}">${own?`<img id="cw-img" data-t="${own[0]}" referrerpolicy="no-referrer" src="${tcgBig(own[0])}" alt="" onerror="${tcgBigErr(own[0])}">`:`<img id="cw-img" data-v="${esc(v)}" referrerpolicy="no-referrer" src="${cardImg(v)}" alt="" onerror="${NOIMG}">`}${st?`<span class="stag st-${st.key}">${esc(st.tag)}</span>`:''}</button>
       <div class="cw-stats">
         ${lead?stat('life',c.cost):stat('cost',c.cost)}${stat('power',c.power)}${lead?'':stat('counter',c.counter==null?'—':c.counter)}
         ${stat('color',E.colorNames(c).toLowerCase().replace(/ · /g,' / '))}${stat('type',c.types.join(' / '))}${stat('attribute',(c.attrs||[]).join(' / ').toLowerCase())}
@@ -46,12 +46,26 @@ SCREENS.card.popup=true;
 /* add to deck / add to list (the add pop-up opens on top, keeping the art you're looking at); leaders get "build a deck" */
 const addBtns=(c,art,cls)=>`<div class="${cls}">${c.cat==='Leader'?`<button class="btn accent" data-go="create">${ICON.plus}${esc(W('buildDeck'))}</button>`
   :['deck','list'].map((k,i)=>`<button class="btn ${i?'dark':'accent'}" data-pop="addto" data-params="${esc(JSON.stringify({id:c.id,art,tab:k}))}">${ICON.plus}${esc(W(i?'addList':'addDeck'))}</button>`).join('')}</div>`;
-/* opened from a deck: "in this deck" with −/+ (adding keeps the art you're looking at) */
-const inDeck=(p,c,art)=>{const d=p.deck&&LIB.byId(p.deck);if(!d||d.type!=='deck'||c.cat==='Leader')return '';const n=d.cards[c.id]||0;
-  return `<div class="cw-indeck dark"><b>${esc(W('inThisDeck'))}</b><span class="lib-step"><button class="dark" data-cwdeck="-1" data-cwart="${esc(art)}" ${n?'':'disabled'} aria-label="${esc(W('oneLess'))}">−</button><b id="cw-deckn">${n}</b><button class="accent" data-cwdeck="1" data-cwart="${esc(art)}" ${LIB.room(d,c.id)?'':'disabled'} aria-label="${esc(W('oneMore'))}">+</button></span></div>`};
+/* opened from a deck: "in this deck" with −/+ (adding keeps the art you're looking at), and its highlight:
+   color dots from the theme (+ none) and a strength slider, off → strong. Changes this deck only. */
+const cwDeck=p=>{const d=p.deck&&LIB.byId(p.deck);return d&&d.type==='deck'?d:null};
+const cwHl=(p,c)=>{const d=cwDeck(p);return d?HL.style(HL.of(d,c.id)):''};
+const hlBox=(d,c)=>{const h=HL.of(d,c.id);
+  return `<div class="cw-hl dark"><div class="cw-hl-h"><b>${esc(W('highlight'))}</b>${h&&h.g?`<span class="sub">${esc(W('fromList',h.g))}</span>`:''}</div>
+    <div class="cw-hl-dots">${HL.COLORS.map((x,i)=>`<button class="cw-hl-dot${h&&h.c===i?' on':''}" style="background:${x}" data-cwhl="${i}" aria-label="${esc(W('hlColor',i+1))}" aria-pressed="${!!(h&&h.c===i)}"></button>`).join('')}<button class="cw-hl-dot cw-hl-none${h?'':' on'}" data-cwhl="-1" aria-label="${esc(W('noHl'))}" aria-pressed="${!h}"></button></div>
+    ${h?`<label class="cw-hl-s"><span class="sub">${esc(W('off'))}</span><input type="range" id="cw-hls" min="0" max="100" step="5" value="${h.s??70}" aria-label="${esc(W('hlStrength'))}" style="--hl:${HL.COLORS[h.c]}"><span class="sub">${esc(W('strong'))}</span></label>`:''}
+    <p class="sub">${esc(W('hlThisDeck'))}</p></div>`};
+const inDeck=(p,c,art)=>{const d=cwDeck(p);if(!d)return '';if(c.cat==='Leader')return d.leader===c.id?hlBox(d,c):'';const n=d.cards[c.id]||0;
+  return `<div class="cw-indeck dark"><b>${esc(W('inThisDeck'))}</b><span class="lib-step"><button class="dark" data-cwdeck="-1" data-cwart="${esc(art)}" ${n?'':'disabled'} aria-label="${esc(W('oneLess'))}">−</button><b id="cw-deckn">${n}</b><button class="accent" data-cwdeck="1" data-cwart="${esc(art)}" ${LIB.room(d,c.id)?'':'disabled'} aria-label="${esc(W('oneMore'))}">+</button></span></div>${n?hlBox(d,c):''}`};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-cwdeck]');if(!t)return;e.preventDefault();e.stopPropagation();
   const top=(nav.cur().pops||[]).slice(-1)[0],d=top&&top.name==='card'&&LIB.byId(top.params.deck);if(!d)return;
   LIB.step(d,top.params.id,t.dataset.cwart,+t.dataset.cwdeck);nav.redraw()},true);
+document.addEventListener('click',e=>{const t=e.target.closest('[data-cwhl]');if(!t)return;e.preventDefault();
+  const top=(nav.cur().pops||[]).slice(-1)[0],d=top&&top.name==='card'&&cwDeck(top.params);if(!d)return;
+  HL.set(d,top.params.id,+t.dataset.cwhl);d.ts=Date.now();store.save();nav.redraw()});
+document.addEventListener('change',e=>{if(e.target.id!=='cw-hls')return;
+  const top=(nav.cur().pops||[]).slice(-1)[0],d=top&&top.name==='card'&&cwDeck(top.params),h=d&&HL.of(d,top.params.id);if(!h)return;
+  h.s=+e.target.value;d.ts=Date.now();store.save();nav.redraw()});
 /* card before / after: same history entry too, so back still closes the card window instead of stepping through cards.
    From the big picture it moves the big picture and the card window underneath together, so closing it lands on that card. */
 const cardGo=id=>{if(!id||!E.BY[id])return;const s=nav.cur(),pops=s.pops||[];
