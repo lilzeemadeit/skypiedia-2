@@ -4,7 +4,7 @@ Run every check after each change: `sh tests/run-all.sh` (build, plain checks, e
 The checks themselves live in `tests/checks.mjs` and `tests/browser.cjs`; this file is the human-readable record.
 
 ## Latest full run
-2026-12-11 (a list's page + add cards quick search): ALL CHECKS PASS — 56/56 plain checks, 1,051/1,051 engine-vs-v1, safety, 308/308 browser (phone + desktop).
+2026-12-11 (card notes on a list): ALL CHECKS PASS — 56/56 plain checks, 1,051/1,051 engine-vs-v1, safety, 316/316 browser (phone + desktop).
 
 Re-run every line after each change. Sizes: **phone 390×844**, **desktop 1440×900**.
 Mark each run with the date. A screen is "finished" only after Z signs it off.
@@ -94,6 +94,7 @@ Opens over any screen; for now reachable with an address ending `#card=OP05-119`
 | Library stand-in lists your lists; tapping one opens its page (name, ⋯, pictures / rows, notes, cards with − / +, add cards) | 2026-12-11 | ✓ both |
 | Notes save as you type (refresh keeps them) | 2026-12-11 | ✓ both |
 | Tags: + opens a type-ahead with your tags, colors and leaders; "+ new tag" with a color you pick; chips show in their color; × takes a tag off this list only | 2026-12-11 | ✓ both |
+| Card notes: tap a name to write a little note under it (Enter or save); refresh keeps it; empty removes it; copies keep them | 2026-12-11 | ✓ both |
 | + / − change counts; at 0 the card leaves, the list stays; pictures view with counts, refresh keeps the view | 2026-12-11 | ✓ both |
 | Tapping a card opens the card window on it; ‹ › follow the list's order; back returns to the list | 2026-12-11 | ✓ both |
 | ⋯: rename (refresh keeps it), pin, make a copy (opens it; back returns), delete asks first ("keep it" keeps it; "yes, delete" removes only that list) | 2026-12-11 | ✓ both |

@@ -100,7 +100,9 @@ const WORDS={
   // a list's page
   listNotesPh:['notes… e.g. play Nami, then rest Zoro to draw','Notes'],
   addCards:   ['add cards','Add cards'],
-  listHint:   ['tap a picture to open the card window. the box is for notes. tags sit small in its corner: tap + and type any leader or color.','Tap a picture to open the card. The box is for notes; add tags with +.'],
+  listHint:   ['tap a picture to open the card window, or a name to write a little note under it. the box is for notes. tags sit small in its corner: tap + and type any leader or color.','Tap a picture to open the card, or a name to add a note. The box is for notes; add tags with +.'],
+  notePh:     ['a little note, e.g. finds the rest','Short note'],
+  editNote:   [n=>`write a note for ${n}`,n=>`Note for ${n}`],
   listEmpty:  ['empty so far. tap add cards :)','Empty so far. Tap Add cards.'],
   addTag:     ['add a tag','Add a tag'],
   tagFind:    ['type a tag, leader or color','Tag, leader or color'],

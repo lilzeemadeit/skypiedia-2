@@ -273,6 +273,16 @@ const results=[];const check=(name,ok,note)=>results.push({name,ok:!!ok,note});
     await p.click('.ls-tags .lib-tag:first-child .ls-untag');await p.waitForTimeout(200);
     sv=await p.evaluate(()=>JSON.parse(localStorage.getItem('skypiedia2.v1')));
     check(`× on a tag takes it off this list only (your tags stay) on ${nm}`,!sv.lists[0].tags.includes('C:Y')&&sv.tags.length===1&&!/yellow/.test(await t('.ls-tags')));
+    // card notes (Z, 2026-12-11)
+    await p.click('.ls-row:nth-child(1) .ls-name');await p.waitForTimeout(200);
+    check(`Tapping a card's name opens a little note box under it on ${nm}`,!!(await p.$('#ls-cnote')));
+    await p.fill('#ls-cnote','finds the rest');await p.keyboard.press('Enter');await p.waitForTimeout(200);
+    check(`The note shows under that card with a ✎ on ${nm}`,/✎ finds the rest/.test(await t('.ls-row:nth-child(1)'))&&!(await p.$('#ls-cnote')));
+    await p.reload();await p.waitForTimeout(500);
+    check(`Card notes are saved (refresh keeps them) and stay on that card only on ${nm}`,/finds the rest/.test(await t('.ls-row:nth-child(1)'))&&!/finds the rest/.test(await t('.ls-row:nth-child(2)')));
+    await p.click('.ls-row:nth-child(1) .ls-cn');await p.waitForTimeout(150);await p.fill('#ls-cnote','');await p.click('[data-lnotesave]');await p.waitForTimeout(150);
+    check(`Emptying the note and saving takes it away on ${nm}`,!/✎/.test(await t('.ls-row:nth-child(1)')));
+    await p.click('.ls-row:nth-child(1) .ls-name');await p.fill('#ls-cnote','finds the rest');await p.keyboard.press('Enter');await p.waitForTimeout(150);
     await p.click('.ls-row:nth-child(1) [data-d="1"]');await p.waitForTimeout(150);
     check(`+ adds one more of a card on ${nm}`,(await t('.ls-row:nth-child(1) .lib-step b'))==='5');
     for(let i=0;i<3;i++){await p.click('.ls-row:nth-child(2) [data-d="-1"]');await p.waitForTimeout(100)}
@@ -296,7 +306,7 @@ const results=[];const check=(name,ok,note)=>results.push({name,ok:!!ok,note});
     await p.click('.ls-more');await p.click('[data-lsmenu="pin"]');await p.waitForTimeout(150);
     check(`Pin marks the list pinned on ${nm}`,await p.evaluate(()=>LIB.lists()[0].pinned===true));
     await p.click('.ls-more');await p.click('[data-lsmenu="dup"]');await p.waitForTimeout(250);
-    check(`"make a copy" opens a copy with the same cards and tags on ${nm}`,(await t('.top h1'))==='rev army copy'&&(await p.$$('.ls-row')).length===2&&/shopping/.test(await t('.ls-tags')));
+    check(`"make a copy" opens a copy with the same cards, tags and card notes on ${nm}`,(await t('.top h1'))==='rev army copy'&&(await p.$$('.ls-row')).length===2&&/shopping/.test(await t('.ls-tags'))&&/finds the rest/.test(await t('#app')));
     await p.goBack();await p.waitForTimeout(300);
     check(`Back from the copy returns to the original on ${nm}`,(await t('.top h1'))==='rev army');
     await p.goForward();await p.waitForTimeout(300);
