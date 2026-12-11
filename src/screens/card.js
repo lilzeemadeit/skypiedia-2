@@ -2,7 +2,9 @@
    Signed-off mockup: "Phone · card window" board. Tapping the big picture or its price opens the
    all-versions-and-prices pop-up (TCGplayer links live in there). The art strip is the same TCGplayer
    list as that pop-up (Z, 2026-12-11): each listing's picture and price; tapping one shows it big with its
-   own price. Before prices load (or if they can't), the strip shows Bandai's arts instead. */
+   own price. Before prices load (or if they can't), the strip shows Bandai's arts instead.
+   Z, 2026-12-11: ‹ › on either side go to the card before / after (CARDSEQ; arrow keys too), and tapping the
+   picture shows it big (the price and "all prices ›" open the prices pop-up). */
 SCREENS.card=p=>{
   const c=E.BY[p.id];if(!c)return `<div class="pop-body"><p>${esc(W('notFound'))}</p></div>`;
   const v=c.ver.some(x=>x[0]===p.v)?p.v:c.ver[0][0];
@@ -13,7 +15,8 @@ SCREENS.card=p=>{
   const own=p.t&&pick?pick:null;  /* a listing the user tapped: show TCGplayer's picture of it */
   /* only ever the picked listing's own price, never another art's */
   const price=pick&&pick[2]!=null?money(pick[2]):'—';
-  const lead=c.cat==='Leader';
+  const lead=c.cat==='Leader', nb=CARDSEQ.near(c.id);
+  const side=(k,id)=>id?`<button class="cw-nav ${k}" data-card="${esc(id)}" aria-label="${esc(W(k==='prev'?'prevCard':'nextCard'))}">${k==='prev'?ICON.back:ICON.back.replace('<svg','<svg style="transform:scaleX(-1)"')}</button>`:'';
   const stat=(k,val)=>val==null||val===''?'':`<div><b>${esc(W(k))}</b> ${esc(val)}</div>`;
   const thumb=x=>{const q=PRICES.of(x[0]);return `<button class="cw-th${!own&&x[0]===v?' on':''}" data-art="${esc(x[0])}" aria-label="${esc(E.artLabel(x[0])||W('art'))}"><span class="ph"><img loading="lazy" referrerpolicy="no-referrer" src="${cardImg(x[0])}" alt="" onerror="${NOIMG}"></span><small>${q&&q.m!=null?money(q.m):esc((E.artLabel(x[0])||'').split(' · ')[0]||'—')}</small></button>`};
   const tthumb=x=>`<button class="cw-th${pick&&x[0]===pick[0]?' on':''}" data-tcg="${x[0]}" aria-label="${esc((E.artName(x[1])||W('regular'))+' · '+(x[3]||''))}"><span class="ph"><img loading="lazy" referrerpolicy="no-referrer" src="${tcgImg(x[0])}" alt="" onerror="${NOIMG}"></span><small>${x[2]!=null?money(x[2]):'—'}</small></button>`;
@@ -24,7 +27,7 @@ SCREENS.card=p=>{
     <button class="round dark" data-close aria-label="${esc(W('close'))}">${ICON.x}</button></div>
   <div class="pop-body">
     <div class="cw-top">
-      <button class="cw-art" data-pop="prices" data-id="${esc(c.id)}" aria-label="${esc(W('allPrices'))}">${own?`<img id="cw-img" data-t="${own[0]}" referrerpolicy="no-referrer" src="${tcgBig(own[0])}" alt="" onerror="${tcgBigErr(own[0])}">`:`<img id="cw-img" data-v="${esc(v)}" referrerpolicy="no-referrer" src="${cardImg(v)}" alt="" onerror="${NOIMG}">`}${st?`<span class="stag st-${st.key}">${esc(st.tag)}</span>`:''}</button>
+      ${side('prev',nb.prev)}${side('next',nb.next)}<button class="cw-art" data-pop="zoom" data-params="${esc(JSON.stringify(own?{id:c.id,t:own[0]}:{id:c.id,v}))}" aria-label="${esc(W('seeBig'))}">${own?`<img id="cw-img" data-t="${own[0]}" referrerpolicy="no-referrer" src="${tcgBig(own[0])}" alt="" onerror="${tcgBigErr(own[0])}">`:`<img id="cw-img" data-v="${esc(v)}" referrerpolicy="no-referrer" src="${cardImg(v)}" alt="" onerror="${NOIMG}">`}${st?`<span class="stag st-${st.key}">${esc(st.tag)}</span>`:''}</button>
       <div class="cw-stats">
         ${lead?stat('life',c.cost):stat('cost',c.cost)}${stat('power',c.power)}${lead?'':stat('counter',c.counter==null?'—':c.counter)}
         ${stat('color',E.colorNames(c).toLowerCase().replace(/ · /g,' / '))}${stat('type',c.types.join(' / '))}${stat('attribute',(c.attrs||[]).join(' / ').toLowerCase())}
@@ -39,6 +42,11 @@ SCREENS.card=p=>{
 };
 SCREENS.card.popup=true;
 /* switching art: same history entry, so refresh keeps the art but back doesn't step through every art */
+/* card before / after: same history entry too, so back still closes the card window instead of stepping through cards */
+const cardGo=id=>{if(id&&E.BY[id])nav.update({id,v:null,t:null})};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-card]');if(!t)return;e.preventDefault();cardGo(t.dataset.card)});
+addEventListener('keydown',e=>{const c=nav.cur(),top=(c.pops||[]).slice(-1)[0];if(!top||top.name!=='card'||e.target.closest&&e.target.closest('input,textarea,select'))return;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const nb=CARDSEQ.near(top.params.id);cardGo(e.key==='ArrowLeft'?nb.prev:nb.next)}});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-art],[data-tcg]');if(!t)return;e.preventDefault();nav.update(t.dataset.tcg?{t:+t.dataset.tcg,v:null}:{v:t.dataset.art,t:null})});
 
 /* All versions & prices: every TCGplayer listing, cheapest first, each with its TCGplayer link. */
@@ -56,3 +64,12 @@ SCREENS.prices=p=>{
   <div class="pop-body">${body}</div>`;
 };
 SCREENS.prices.popup=true;
+
+/* The picture, big. Tap anywhere (or ×, back, Escape) to go back to the card window, still on the same art. */
+SCREENS.zoom=p=>{
+  const c=E.BY[p.id];if(!c)return '';
+  const img=p.t?`<img id="zoom-img" data-t="${+p.t}" referrerpolicy="no-referrer" src="${tcgBig(+p.t)}" alt="${esc(c.name)}" onerror="${tcgBigErr(+p.t)}">`
+    :`<img id="zoom-img" data-v="${esc(p.v||c.ver[0][0])}" referrerpolicy="no-referrer" src="${cardImg(p.v||c.ver[0][0])}" alt="${esc(c.name)}" onerror="${NOIMG}">`;
+  return `<button class="round dark zoom-x" data-close aria-label="${esc(W('close'))}">${ICON.x}</button><button class="zoom-body" data-close aria-label="${esc(W('close'))}"><span class="ph">${img}</span></button>`;
+};
+SCREENS.zoom.popup=true;

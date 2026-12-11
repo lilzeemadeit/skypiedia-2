@@ -4,7 +4,7 @@ Run every check after each change: `sh tests/run-all.sh` (build, plain checks, e
 The checks themselves live in `tests/checks.mjs` and `tests/browser.cjs`; this file is the human-readable record.
 
 ## Latest full run
-2026-12-11 (page updates itself when a newer version is out): ALL CHECKS PASS — 56/56 plain checks, 1,051/1,051 engine-vs-v1, safety, 130/130 browser (phone + desktop).
+2026-12-11 (card window: ‹ › card before / after, tap the picture to see it big): ALL CHECKS PASS — 56/56 plain checks, 1,051/1,051 engine-vs-v1, safety, 166/166 browser (phone + desktop).
 
 Re-run every line after each change. Sizes: **phone 390×844**, **desktop 1440×900**.
 Mark each run with the date. A screen is "finished" only after Z signs it off.
@@ -61,7 +61,10 @@ Opens over any screen; for now reachable with an address ending `#card=OP05-119`
 | At first the regular print is picked (even when a reprint is cheaper) and the big price is its price | 2026-12-11 | ✓ both |
 | Tapping an art shows that version big with its own price; refresh keeps that art | 2026-12-11 | ✓ both |
 | The big price always matches the picked art, never another art's price | 2026-12-11 | ✓ both |
-| Tapping the picture or the price opens "all versions & prices" on top | 2026-12-09 | ✓ both |
+| Tapping the price or "all prices ›" opens "all versions & prices" on top | 2026-12-11 | ✓ both |
+| Tapping the picture shows it big (same art), fits the screen; tap it, ×, back or Escape closes only it; refresh keeps it open | 2026-12-11 | ✓ both |
+| ‹ › on either side (and arrow keys) go to the card before / after in set order, or in the order a screen gives (search later); next card starts on its own regular art | 2026-12-11 | ✓ both |
+| Going card to card adds no back steps: back closes the card window; refresh keeps the card; first card has no ‹, last has no › | 2026-12-11 | ✓ both |
 | Prices pop-up lists every TCGplayer version, cheapest first, each linking to its TCGplayer page, with the prices' date | 2026-12-09 | ✓ both |
 | Refresh keeps both pop-ups open | 2026-12-09 | ✓ both |
 | Back/swipe and the back arrow close only the top pop-up; Escape too | 2026-12-09 | ✓ both |

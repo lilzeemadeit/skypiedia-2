@@ -3,7 +3,7 @@
    - back closes the top pop-up first, then goes to the screen you came from (or home if there is none),
    - refresh shows the same screen with the same pop-ups open (the browser keeps history.state; sessionStorage is a backup),
    - × on a pop-up closes only that pop-up; nothing closes a pop-up you didn't ask to close.
-   Links: data-go="screen" opens a screen; data-back goes back; data-pop="name" (+ data-id) opens a pop-up;
+   Links: data-go="screen" opens a screen; data-back goes back; data-pop="name" (+ data-id, or data-params='{…}') opens a pop-up;
    data-close closes the top pop-up; data-closeall closes every pop-up. #card=ID in the address opens that card. */
 const HOME={name:'home',params:{},pops:[],depth:0};
 const nav={
@@ -56,7 +56,7 @@ const nav={
       if(t.tagName==='A'&&t.target==='_blank')return;
       e.preventDefault();
       if(t.dataset.go)this.go(t.dataset.go);
-      else if(t.dataset.pop)this.pop(t.dataset.pop,t.dataset.id?{id:t.dataset.id}:{});
+      else if(t.dataset.pop)this.pop(t.dataset.pop,t.dataset.params?JSON.parse(t.dataset.params):t.dataset.id?{id:t.dataset.id}:{});
       else if('closeall' in t.dataset)this.closeAll();
       else if('close' in t.dataset)this.close();
       else this.back();
