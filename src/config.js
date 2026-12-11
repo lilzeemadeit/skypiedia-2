@@ -16,6 +16,7 @@ const CONFIG={
     extrasT:'skypiedia2.extras.t',
     nav:'skypiedia2.nav',         // sessionStorage: where you are, so refresh keeps your place
     cardseq:'skypiedia2.cardseq', // sessionStorage: the order of cards for before / after in the card window
+    carry:'skypiedia2.carry',     // sessionStorage: a change to pass down to the pop-up underneath (see nav.carry)
     fresh:'skypiedia2.fresh',     // sessionStorage: the newer version we already reloaded for (so we never loop)
   },
   // Supabase project "skypiedia" (ref bqprvejfkspwboofazfh). Never the Bounty Board project.

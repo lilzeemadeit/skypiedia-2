@@ -37,15 +37,20 @@ SCREENS.card=p=>{
     ${strip}
     ${st?`<div class="cw-warn st-${st.key}">${esc(st.tag)} · ${esc(st.why)}</div>`:''}
     ${c.text?`<div class="cw-text">${esc(c.text)}</div>`:''}${c.trig?`<div class="cw-text">${esc(c.trig)}</div>`:''}
-    <div class="cw-acts">${lead?`<button class="btn accent" data-go="create">${ICON.plus}${esc(W('buildDeck'))}</button>`:`<button class="btn accent" data-go="library">${ICON.plus}${esc(W('addDeck'))}</button><button class="btn dark" data-go="library">${ICON.plus}${esc(W('addList'))}</button>`}</div>
+    ${addBtns(c,own?(E.tcgOwnVer(PRICES.P,c.id,own[0])||c.id+'~t'+own[0]):v,'cw-acts')}
   </div>`;
 };
 SCREENS.card.popup=true;
 /* switching art: same history entry, so refresh keeps the art but back doesn't step through every art */
-/* card before / after: same history entry too, so back still closes the card window instead of stepping through cards */
-const cardGo=id=>{if(id&&E.BY[id])nav.update({id,v:null,t:null})};
+/* add to deck / add to list (the add pop-up opens on top, keeping the art you're looking at); leaders get "build a deck" */
+const addBtns=(c,art,cls)=>`<div class="${cls}">${c.cat==='Leader'?`<button class="btn accent" data-go="create">${ICON.plus}${esc(W('buildDeck'))}</button>`
+  :['deck','list'].map((k,i)=>`<button class="btn ${i?'dark':'accent'}" data-pop="addto" data-params="${esc(JSON.stringify({id:c.id,art,tab:k}))}">${ICON.plus}${esc(W(i?'addList':'addDeck'))}</button>`).join('')}</div>`;
+/* card before / after: same history entry too, so back still closes the card window instead of stepping through cards.
+   From the big picture it moves the big picture and the card window underneath together, so closing it lands on that card. */
+const cardGo=id=>{if(!id||!E.BY[id])return;const s=nav.cur(),pops=s.pops||[];if(pops.some(p=>p.name==='zoom'))nav.carry({card:{id}},'zoom');
+  nav.replace({...s,pops:pops.map(p=>p.name==='card'||p.name==='zoom'?{...p,params:{id}}:p)})};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-card]');if(!t)return;e.preventDefault();cardGo(t.dataset.card)});
-addEventListener('keydown',e=>{const c=nav.cur(),top=(c.pops||[]).slice(-1)[0];if(!top||top.name!=='card'||e.target.closest&&e.target.closest('input,textarea,select'))return;
+addEventListener('keydown',e=>{const c=nav.cur(),top=(c.pops||[]).slice(-1)[0];if(!top||(top.name!=='card'&&top.name!=='zoom')||e.target.closest&&e.target.closest('input,textarea,select'))return;
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const nb=CARDSEQ.near(top.params.id);cardGo(e.key==='ArrowLeft'?nb.prev:nb.next)}});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-art],[data-tcg]');if(!t)return;e.preventDefault();nav.update(t.dataset.tcg?{t:+t.dataset.tcg,v:null}:{v:t.dataset.art,t:null})});
 
@@ -65,11 +70,14 @@ SCREENS.prices=p=>{
 };
 SCREENS.prices.popup=true;
 
-/* The picture, big. Tap anywhere (or ×, back, Escape) to go back to the card window, still on the same art. */
+/* The picture, big. Tap it (or ×, back, Escape) to go back to the card window, still on the same art.
+   ‹ › go to the card before / after and stay big; add to deck / add to list sit underneath (Z, 2026-12-11). */
 SCREENS.zoom=p=>{
   const c=E.BY[p.id];if(!c)return '';
   const img=p.t?`<img id="zoom-img" data-t="${+p.t}" referrerpolicy="no-referrer" src="${tcgBig(+p.t)}" alt="${esc(c.name)}" onerror="${tcgBigErr(+p.t)}">`
     :`<img id="zoom-img" data-v="${esc(p.v||c.ver[0][0])}" referrerpolicy="no-referrer" src="${cardImg(p.v||c.ver[0][0])}" alt="${esc(c.name)}" onerror="${NOIMG}">`;
-  return `<button class="round dark zoom-x" data-close aria-label="${esc(W('close'))}">${ICON.x}</button><button class="zoom-body" data-close aria-label="${esc(W('close'))}"><span class="ph">${img}</span></button>`;
+  const nb=CARDSEQ.near(c.id),art=p.t?(E.tcgOwnVer(PRICES.P,c.id,+p.t)||c.id+'~t'+p.t):(p.v||c.ver[0][0]);
+  const side=(k,id)=>id?`<button class="zoom-nav ${k}" data-card="${esc(id)}" aria-label="${esc(W(k==='prev'?'prevCard':'nextCard'))}">${k==='prev'?ICON.back:ICON.back.replace('<svg','<svg style="transform:scaleX(-1)"')}</button>`:'';
+  return `<button class="round dark zoom-x" data-close aria-label="${esc(W('close'))}">${ICON.x}</button>${side('prev',nb.prev)}${side('next',nb.next)}<button class="zoom-body" data-close aria-label="${esc(W('close'))}"><span class="ph">${img}</span></button>${addBtns(c,art,'zoom-acts')}`;
 };
 SCREENS.zoom.popup=true;

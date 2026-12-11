@@ -25,6 +25,17 @@ const nav={
     if(c&&c.depth>0)history.back();
     else this.replace({...HOME})},
   redraw(){this.show(this.cur(),true)},
+  /* change a pop-up underneath the top one (e.g. moving to another card in the big picture moves the card window
+     under it too). Browsers can't edit an earlier history entry, so the change waits and is applied when back
+     reaches it, until the pop-up named in `until` is closed. Kept in sessionStorage so a refresh in between doesn't
+     lose it. patch = {popName: params} */
+  carry(patch,until){this._carry={patch,until};try{sessionStorage.setItem(CONFIG.keys.carry,JSON.stringify(this._carry))}catch(e){}},
+  _applyCarry(st){let c=this._carry;if(!c){try{c=JSON.parse(sessionStorage.getItem(CONFIG.keys.carry))}catch(e){}}
+    if(!c||!c.patch)return st;
+    const out={...st,pops:(st.pops||[]).map(p=>c.patch[p.name]?{...p,params:c.patch[p.name]}:p)};
+    history.replaceState(out,'');
+    if(!(st.pops||[]).some(p=>p.name===c.until)){this._carry=null;try{sessionStorage.removeItem(CONFIG.keys.carry)}catch(e){}}
+    return out},
   show(st,keepScroll){
     st={...HOME,...st,pops:st.pops||[]};
     try{sessionStorage.setItem(CONFIG.keys.nav,JSON.stringify(st))}catch(e){}
@@ -49,7 +60,7 @@ const nav={
       if(m&&E.BY[m[1].toUpperCase()])this.pop('card',{id:m[1].toUpperCase()})};
     history.replaceState(st,'');this.show(st);fromHash();
     addEventListener('hashchange',fromHash);
-    addEventListener('popstate',e=>this.show(e.state&&e.state.name?e.state:{...HOME}));
+    addEventListener('popstate',e=>this.show(this._applyCarry(e.state&&e.state.name?e.state:{...HOME})));
     addEventListener('keydown',e=>{if(e.key==='Escape'&&(this.cur().pops||[]).length)this.close()});
     document.addEventListener('click',e=>{
       const t=e.target.closest('[data-go],[data-back],[data-pop],[data-close],[data-closeall]');if(!t)return;

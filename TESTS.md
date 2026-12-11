@@ -4,7 +4,7 @@ Run every check after each change: `sh tests/run-all.sh` (build, plain checks, e
 The checks themselves live in `tests/checks.mjs` and `tests/browser.cjs`; this file is the human-readable record.
 
 ## Latest full run
-2026-12-11 (card window: ‹ › card before / after, tap the picture to see it big): ALL CHECKS PASS — 56/56 plain checks, 1,051/1,051 engine-vs-v1, safety, 166/166 browser (phone + desktop).
+2026-12-11 (add to deck / add to list pop-ups, big picture buttons + ‹ ›): ALL CHECKS PASS — 56/56 plain checks, 1,051/1,051 engine-vs-v1, safety, 238/238 browser (phone + desktop).
 
 Re-run every line after each change. Sizes: **phone 390×844**, **desktop 1440×900**.
 Mark each run with the date. A screen is "finished" only after Z signs it off.
@@ -73,5 +73,19 @@ Opens over any screen; for now reachable with an address ending `#card=OP05-119`
 | Banned / rotated out / pair ban: soft see-through tag, top-center of the picture, plus a line saying why | 2026-12-09 | ✓ both |
 | Legal cards show no tag; leaders show life and "build a deck" | 2026-12-09 | ✓ both |
 | Nothing spills off the side | 2026-12-09 | ✓ both |
+
+### Add to deck / add to list pop-up (built 2026-12-11 from the signed-off mockups, waiting on Z's sign-off)
+| Check (phone + desktop) | Last run | Result |
+|---|---|---|
+| Opens on top of the card window (or the big picture) on the right tab, naming the art you were looking at | 2026-12-11 | ✓ both |
+| No decks: says so, "+ new deck" lists only leaders the card can go with; typing filters them; picking one makes "Leader v1 M/D" with 1 copy | 2026-12-11 | ✓ both |
+| Decks and lists keep the exact art you picked | 2026-12-11 | ✓ both |
+| Leader is the shaded head, its decks plain underneath; + stops at 4 copies and at 50 cards; − down to 0 never deletes the deck | 2026-12-11 | ✓ both |
+| Decks whose leader can't hold the card fold under "other colors" with + greyed out | 2026-12-11 | ✓ both |
+| "+ new list" makes a list with this art; lists take any number | 2026-12-11 | ✓ both |
+| "show all lists ⌄" at the top (only when tags exist): every tag in use in its color with counts; picking one filters; refresh keeps it | 2026-12-11 | ✓ both |
+| Refresh keeps it open; back, × and done close only it; card window keeps its art | 2026-12-11 | ✓ both |
+| Two tabs open: saving in one never wipes a list made in the other | 2026-12-11 | ✓ both |
+| Big picture: add to deck / add to list open the pop-up on top; ‹ › and arrow keys move cards staying big; closing (even after refresh) lands the card window on that card; leaders show "build a deck" | 2026-12-11 | ✓ both |
 
 Screens not built yet (search, create new, library, account) show a "being rebuilt" page with a working back arrow.
