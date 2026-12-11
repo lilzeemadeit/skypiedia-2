@@ -58,6 +58,7 @@ Object.assign(WORDS,{
   lpCardsHint:['cards you tagged from any card window. no search here on purpose: drag ⠿ or sort, remove the tag, or move a card into a list or deck. leave it and it stays.','Cards you tagged from any card window. Drag or sort, remove the tag, or add a card to a list or deck.'],
   lpNoCards:  [n=>`no cards tagged yet. open any card and tap “+ tag” under its name to put it here for ${n}.`,n=>`No tagged cards. Use “+ tag” in any card window to add cards for ${n}.`],
   tagLeaderBtn:['tag','Tag'],
+  leaderPage: ['leader page ›','Leader page ›'],
   ctagFind:   ['type a leader or color','Leader or color'],
   noMatch:    ['nothing matches','No matches'],
   // create new + pick a leader

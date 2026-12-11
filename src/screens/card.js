@@ -23,7 +23,7 @@ SCREENS.card=p=>{
   const strip=L.length?`<div class="cw-label">${esc(W('arts',L.length))}</div><div class="cw-thumbs">${L.map(tthumb).join('')}</div>`
     :c.ver.length>1&&(PRICES.P||PRICES.failed)?`<div class="cw-label">${esc(W('arts',c.ver.length))}</div><div class="cw-thumbs">${c.ver.map(thumb).join('')}</div>`:'';
   return `<div class="pop-head"><div class="pop-title"><div class="cw-name">${esc(c.name)}</div>
-      <div class="sub">${esc([c.id,(c.ver[0][1]||'').replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase(),c.cat.toLowerCase()].filter(Boolean).join(' · '))}</div>${c.cat==='Leader'?'':ctagRow(p,c)}</div>
+      <div class="sub">${esc([c.id,(c.ver[0][1]||'').replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase(),c.cat.toLowerCase()].filter(Boolean).join(' · '))}</div>${c.cat==='Leader'?`<div class="cw-ctags"><button class="ls-plus cw-ctag" data-go="leader" data-params='${esc(JSON.stringify({id:c.id}))}'>${esc(W('leaderPage'))}</button></div>`:ctagRow(p,c)}</div>
     <button class="round dark" data-close aria-label="${esc(W('close'))}">${ICON.x}</button></div>
   <div class="pop-body">
     <div class="cw-top">
@@ -47,7 +47,7 @@ SCREENS.card.popup=true;
 const addBtns=(c,art,cls)=>`<div class="${cls}">${c.cat==='Leader'?`<button class="btn accent" data-buildwith="${esc(c.id)}">${ICON.plus}${esc(W('buildDeck'))}</button>`
   :['deck','list'].map((k,i)=>`<button class="btn ${i?'dark':'accent'}" data-pop="addto" data-params="${esc(JSON.stringify({id:c.id,art,tab:k}))}">${ICON.plus}${esc(W(i?'addList':'addDeck'))}</button>`).join('')}</div>`;
 /* tag this card to a leader or color (small, under the name; Z 2026-12-09): shows on that leader's page, cards tab */
-const ctagRow=(p,c)=>`<div class="cw-ctags">${CTAGS.of(c.id).map(id=>{const t=LIB.tag(id);return `<span class="lib-tag" style="--tc:${esc(t.color)}"><i></i>${esc(t.name)}<button class="ls-untag" data-ctagrm="${esc(id)}" aria-label="${esc(W('removeTag',t.name))}">×</button></span>`}).join('')}<button class="ls-plus cw-ctag" data-ctagopen="${p.ctag?0:1}" aria-expanded="${!!p.ctag}">+ ${esc(W('tagLeaderBtn'))}</button></div>
+const ctagRow=(p,c)=>`<div class="cw-ctags">${CTAGS.of(c.id).map(id=>{const t=LIB.tag(id);return `<span class="lib-tag" style="--tc:${esc(t.color)}"><i></i>${id.startsWith('L:')?`<button class="cw-tgo" data-go="leader" data-params='${esc(JSON.stringify({id:id.slice(2),tab:'cards'}))}'>${esc(t.name)}</button>`:esc(t.name)}<button class="ls-untag" data-ctagrm="${esc(id)}" aria-label="${esc(W('removeTag',t.name))}">×</button></span>`}).join('')}<button class="ls-plus cw-ctag" data-ctagopen="${p.ctag?0:1}" aria-expanded="${!!p.ctag}">+ ${esc(W('tagLeaderBtn'))}</button></div>
   ${p.ctag?`<div class="ls-pop sheet"><input class="lib-input" id="cw-ctagq" value="${esc(p.ctq||'')}" placeholder="${esc(W('ctagFind'))}" autocomplete="off"><div id="cw-ctsugg">${CTAGS.sugg(c.id,p.ctq||'')}</div></div>`:''}`;
 document.addEventListener('click',e=>{const t=e.target.closest('[data-ctagopen],[data-ctagadd],[data-ctagrm]');if(!t)return;
   const top=(nav.cur().pops||[]).slice(-1)[0];if(!top||top.name!=='card')return;e.preventDefault();const cid=top.params.id,a=t.dataset;

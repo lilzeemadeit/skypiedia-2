@@ -4,7 +4,7 @@ Run every check after each change: `sh tests/run-all.sh` (build, plain checks, e
 The checks themselves live in `tests/checks.mjs` and `tests/browser.cjs`; this file is the human-readable record.
 
 ## Latest full run
-2026-12-11 (packages chip on lists tab): ALL CHECKS PASS — 56/56 plain checks, 1,051/1,051 engine-vs-v1, safety, 636/636 browser (phone + desktop).
+2026-12-11 (leader page links from the card window): ALL CHECKS PASS — 56/56 plain checks, 1,051/1,051 engine-vs-v1, safety, 644/644 browser (phone + desktop).
 
 Re-run every line after each change. Sizes: **phone 390×844**, **desktop 1440×900**.
 Mark each run with the date. A screen is "finished" only after Z signs it off.
@@ -146,6 +146,7 @@ Opens over any screen; for now reachable with an address ending `#card=OP05-119`
 | Lists: pinned first then newest; counts + colored tags; find a list… keeps the keyboard up and refresh keeps it; tag chips; sort by name with ↑↓; group by tag; ▦ pictures | 2026-12-11 | ✓ both |
 | List ⋯: pin, move to archive, delete asks first; "archived" shows archived lists; buy lists says coming soon | 2026-12-11 | ✓ both |
 | Lists chips: all lists · packages · buy lists · archived; "packages" shows only lists tagged with a leader or a color | 2026-12-11 | ✓ both |
+| Card window: tapping a leader tag opens that leader page on its cards tab; a leader's card window has "leader page ›"; back returns to the card window each time | 2026-12-11 | ✓ both |
 | Tapping a list opens it and back returns to the lists tab; + opens create new over the library | 2026-12-11 | ✓ both |
 
 ### A leader's page + card tags (built 2026-12-11 from the signed-off mockups, waiting on Z's sign-off)
