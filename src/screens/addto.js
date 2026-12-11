@@ -46,7 +46,7 @@ SCREENS.addto=p=>{
         +(p.other?other.map(L=>grp(L,false)).join(''):''):'');
     foot=`<button class="btn dark" data-addset='{"mk":"deck"}'>${esc(W('newDeck'))}</button><button class="btn accent" data-close>${esc(W('done'))}</button>`;
   }else{
-    const tags=LIB.tags().filter(t=>lists.some(l=>(l.tags||[]).includes(t.id)));
+    const tags=LIB.tagsIn(lists);
     const pick=tags.find(t=>t.id===p.tag);
     const shown=pick?lists.filter(l=>(l.tags||[]).includes(pick.id)):lists;
     const drop=tags.length?`<div class="lib-drop"><button class="lib-dropbtn dark" data-addset='${esc(JSON.stringify({drop:p.drop?0:1}))}' aria-expanded="${!!p.drop}"><span class="sub">${esc(W('show'))}</span>${pick?tagChip(pick):`<b>${esc(W('allLists'))}</b>`}<span class="lib-chev${p.drop?' up':''}">⌄</span></button>

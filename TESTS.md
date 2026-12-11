@@ -4,7 +4,7 @@ Run every check after each change: `sh tests/run-all.sh` (build, plain checks, e
 The checks themselves live in `tests/checks.mjs` and `tests/browser.cjs`; this file is the human-readable record.
 
 ## Latest full run
-2026-12-11 (add to deck / add to list pop-ups, big picture buttons + ‹ ›): ALL CHECKS PASS — 56/56 plain checks, 1,051/1,051 engine-vs-v1, safety, 238/238 browser (phone + desktop).
+2026-12-11 (a list's page + add cards quick search): ALL CHECKS PASS — 56/56 plain checks, 1,051/1,051 engine-vs-v1, safety, 308/308 browser (phone + desktop).
 
 Re-run every line after each change. Sizes: **phone 390×844**, **desktop 1440×900**.
 Mark each run with the date. A screen is "finished" only after Z signs it off.
@@ -87,5 +87,18 @@ Opens over any screen; for now reachable with an address ending `#card=OP05-119`
 | Refresh keeps it open; back, × and done close only it; card window keeps its art | 2026-12-11 | ✓ both |
 | Two tabs open: saving in one never wipes a list made in the other | 2026-12-11 | ✓ both |
 | Big picture: add to deck / add to list open the pop-up on top; ‹ › and arrow keys move cards staying big; closing (even after refresh) lands the card window on that card; leaders show "build a deck" | 2026-12-11 | ✓ both |
+
+### A list's page + add cards (built 2026-12-11 from the signed-off mockups, waiting on Z's sign-off)
+| Check (phone + desktop) | Last run | Result |
+|---|---|---|
+| Library stand-in lists your lists; tapping one opens its page (name, ⋯, pictures / rows, notes, cards with − / +, add cards) | 2026-12-11 | ✓ both |
+| Notes save as you type (refresh keeps them) | 2026-12-11 | ✓ both |
+| Tags: + opens a type-ahead with your tags, colors and leaders; "+ new tag" with a color you pick; chips show in their color; × takes a tag off this list only | 2026-12-11 | ✓ both |
+| + / − change counts; at 0 the card leaves, the list stays; pictures view with counts, refresh keeps the view | 2026-12-11 | ✓ both |
+| Tapping a card opens the card window on it; ‹ › follow the list's order; back returns to the list | 2026-12-11 | ✓ both |
+| ⋯: rename (refresh keeps it), pin, make a copy (opens it; back returns), delete asks first ("keep it" keeps it; "yes, delete" removes only that list) | 2026-12-11 | ✓ both |
+| Add cards: quick search (bar, colors, cost 0–10, legal / all, 1 art / all arts, sort); typing keeps focus and refresh keeps it; cost and color narrow; + adds right away; all arts keeps the exact art | 2026-12-11 | ✓ both |
+| Adding to a deck only shows cards its leader can hold | 2026-12-11 | ✓ both |
+| Tags made on a list show in the add-to-list filter | 2026-12-11 | ✓ both |
 
 Screens not built yet (search, create new, library, account) show a "being rebuilt" page with a working back arrow.

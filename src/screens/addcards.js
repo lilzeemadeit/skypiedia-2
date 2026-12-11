@@ -1,0 +1,65 @@
+/* Add cards: pops up over a list (or deck) page. Signed-off mockup "add cards pop-up (quick search, like v1)".
+   Quick search is Skypiedia 1's: search bar (name, card number or effect), colors, cost 0-10, legal / all,
+   1 art / all arts, sort + direction. Each result has −/+ for this list or deck; "all arts" lets you add an exact art.
+   A deck only shows cards its leader can hold, and stops at 4 copies / 50 cards.
+   The other tabs (full search, from decks, from lists, paste / import) arrive with the search screens. */
+const QS={
+  target(p){return LIB.byId(p.id)},
+  cols(p,t){return p.cols||(t&&t.type==='deck'?E.BY[t.leader].col.split(''):[])},
+  run(p,t){
+    const q=(p.q||'').trim(),nq=E.norm(q),pq=E.pn(q).trim(),ql=q.toLowerCase(),cols=this.cols(p,t),cost=p.cost||[];
+    if(!(nq||pq||cols.length&&p.cols||cost.length))return null;
+    const ok=c=>c.cat!=='Leader'&&(p.all||E.legal(c))&&(!cols.length||c.col.split('').some(k=>cols.includes(k)))&&(!cost.length||cost.includes(Math.min(10,c.cost??-1)))&&(!t||t.type!=='deck'||LIB.fits(t.leader,c.id));
+    let res=E.CARDS.filter(c=>ok(c)&&(!(nq||pq)||c.n.includes(nq)||c.an.some(a=>a.includes(nq))||c.id.toLowerCase().includes(ql)));
+    if(res.length<15&&pq.length>2){const seen=new Set(res);res=res.concat(E.CARDS.filter(c=>!seen.has(c)&&ok(c)&&(c.pe+c.pt).includes(' '+pq+' ')).slice(0,30))}
+    const s=E.LQSORTS[p.sort]||E.LQSORTS.cost,dir=p.dir===-1?-1:1;
+    return res.sort((a,b)=>dir*s[2](a,b));
+  },
+  step(t,cid,art){return `<span class="lib-step"><button class="dark" data-qsstep="${esc(cid)}" data-qsart="${esc(art)}" data-d="-1" ${LIB.count(t,cid)?'':'disabled'} aria-label="${esc(W('oneLess'))}">−</button><b>${LIB.count(t,cid)}</b><button class="accent" data-qsstep="${esc(cid)}" data-qsart="${esc(art)}" data-d="1" ${t.type!=='deck'||LIB.room(t,cid)?'':'disabled'} aria-label="${esc(W('oneMore'))}">+</button></span>`},
+  results(p,t){
+    const res=this.run(p,t);if(!res)return `<p class="sub lib-empty">${esc(W('qsStart'))}</p>`;
+    if(!res.length)return `<p class="sub lib-empty">${esc(W('qsNone'))}</p>`;
+    const shown=res.slice(0,60),sub=c=>`${c.id}${c.cost!=null?' · '+W('costN',c.cost):''}`;
+    const one=c=>`<div class="qs-row"><button class="ph qs-pic" data-qscard="${esc(c.id)}" aria-label="${esc(c.name)}"><img loading="lazy" referrerpolicy="no-referrer" src="${cardImg(c.ver[0][0])}" alt="" onerror="${NOIMG}"></button><div class="lib-mid"><b>${esc(c.name)}</b><span class="sub">${esc(sub(c))}</span></div>${this.step(t,c.id,(t.type==='deck'&&t.vers&&t.vers[c.id])||c.ver[0][0])}</div>`;
+    const arts=c=>`<div class="qs-arts"><div class="qs-ah"><b>${esc(c.name)}</b> <span class="sub">${esc(sub(c))} · ${esc(W('arts',c.ver.length))}</span></div><div class="qs-strip">${c.ver.map(v=>{const k=v[0],n=t.type==='deck'?((t.vers&&t.vers[c.id])===k||(!t.vers?.[c.id]&&k===c.ver[0][0])?LIB.count(t,c.id):0):(t.cards[k]||0);
+      return `<div class="qs-a${n?' on':''}"><button class="ph" data-qsstep="${esc(c.id)}" data-qsart="${esc(k)}" data-d="1" ${t.type!=='deck'||LIB.room(t,c.id)?'':'disabled'} aria-label="${esc(W('oneMore')+' · '+(E.artLabel(k)||W('regular')))}"><img loading="lazy" referrerpolicy="no-referrer" src="${cardImg(k)}" alt="" onerror="${NOIMG}"><span class="qs-n">${n||'+'}</span></button><small>${esc((E.artLabel(k)||W('regular')).toLowerCase())}</small></div>`}).join('')}</div></div>`;
+    return shown.map(c=>p.arts?arts(c):one(c)).join('')+(res.length>60?`<p class="sub">${esc(W('qsMore',res.length,60))}</p>`:'');
+  },
+  count(t){return t.type==='deck'?W('nInDeck',LIB.size(t)):W('nInList',LIB.size(t))},
+};
+SCREENS.addcards=p=>{
+  const t=QS.target(p);if(!t)return `<div class="pop-head"><div class="pop-title"><div class="cw-name">${esc(W('listGone'))}</div></div><button class="round dark" data-close aria-label="${esc(W('close'))}">${ICON.x}</button></div>`;
+  const tab=p.tab||'quick',cols=QS.cols(p,t),cost=p.cost||[];
+  const tabs=[['quick','quickSearch'],['full','fullSearch'],['decks','fromDecks'],['lists','fromLists'],['paste','pasteImport']];
+  const seg=(k,a,b)=>`<span class="qs-seg"><button class="${p[k]?'':'on'}" data-qsset='${esc(JSON.stringify({[k]:0}))}'>${esc(W(a))}</button><button class="${p[k]?'on':''}" data-qsset='${esc(JSON.stringify({[k]:1}))}'>${esc(W(b))}</button></span>`;
+  const quick=`<input class="lib-input" id="qs-q" value="${esc(p.q||'')}" placeholder="${esc(W('qsPh'))}" autocomplete="off" autocapitalize="off" enterkeyhint="search">
+    <div class="qs-dots">${'RYGBPK'.split('').map(k=>`<button class="qs-dot${cols.includes(k)?' on':''}" style="--c:${E.HEX[k]}" data-qscol="${k}" aria-label="${esc(E.CNAME[k])}" aria-pressed="${cols.includes(k)}">${cols.includes(k)?'✓':''}</button>`).join('')}</div>
+    <div class="qs-cost">${[0,1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="${cost.includes(n)?'on':''}" data-qscost="${n}" aria-pressed="${cost.includes(n)}">${n}</button>`).join('')}</div>
+    <div class="qs-ctl">${seg('all','legal','allCards')}${seg('arts','oneArt','allArts')}
+      <select id="qs-sort" aria-label="${esc(W('sortBy'))}">${[['cost','sCost'],['color','sColor'],['name','sName'],['newest','sNewest']].map(([k,w])=>`<option value="${k}"${(p.sort||'cost')===k?' selected':''}>${esc(W(w))}</option>`).join('')}</select>
+      <button class="qs-dir dark" data-qsset='${esc(JSON.stringify({dir:p.dir===-1?1:-1}))}' aria-label="${esc(E.lqDirLabel(p.sort||'cost',p.dir===-1?-1:1))}">${p.dir===-1?'↓':'↑'}</button></div>
+    <div id="qs-res" class="qs-res">${QS.results(p,t)}</div><p class="sub">${esc(W('qsHint'))}</p>`;
+  return `<div class="pop-head"><div class="pop-title"><div class="cw-name">${esc(W('addCardsTo',t.name))}</div><div class="sub" id="qs-count">${esc(QS.count(t))}</div></div><button class="round dark" data-close aria-label="${esc(W('close'))}">${ICON.x}</button></div>
+  <div class="qs-tabs">${tabs.map(([k,w])=>`<button class="chip${tab===k?' on':''}" data-qsset='${esc(JSON.stringify({tab:k}))}'>${esc(W(w))}</button>`).join('')}</div>
+  <div class="pop-body">${tab==='quick'?quick:`<p class="sub lib-empty">${esc(W('tabSoon'))}</p>`}</div>
+  <div class="lib-foot"><button class="btn accent" data-close>${esc(W('done'))}</button></div>`;
+};
+SCREENS.addcards.popup=true;
+
+(()=>{
+  const top=()=>{const s=nav.cur(),t=(s.pops||[]).slice(-1)[0];return t&&t.name==='addcards'?t.params:null};
+  const paint=p=>{const t=QS.target(p),r=document.getElementById('qs-res'),n=document.getElementById('qs-count');if(t&&r)r.innerHTML=QS.results(p,t);if(t&&n)n.textContent=QS.count(t)};
+  const toggle=(a,v)=>a.includes(v)?a.filter(x=>x!==v):[...a,v];
+  document.addEventListener('click',e=>{
+    const p=top();if(!p)return;
+    const b=e.target.closest('[data-qsset],[data-qscol],[data-qscost],[data-qsstep],[data-qscard]');if(!b)return;e.preventDefault();
+    const t=QS.target(p);
+    if(b.dataset.qsset)return nav.update(JSON.parse(b.dataset.qsset));
+    if(b.dataset.qscol)return nav.update({cols:toggle(QS.cols(p,t),b.dataset.qscol)});
+    if(b.dataset.qscost)return nav.update({cost:toggle(p.cost||[],+b.dataset.qscost)});
+    if(b.dataset.qsstep){if(t&&LIB.step(t,b.dataset.qsstep,b.dataset.qsart,+b.dataset.d))paint(p);return}
+    if(b.dataset.qscard){const res=QS.run(p,t)||[];CARDSEQ.set(res.slice(0,60).map(c=>c.id));nav.pop('card',{id:b.dataset.qscard})}
+  });
+  document.addEventListener('input',e=>{if(e.target.id!=='qs-q')return;const p=top();if(!p)return;nav.quiet({q:e.target.value});paint({...p,q:e.target.value})});
+  document.addEventListener('change',e=>{if(e.target.id==='qs-sort'&&top())nav.update({sort:e.target.value})});
+})();

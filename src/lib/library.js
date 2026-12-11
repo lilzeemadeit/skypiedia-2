@@ -2,14 +2,22 @@
    deck = {id, type:'deck', name, leader, cards:{cardId:n}, vers:{cardId:art}, ts}  (a deck keeps the art you picked)
    list = {id, type:'list', name, tags:[tagId], cards:{art:n}, ts}                  (a list keeps each exact art)
    tag  = {id, name, color}  (made on a list page, each with its own color)
-   Nothing here ever deletes a deck or a list: taking a card down to 0 only takes that card out. */
+   Nothing deletes a deck or a list without asking: taking a card down to 0 only takes that card out, and LIB.remove
+   is only called after the person says yes. */
 const LIB={
   all(){const s=store.get();return s.lists||(s.lists=[])},
   decks(){return this.all().filter(l=>l.type==='deck'&&E.BY[l.leader])},
   lists(){return this.all().filter(l=>l.type==='list')},
   byId(id){return this.all().find(l=>l.id===id)},
   tags(){return store.get().tags||[]},
-  tag(id){return this.tags().find(t=>t.id===id)},
+  /* a tag id is one you made ('t…', with the color you picked), a leader ('L:OP09-001', in its first color) or a color ('C:Y') */
+  tag(id){id=String(id);if(id.startsWith('L:')){const c=E.BY[id.slice(2)];return c?{id,name:c.name,color:E.HEX[c.col[0]],leader:c.id}:null}
+    if(id.startsWith('C:')){const k=id.slice(2);return E.CNAME[k]?{id,name:E.CNAME[k].toLowerCase(),color:E.HEX[k]}:null}
+    return this.tags().find(t=>t.id===id)||null},
+  /* tags used on these lists, in the order they were made */
+  tagsIn(lists){const seen=[];lists.forEach(l=>(l.tags||[]).forEach(id=>{if(!seen.includes(id))seen.push(id)}));return seen.map(id=>this.tag(id)).filter(Boolean)},
+  mkTag(name,color){const s=store.get();s.tags=s.tags||[];const t={id:this.newId('t'),name:name.trim(),color};s.tags.push(t);store.save();return t},
+  TAGCOLORS:['#e296dc','#4fb07a','#4f8fe0','#e8955a','#e0565a','#9b7fe0','#5fc8c8','#c9c3cf'],
   newId(k){return k+Date.now().toString(36)+Math.random().toString(36).slice(2,6)},
   /* how many of this card (every art) are in a deck or list */
   count(l,cid){return l.type==='deck'?(l.cards[cid]||0):Object.entries(l.cards).reduce((a,[k,n])=>a+(E.baseOf(k)===cid?n:0),0)},
@@ -32,5 +40,8 @@ const LIB={
   mkDeck(leader){const c=E.BY[leader],n=this.decks().filter(d=>d.leader===leader).length+1,t=new Date();
     const d={id:this.newId('d'),type:'deck',name:`${c.name} v${n} ${t.getMonth()+1}/${t.getDate()}`,leader,cards:{},vers:{},ts:Date.now()};
     this.all().push(d);store.save();return d},
+  copyList(l){const c=JSON.parse(JSON.stringify(l));c.id=this.newId('l');c.name=l.name+' copy';c.pinned=false;c.ts=Date.now();this.all().push(c);store.save();return c},
+  /* the only way a list goes away: the list page asks first, then calls this */
+  remove(l){const a=this.all(),i=a.indexOf(l);if(i>=0){a.splice(i,1);store.save()}},
   mkList(name){const l={id:this.newId('l'),type:'list',name:name.trim(),tags:[],cards:{},ts:Date.now()};this.all().push(l);store.save();return l},
 };

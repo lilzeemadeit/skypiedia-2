@@ -25,6 +25,11 @@ const nav={
     if(c&&c.depth>0)history.back();
     else this.replace({...HOME})},
   redraw(){this.show(this.cur(),true)},
+  /* remember a change in the top pop-up's (or screen's) details without redrawing, e.g. what you're typing,
+     so refresh keeps it but the keyboard stays up */
+  quiet(params){const c=this.cur(),pops=[...(c.pops||[])];let st;
+    if(pops.length){const t=pops[pops.length-1];pops[pops.length-1]={...t,params:{...t.params,...params}};st={...c,pops}}else st={...c,params:{...c.params,...params}};
+    history.replaceState(st,'');try{sessionStorage.setItem(CONFIG.keys.nav,JSON.stringify(st))}catch(e){}},
   /* change a pop-up underneath the top one (e.g. moving to another card in the big picture moves the card window
      under it too). Browsers can't edit an earlier history entry, so the change waits and is applied when back
      reaches it, until the pop-up named in `until` is closed. Kept in sessionStorage so a refresh in between doesn't
@@ -66,7 +71,7 @@ const nav={
       const t=e.target.closest('[data-go],[data-back],[data-pop],[data-close],[data-closeall]');if(!t)return;
       if(t.tagName==='A'&&t.target==='_blank')return;
       e.preventDefault();
-      if(t.dataset.go)this.go(t.dataset.go);
+      if(t.dataset.go)this.go(t.dataset.go,t.dataset.params?JSON.parse(t.dataset.params):undefined);
       else if(t.dataset.pop)this.pop(t.dataset.pop,t.dataset.params?JSON.parse(t.dataset.params):t.dataset.id?{id:t.dataset.id}:{});
       else if('closeall' in t.dataset)this.closeAll();
       else if('close' in t.dataset)this.close();
