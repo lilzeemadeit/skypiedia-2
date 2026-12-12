@@ -34,7 +34,7 @@ const DK={
 SCREENS.deck=p=>{
   const d=LIB.byId(p.id);
   if(!d||d.type!=='deck'||!E.BY[d.leader])return `<div class="page">${topBar(W('deckGone'))}</div>`;
-  const ld=E.BY[d.leader],n=LIB.size(d),iss=E.deckCheck(d),tab=['stats','hand'].includes(p.tab)?p.tab:'cards',grid=p.view!=='rows',menu=p.menu;
+  const ld=E.BY[d.leader],n=LIB.size(d),iss=E.deckCheck(d),real=n!==50?iss.slice(1):iss,abOpen=!!(store.get().ui||{}).abOpen,tab=['stats','hand'].includes(p.tab)?p.tab:'cards',grid=p.view!=='rows',menu=p.menu;
   const pic=(k,cls,extra='')=>`<img loading="lazy" referrerpolicy="no-referrer" src="${cardImg(k)}" alt="" onerror="${NOIMG}"${extra}>`;
   const mi=(k,w,extra='')=>`<button class="ls-mi" data-dkmenu="${k}"${extra}>${esc(W(w))}</button>`;
   const menuBox=!menu?'':menu==='rename'?`<div class="ls-menu sheet"><input class="lib-input" id="dk-name" value="${esc(d.name)}" autocomplete="off"><div class="lib-foot"><button class="btn dark" data-dkmenu="close">${esc(W('back'))}</button><button class="btn accent" data-dkmenu="rename-save">${esc(W('save'))}</button></div></div>`
@@ -85,12 +85,13 @@ SCREENS.deck=p=>{
       <button class="round dark ls-more" data-dkmenu="${menu?'close':'open'}" aria-label="${esc(W('menu'))}" aria-expanded="${!!menu}">⋯</button></div>
     ${menuBox}
     ${p.marking?`<div class="ls-menu sheet dk-marks"><b>${esc(W('pickMark'))}</b><p class="sub">${esc(W('markHint'))}</p><div class="dk-chips">${DK.MARKS.map(m=>`<button class="round dark dk-mark${d.mark===m?' on':''}" data-dkmark="${esc(m)}" aria-pressed="${d.mark===m}">${esc(m)}</button>`).join('')}<button class="chip${d.mark?'':' on'}" data-dkmark="">${esc(W('noMark'))}</button></div></div>`:''}
-    <div class="dk-status">${iss.length?`<button class="dk-warn" data-dkchk aria-expanded="${!!p.chk}">⚠ ${esc(W('toFix',iss.length))} ${p.chk?'▴':'▾'}</button>`:`<span class="dk-legal">${esc(W('legalDeck'))} ✓</span>`}${d.done?`<span class="dk-done-pill">${esc(W('completed'))} ✓</span>`:''}${d.archived?`<span class="dk-done-pill">${esc(W('archived'))}</span>`:''}
-      <span class="sub">${n} / 50 · ${esc(W('leader'))} <button class="dk-link" data-dkcard="${esc(ld.id)}">${esc(ld.name)} ${esc(ld.id)}</button></span></div>
-    ${iss.length&&p.chk?`<div class="dk-issues">${iss.map(x=>`<div>${esc(x)}</div>`).join('')}</div>`:''}
+    <div class="dk-lead"><button class="dk-lpic" data-dkcard="${esc(ld.id)}" aria-label="${esc(ld.name)}">${pic(DK.art(d,ld.id))}</button><span class="dk-dots">${[...ld.col].map(c=>`<i style="background:${E.HEX[c]}"></i>`).join('')}</span><button class="dk-link" data-dkcard="${esc(ld.id)}">${esc(ld.name)}</button><span class="dk-lstat">· ${esc(W('lifePower',ld.cost,ld.power))}</span></div>
+    ${ld.text?`<button class="dk-ab${abOpen?'':' fold'}" data-dkab aria-expanded="${abOpen}"><span class="t">${CTEXT.html(ld.text)}</span> <b class="more">${esc(W(abOpen?'abLess':'abMore'))}</b></button>`:''}
+    <div class="dk-status"><span class="dk-count${n!==50?' off':''}"${n!==50?` title="${esc(iss[0]||'')}"`:''}>${n} / 50${n!==50?' !':''}</span>${real.length?`<button class="dk-warn" data-dkchk aria-expanded="${!!p.chk}">⚠ ${esc(W('toFix',real.length))} ${p.chk?'▴':'▾'}</button>`:n===50?`<span class="dk-legal">${esc(W('legalDeck'))} ✓</span>`:''}${d.done?`<span class="dk-done-pill">${esc(W('completed'))} ✓</span>`:''}${d.archived?`<span class="dk-done-pill">${esc(W('archived'))}</span>`:''}
+</div>
+    ${real.length&&p.chk?`<div class="dk-issues">${real.map(x=>`<div>${esc(x)}</div>`).join('')}</div>`:''}
     <div class="dk-tabrow"><div class="dk-tabs">${tabBtn('cards','tabCards')}${tabBtn('stats','tabStats')}${tabBtn('hand','tabHand')}</div>
-      <div class="ls-tags">${(d.tags||[]).map(id=>LIB.tag(id)).filter(Boolean).map(chip).join('')}<button class="ls-plus" data-dktag="${p.tagging?'0':'1'}" aria-label="${esc(W('addTag'))}" aria-expanded="${!!p.tagging}">+ ${esc(W('tagWord'))}</button></div></div>
-    ${p.tagging?`<div class="ls-pop sheet"><input class="lib-input" id="dk-tagq" value="${esc(p.tq||'')}" placeholder="${esc(W('tagFind'))}" autocomplete="off"><div id="dk-sugg">${TAGPICK.sugg(d,p.tq||'')}</div></div>`:''}
+</div>
     ${body}</div>`;
 };
 
@@ -104,7 +105,7 @@ SCREENS.deck=p=>{
     if(e.key==='Enter'&&e.target.id==='dk-name'){e.preventDefault();document.querySelector('[data-dkmenu="rename-save"]').click()}});
   document.addEventListener('click',e=>{
     const p=cur(),d=D();if(!p||!d)return;
-    const b=e.target.closest('[data-dkmenu],[data-dkview],[data-dktab],[data-dktag],[data-dkuntag],[data-tagid],[data-tagcolor],[data-tagnew],[data-dkstep],[data-dkcard],[data-dkstar],[data-dkmark],[data-dkchk],[data-dkshow],[data-dkfc],[data-dkft],[data-dkfclear],[data-dkcurve],[data-dkhand],[data-dkcover],[data-dkhl],[data-dkfh]');if(!b)return;e.preventDefault();
+    const b=e.target.closest('[data-dkmenu],[data-dkview],[data-dktab],[data-dktag],[data-dkuntag],[data-tagid],[data-tagcolor],[data-tagnew],[data-dkstep],[data-dkcard],[data-dkstar],[data-dkab],[data-dkmark],[data-dkchk],[data-dkshow],[data-dkfc],[data-dkft],[data-dkfclear],[data-dkcurve],[data-dkhand],[data-dkcover],[data-dkhl],[data-dkfh]');if(!b)return;e.preventDefault();
     const a=b.dataset,save=()=>{d.ts=Date.now();store.save()};
     if(a.dkview)return nav.update({view:a.dkview});
     if(a.dktab)return nav.update({tab:a.dktab,hand:a.dktab!=='cards'&&!(p.hand||[]).length&&LIB.size(d)>=5?DK.hand(d):p.hand,mull:p.mull,menu:null});
@@ -115,6 +116,7 @@ SCREENS.deck=p=>{
     if('tagnew' in a){const q=(document.getElementById('dk-tagq')||{}).value||'';if(!q.trim())return;const t=LIB.mkTag(q,LIB.TAGCOLORS[TAGPICK.color]);d.tags=[...(d.tags||[]),t.id];TAGPICK.color=(TAGPICK.color+1)%LIB.TAGCOLORS.length;save();return nav.update({tq:'',tagging:0})}
     if(a.dkstep){LIB.step(d,a.dkstep,DK.art(d,a.dkstep),+a.d);return nav.redraw()}
     if(a.dkcard)return DK.open(d,a.dkcard);
+    if('dkab' in a){const s=store.get();s.ui={...(s.ui||{}),abOpen:!(s.ui||{}).abOpen};store.save();return nav.redraw()}
     if('dkstar' in a)return nav.update({marking:p.marking?0:1,menu:null});
     if(a.dkmark!=null){if(a.dkmark)d.mark=a.dkmark;else delete d.mark;save();return nav.update({marking:0})}
     if('dkchk' in a)return nav.update({chk:p.chk?0:1});

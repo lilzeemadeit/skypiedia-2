@@ -53,7 +53,7 @@ SCREENS.leader=p=>{
       <div class="lp-title"><h1>${esc(L.name)}</h1><div class="sub">${L.col.split('').map(k=>`<i class="dk-dot" style="background:${E.HEX[k]}"></i>`).join('')}${esc(E.colorNames(L).toLowerCase().replace(/ · /g,' / '))} · ${esc(L.id)} · ${esc(W('lifeN',L.cost))}${L.power?' · '+L.power:''}</div></div>
       <button class="round dark ls-more" data-lpmenu="${p.menu?0:1}" aria-label="${esc(W('menu'))}" aria-expanded="${!!p.menu}">⋯</button></div>
     ${p.menu?`<div class="ls-menu sheet"><button class="ls-mi" data-lpnew>${esc(W('buildWith',L.name))}</button><button class="ls-mi" data-lpcard="${esc(L.id)}">${esc(W('seeLeaderCard'))}</button></div>`:''}
-    <div class="lp-info"><button class="ph lp-pic" data-lpcard="${esc(L.id)}" aria-label="${esc(L.name)}"><img referrerpolicy="no-referrer" src="${cardImg(L.ver[0][0])}" alt="" onerror="${NOIMG}"></button><div class="cw-text lp-text">${esc(L.text||'')}</div></div>
+    <div class="lp-info"><button class="ph lp-pic" data-lpcard="${esc(L.id)}" aria-label="${esc(L.name)}"><img referrerpolicy="no-referrer" src="${cardImg(L.ver[0][0])}" alt="" onerror="${NOIMG}"></button><div class="cw-text lp-text">${CTEXT.html(L.text)}</div></div>
     <div class="dk-tabrow"><div class="dk-tabs">${tabBtn('decks','tabDecks',decks.length)}${tabBtn('lists','tabLists',ls.length)}${tabBtn('cards','tabCards',cs.length)}</div></div>
     ${body}</div>`;
 };
