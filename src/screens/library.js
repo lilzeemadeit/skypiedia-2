@@ -12,7 +12,13 @@ const LB={
   ago(ts){if(!ts)return '';const m=(Date.now()-ts)/6e4;return m<60?W('agoNow'):m<1440?W('agoH',Math.floor(m/60)):m<10080?W('agoD',Math.floor(m/1440)):W('agoW',Math.floor(m/10080))},
   cover(l){if(l.type==='deck')return DK.cover(l);const k=Object.keys(l.cards).find(k=>E.BY[E.baseOf(k)]);return k||null},
   decks(p){const arch=p.df==='archived';
-    return LIB.decks(true).filter(d=>!!d.archived===arch&&(p.df!=='working'||!d.done)&&(p.df!=='done'||d.done)&&(!p.dm||d.mark===p.dm)&&(!p.dt||(d.tags||[]).includes(p.dt)))},
+    return LIB.decks(true).filter(d=>!!d.archived===arch&&(p.df!=='working'||!d.done)&&(p.df!=='done'||d.done)&&LB.mt(p,d))},
+  /* one stamp + one tag; with both picked, "and" (default) needs both, "or" takes either (Z, 2026-12-12) */
+  mt(p,d){const m=!p.dm||d.mark===p.dm,t=!p.dt||(d.tags||[]).includes(p.dt);return p.dm&&p.dt&&p.dop==='or'?m||t:m&&t},
+  /* "N of M" whenever a filter or search is on, so an odd filter shows at a glance (Z, 2026-12-12) */
+  count(kind,n,all,on){return on?W(kind==='decks'?'nOfDecks':'nOfLists',n,all):W(kind==='decks'?'nDecks':'nLists',n)},
+  allLists(p){return LIB.lists(true).filter(l=>!!l.archived===(p.lf==='archived')).length},
+  listsOn(p){return p.lf==='pkg'||!!p.lt||!!(p.q||'').trim()},
   groups(ds,sort){const m={};[...ds].sort((a,b)=>(b.ts||0)-(a.ts||0)).forEach(d=>(m[d.leader]=m[d.leader]||[]).push(d));
     return Object.entries(m).sort((a,b)=>sort==='name'?E.BY[a[0]].name.localeCompare(E.BY[b[0]].name):(b[1][0].ts||0)-(a[1][0].ts||0))},
   isPkg(l){return (l.tags||[]).some(id=>/^(L|C):/.test(id))},
@@ -51,8 +57,8 @@ SCREENS.library=p=>{
     const open=p.open||null,gs=LB.groups(ds,p.dsort);
     const tile=d=>{const on=sel.includes(d.id),n=LIB.size(d);return `<button class="lb-tile${on?' on':''}" ${ed?`data-lbsel="${esc(d.id)}"`:`data-go="deck" data-params='${esc(JSON.stringify({id:d.id}))}'`}>${LB.pic(LB.cover(d),'lb-cov')}${d.mark?`<span class="lb-mark">${esc(d.mark)}</span>`:''}${d.done?`<span class="lb-done">✓</span>`:''}${ed?`<span class="pk-box lb-tick">${on?'✓':''}</span>`:''}<b>${esc(d.name)}</b><span class="sub">${n}/50${d.ts?' · '+esc(LB.ago(d.ts)):''}</span></button>`};
     body=`${seg('data-lbdf',[['','all'],['working','workingOn'],['done','completed',' ✓'],['archived','archived']],p.df||'')}
-      ${marks.length||dtags.length?tagRow(`${marks.length?`<span class="lib-label">${esc(W('barMarks'))}</span>${marks.map(m=>`<button class="lb-sym${p.dm===m?' on':''}" data-lbdm="${esc(m)}" aria-pressed="${p.dm===m}">${esc(m)}</button>`).join('')}`:''}${dtags.length?`<span class="lib-label">${esc(W('barTags'))}</span>${dtags.map(t=>tchip(p.dt===t.id,'data-lbdt',t)).join('')}`:''}`,marks.length+dtags.length):''}
-      <div class="lb-sortline"><b>${esc(W('nDecks',ds.length))}</b><button data-lbview aria-expanded="${!!p.vm}">${esc(W(p.dsort==='name'?'sLeaderAZ':'sRecent'))} ${p.vm?'▴':'▾'}</button></div>
+      ${marks.length||dtags.length?tagRow(`${marks.length?`<span class="lib-label">${esc(W('barMarks'))}</span>${marks.map(m=>`<button class="lb-sym${p.dm===m?' on':''}" data-lbdm="${esc(m)}" aria-pressed="${p.dm===m}">${esc(m)}</button>`).join('')}`:''}${p.dm&&p.dt?`<button class="lb-andor" data-lbdop aria-label="${esc(W('andOrHint'))}">${esc(W(p.dop==='or'?'wOr':'wAnd'))}</button>`:''}${dtags.length?`<span class="lib-label">${esc(W('barTags'))}</span>${dtags.map(t=>tchip(p.dt===t.id,'data-lbdt',t)).join('')}`:''}`,marks.length+dtags.length):''}
+      <div class="lb-sortline"><b id="lb-dn">${esc(LB.count('decks',ds.length,all.filter(d=>!!d.archived===(p.df==='archived')).length,p.df==='working'||p.df==='done'||!!p.dm||!!p.dt))}</b><button data-lbview aria-expanded="${!!p.vm}">${esc(W(p.dsort==='name'?'sLeaderAZ':'sRecent'))} ${p.vm?'▴':'▾'}</button></div>
       ${p.vm?sortMenu:''}
       ${gs.length?gs.map(([lid,arr],i)=>{const c=E.BY[lid],isOpen=open?open.includes(lid):i===0;
         return `<div class="lb-group"><div class="lb-head dark"><button class="lb-lead" data-go="leader" data-params='${esc(JSON.stringify({id:lid}))}'>${LB.pic(c.ver[0][0],'lb-ava')}<b>${esc(c.name)} · ${esc(c.id)}</b></button><button class="lb-count" data-lbopen="${esc(lid)}" aria-expanded="${isOpen}">${esc(W('nDecks',arr.length))} ${isOpen?'▾':'▸'}</button></div>
@@ -64,7 +70,7 @@ SCREENS.library=p=>{
       ${p.lf==='buy'?'':`<div class="lb-findrow"><div class="lb-find dark">${ICON.search}<input id="lb-q" value="${esc(p.q||'')}" placeholder="${esc(W('findList'))}" autocomplete="off"></div>
         <button class="round dark" data-lblv="${p.lv==='grid'?'rows':'grid'}" aria-label="${esc(W(p.lv==='grid'?'rowView':'gridView'))}">${p.lv==='grid'?'☰':'▦'}</button></div>
       ${ltags.length?tagRow(`<span class="lib-label">${esc(W('barTags'))}</span>${ltags.map(t=>tchip(p.lt===t.id,'data-lblt',t)).join('')}`,ltags.length):''}
-      <div class="lb-sortline"><b id="lb-n">${esc(W('nLists',LB.lists(p).length))}</b><span><label class="lb-sort"><select id="lb-sort" aria-label="${esc(W('sortBy'))}">${[['newest','sNewest'],['name','sName'],['size','sSize']].map(([k,w])=>`<option value="${k}"${(p.lsort||'newest')===k?' selected':''}>${esc(W(w))}</option>`).join('')}</select> ▾</label>
+      <div class="lb-sortline"><b id="lb-n">${esc(LB.count('lists',LB.lists(p).length,LB.allLists(p),LB.listsOn(p)))}</b><span><label class="lb-sort"><select id="lb-sort" aria-label="${esc(W('sortBy'))}">${[['newest','sNewest'],['name','sName'],['size','sSize']].map(([k,w])=>`<option value="${k}"${(p.lsort||'newest')===k?' selected':''}>${esc(W(w))}</option>`).join('')}</select> ▾</label>
         <button data-lbdir aria-label="${esc(W('flipOrder'))}">${p.ldir===-1?'↑':'↓'}</button><button class="${p.group?'on':''}" data-lbgroup="1" aria-pressed="${!!p.group}">${esc(W('groupByTag'))}</button></span></div>`}
       <div id="lb-lbody">${LB.listsBody(p)}</div>`;
   }
@@ -80,11 +86,11 @@ SCREENS.library=p=>{
 
 (()=>{
   const cur=()=>{const s=nav.cur();return s.name==='library'&&!(s.pops||[]).length?s.params:null};
-  document.addEventListener('input',e=>{if(e.target.id!=='lb-q')return;const p=cur();if(!p)return;nav.quiet({q:e.target.value,row:null});document.getElementById('lb-lbody').innerHTML=LB.listsBody({...p,q:e.target.value,row:null});const n=document.getElementById('lb-n');if(n)n.textContent=W('nLists',LB.lists({...p,q:e.target.value}).length)});
+  document.addEventListener('input',e=>{if(e.target.id!=='lb-q')return;const p=cur();if(!p)return;nav.quiet({q:e.target.value,row:null});document.getElementById('lb-lbody').innerHTML=LB.listsBody({...p,q:e.target.value,row:null});const n=document.getElementById('lb-n');const q2={...p,q:e.target.value};if(n)n.textContent=LB.count('lists',LB.lists(q2).length,LB.allLists(q2),LB.listsOn(q2))});
   document.addEventListener('change',e=>{if(e.target.id!=='lb-sort')return;if(cur())nav.update({lsort:e.target.value})});
   document.addEventListener('click',e=>{
     const p=cur();if(!p)return;
-    const b=e.target.closest('[data-lbtab],[data-lbedit],[data-lbsel],[data-lbact],[data-lbdf],[data-lbdm],[data-lbtags],[data-lbdt],[data-lbtagsall],[data-lbopen],[data-lbview],[data-lbdsort],[data-lblf],[data-lblt],[data-lbdir],[data-lbgroup],[data-lblv],[data-lbrow],[data-lbrm]');if(!b)return;e.preventDefault();
+    const b=e.target.closest('[data-lbtab],[data-lbedit],[data-lbsel],[data-lbact],[data-lbdf],[data-lbdm],[data-lbdop],[data-lbtags],[data-lbdt],[data-lbtagsall],[data-lbopen],[data-lbview],[data-lbdsort],[data-lblf],[data-lblt],[data-lbdir],[data-lbgroup],[data-lblv],[data-lbrow],[data-lbrm]');if(!b)return;e.preventDefault();
     const a=b.dataset,tog=(arr,v)=>arr.includes(v)?arr.filter(x=>x!==v):[...arr,v];
     if(a.lbtab)return nav.update({tab:a.lbtab,sel:[],delask:0,row:null});
     if(a.lbedit)return nav.update({edit:a.lbedit==='1'?1:0,sel:[],delask:0,row:null});
@@ -95,6 +101,7 @@ SCREENS.library=p=>{
       if(a.lbact==='keep')return nav.update({delask:0});
       if(a.lbact==='del-yes'){items.forEach(l=>LIB.remove(l));return nav.update({sel:[],delask:0})}}
     if('lbdf' in a)return nav.update({df:a.lbdf||null,sel:[]});
+    if('lbdop' in a)return nav.update({dop:p.dop==='or'?null:'or'});
     if('lbdm' in a)return nav.update({dm:p.dm===a.lbdm?null:a.lbdm});
     if('lbtagsall' in a)return nav.update({tagsAll:p.tagsAll?0:1});
     if('lbtags' in a)return nav.update({tagsOpen:p.tagsOpen?0:1});

@@ -311,3 +311,4 @@ body.has-pop{overflow:hidden}
 .lb-tagwrap{display:flex;align-items:flex-start;gap:6px}.lb-tagwrap .lb-tagrow{flex:1;min-width:0}
 .lb-seeall{flex:none;height:34px;padding:0 4px;background:none;border:0;color:#fff;font-size:12.5px;font-weight:700;opacity:.9;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .lb-sortline select{field-sizing:content}
+.lb-andor{flex:none;height:26px;padding:0 10px;margin-left:6px;border-radius:999px;border:1px dashed rgba(255,255,255,.6);background:none;color:#fff;font-size:12px;font-weight:800}
