@@ -1,11 +1,12 @@
 /* Your Library: the home base for decks and lists. Signed-off mockups "your library" (decks tab) and
    "your library · lists" (Z, 2026-12-09), with Skypiedia 1's archive.
    - top: back, "your library", edit (pick several to archive / restore / delete; delete asks first), + (create new)
-   - decks: filter chips working on · completed · archived · your symbols (★…) · # tags ▾; decks grouped under their
+   - one bar on top (Z, 2026-12-12): the picked part turns color; marks and tags sit in their own row below it
+   - decks: all · working on · completed · archived, then marks (★…) and #tags (tap again to clear); decks grouped under their
      leader (tap the leader for its page; "N decks ▾" opens its decks as pictures: cover, name, N/50 · when);
-     view ▾ = most recent first or leader A–Z
-   - lists: all lists · packages · buy lists (soon) · archived, find a list…, tag chips, sort (newest / oldest / name / most cards)
-     with ↑↓, group by tag, ▦ / ☰; pinned lists first; each list has ⋯ (pin · archive · delete, which asks)
+     "N decks" line with most recent / leader A–Z ▾
+   - lists: all lists · packages · buy lists (soon) · archived, find a list… + ▦/☰, #tags row, "N lists" line with sort (newest / oldest / name / most cards)
+     with ↑↓ and group by tag; pinned lists first; each list has ⋯ (pin · archive · delete, which asks)
    Nothing is deleted without asking. Archiving only hides a deck or list here until you restore it. */
 const LB={
   ago(ts){if(!ts)return '';const m=(Date.now()-ts)/6e4;return m<60?W('agoNow'):m<1440?W('agoH',Math.floor(m/60)):m<10080?W('agoD',Math.floor(m/1440)):W('agoW',Math.floor(m/10080))},
@@ -40,26 +41,31 @@ const LB={
 SCREENS.library=p=>{
   const tab=p.tab==='lists'?'lists':'decks',ed=p.edit,sel=p.sel||[];
   const chip=(on,attr,val,label,extra='')=>`<button class="chip${on?' on':''}" ${attr}="${esc(val)}"${extra}>${label}</button>`;
+  const seg=(attr,opts,cur)=>`<div class="lb-seg" role="group">${opts.map(([v,w,x])=>`<button class="${cur===v?'on':''}" ${attr}="${esc(v)}" aria-pressed="${cur===v}">${esc(W(w))}${x||''}</button>`).join('')}</div>`;
+  const tchip=(on,attr,t)=>`<button class="lib-tag lb-tchip${on?' on':''}" ${attr}="${esc(t.id)}" aria-pressed="${on}" style="--tc:${esc(t.color)}">#${esc(t.name)}</button>`;
+  const tagRow=(inner,n)=>`<div class="lb-tagwrap"><div class="lb-tagrow${p.tagsAll?' all':''}">${inner}</div>${n>3?`<button class="lb-seeall" data-lbtagsall aria-expanded="${!!p.tagsAll}">${esc(W(p.tagsAll?'seeLess':'seeAllTags'))}</button>`:''}</div>`;
+  const sortMenu=`<div class="ls-menu sheet"><b class="lib-label">${esc(W('sortBy'))}</b><button class="ls-mi${p.dsort!=='name'?' on':''}" data-lbdsort="recent">${p.dsort!=='name'?'✓ ':''}${esc(W('sRecent'))}</button><button class="ls-mi${p.dsort==='name'?' on':''}" data-lbdsort="name">${p.dsort==='name'?'✓ ':''}${esc(W('sLeaderAZ'))}</button></div>`;
   let body='';
   if(tab==='decks'){
     const all=LIB.decks(true),ds=LB.decks(p),marks=[...new Set(all.map(d=>d.mark).filter(Boolean))],dtags=LIB.tagsIn(all);
     const open=p.open||null,gs=LB.groups(ds,p.dsort);
     const tile=d=>{const on=sel.includes(d.id),n=LIB.size(d);return `<button class="lb-tile${on?' on':''}" ${ed?`data-lbsel="${esc(d.id)}"`:`data-go="deck" data-params='${esc(JSON.stringify({id:d.id}))}'`}>${LB.pic(LB.cover(d),'lb-cov')}${d.mark?`<span class="lb-mark">${esc(d.mark)}</span>`:''}${d.done?`<span class="lb-done">✓</span>`:''}${ed?`<span class="pk-box lb-tick">${on?'✓':''}</span>`:''}<b>${esc(d.name)}</b><span class="sub">${n}/50${d.ts?' · '+esc(LB.ago(d.ts)):''}</span></button>`};
-    body=`<div class="dk-chips">${chip(p.df==='working','data-lbdf','working',esc(W('workingOn')))}${chip(p.df==='done','data-lbdf','done',esc(W('completed'))+' ✓')}${chip(p.df==='archived','data-lbdf','archived',esc(W('archived')))}
-        ${marks.map(m=>chip(p.dm===m,'data-lbdm',m,esc(m))).join('')}${dtags.length?chip(!!p.dt||p.tagsOpen,'data-lbtags','1',esc(p.dt?'#'+((LIB.tag(p.dt)||{}).name||''):W('hashTags'))+' '+(p.tagsOpen?'▴':'▾'),` aria-expanded="${!!p.tagsOpen}"`):''}</div>
-      ${p.tagsOpen?`<div class="ls-menu sheet"><button class="ls-mi" data-lbdt="">${esc(W('allTags'))}</button>${dtags.map(t=>`<button class="ls-mi" data-lbdt="${esc(t.id)}"><span class="lib-tag" style="--tc:${esc(t.color)}"><i></i>${esc(t.name)}</span></button>`).join('')}</div>`:''}
+    body=`${seg('data-lbdf',[['','all'],['working','workingOn'],['done','completed',' ✓'],['archived','archived']],p.df||'')}
+      ${marks.length||dtags.length?tagRow(`${marks.length?`<span class="lib-label">${esc(W('barMarks'))}</span>${marks.map(m=>`<button class="lb-sym${p.dm===m?' on':''}" data-lbdm="${esc(m)}" aria-pressed="${p.dm===m}">${esc(m)}</button>`).join('')}`:''}${dtags.length?`<span class="lib-label">${esc(W('barTags'))}</span>${dtags.map(t=>tchip(p.dt===t.id,'data-lbdt',t)).join('')}`:''}`,marks.length+dtags.length):''}
+      <div class="lb-sortline"><b>${esc(W('nDecks',ds.length))}</b><button data-lbview aria-expanded="${!!p.vm}">${esc(W(p.dsort==='name'?'sLeaderAZ':'sRecent'))} ${p.vm?'▴':'▾'}</button></div>
+      ${p.vm?sortMenu:''}
       ${gs.length?gs.map(([lid,arr],i)=>{const c=E.BY[lid],isOpen=open?open.includes(lid):i===0;
         return `<div class="lb-group"><div class="lb-head dark"><button class="lb-lead" data-go="leader" data-params='${esc(JSON.stringify({id:lid}))}'>${LB.pic(c.ver[0][0],'lb-ava')}<b>${esc(c.name)} · ${esc(c.id)}</b></button><button class="lb-count" data-lbopen="${esc(lid)}" aria-expanded="${isOpen}">${esc(W('nDecks',arr.length))} ${isOpen?'▾':'▸'}</button></div>
           ${isOpen?`<div class="lb-tiles">${arr.slice(0,ed?99:5).map(tile).join('')}${!ed&&arr.length>5?`<button class="lb-tile lb-more" data-go="leader" data-params='${esc(JSON.stringify({id:lid}))}'><span class="lb-cov lb-plus">+</span><b>${esc(W('seeAll',arr.length))}</b></button>`:''}</div>`:''}</div>`}).join('')
         :`<p class="sub lib-empty">${esc(W(p.df==='archived'?'nothingArchived':all.length?'noDecksMatch':'noDecksYet'))}</p>`}`;
   }else{
     const ls=LIB.lists(true).filter(l=>!!l.archived===(p.lf==='archived')),ltags=LIB.tagsIn(ls);
-    body=`<div class="dk-chips">${chip(!p.lf,'data-lblf','',esc(W('allListsChip')))}${chip(p.lf==='pkg','data-lblf','pkg',esc(W('packages')))}${chip(p.lf==='buy','data-lblf','buy',esc(W('buyLists')))}${chip(p.lf==='archived','data-lblf','archived',esc(W('archived')))}</div>
-      ${p.lf==='buy'?'':`<div class="lb-find dark">${ICON.search}<input id="lb-q" value="${esc(p.q||'')}" placeholder="${esc(W('findList'))}" autocomplete="off"></div>
-      ${ltags.length?`<div class="dk-chips">${chip(!p.lt,'data-lblt','',esc(W('all')))}${ltags.map(t=>chip(p.lt===t.id,'data-lblt',t.id,'#'+esc(t.name),` style="--tc:${esc(t.color)}"`)).join('')}</div>`:''}
-      <div class="dk-chips"><label class="lb-sort chip"><select id="lb-sort" aria-label="${esc(W('sortBy'))}">${[['newest','sNewest'],['name','sName'],['size','sSize']].map(([k,w])=>`<option value="${k}"${(p.lsort||'newest')===k?' selected':''}>${esc(W(w))}</option>`).join('')}</select> ▾</label>
-        <button class="chip" data-lbdir aria-label="${esc(W('flipOrder'))}">${p.ldir===-1?'↑':'↓'}</button>${chip(!!p.group,'data-lbgroup','1',esc(W('groupByTag')))}
-        <button class="chip" data-lblv="${p.lv==='grid'?'rows':'grid'}" aria-label="${esc(W(p.lv==='grid'?'rowView':'gridView'))}">${p.lv==='grid'?'☰':'▦'}</button></div>`}
+    body=`${seg('data-lblf',[['','allListsChip'],['pkg','packages'],['buy','buyLists'],['archived','archived']],p.lf||'')}
+      ${p.lf==='buy'?'':`<div class="lb-findrow"><div class="lb-find dark">${ICON.search}<input id="lb-q" value="${esc(p.q||'')}" placeholder="${esc(W('findList'))}" autocomplete="off"></div>
+        <button class="round dark" data-lblv="${p.lv==='grid'?'rows':'grid'}" aria-label="${esc(W(p.lv==='grid'?'rowView':'gridView'))}">${p.lv==='grid'?'☰':'▦'}</button></div>
+      ${ltags.length?tagRow(`<span class="lib-label">${esc(W('barTags'))}</span>${ltags.map(t=>tchip(p.lt===t.id,'data-lblt',t)).join('')}`,ltags.length):''}
+      <div class="lb-sortline"><b id="lb-n">${esc(W('nLists',LB.lists(p).length))}</b><span><label class="lb-sort"><select id="lb-sort" aria-label="${esc(W('sortBy'))}">${[['newest','sNewest'],['name','sName'],['size','sSize']].map(([k,w])=>`<option value="${k}"${(p.lsort||'newest')===k?' selected':''}>${esc(W(w))}</option>`).join('')}</select> ▾</label>
+        <button data-lbdir aria-label="${esc(W('flipOrder'))}">${p.ldir===-1?'↑':'↓'}</button><button class="${p.group?'on':''}" data-lbgroup="1" aria-pressed="${!!p.group}">${esc(W('groupByTag'))}</button></span></div>`}
       <div id="lb-lbody">${LB.listsBody(p)}</div>`;
   }
   const n=sel.length,arch=tab==='decks'?p.df==='archived':p.lf==='archived';
@@ -68,18 +74,17 @@ SCREENS.library=p=>{
   return `<div class="page lb-page"><div class="top"><button class="round dark" data-back aria-label="${esc(W('back'))}">${ICON.back}</button><h1>${esc(W('library'))}</h1>
       <button class="chip${ed?' on':''}" data-lbedit="${ed?0:1}">${esc(W('edit'))}</button><button class="round accent" data-pop="create" aria-label="${esc(W('createNew'))}">${ICON.plus}</button></div>
     <div class="dk-tabrow"><div class="dk-tabs"><button class="dk-tab${tab==='decks'?' on':''}" data-lbtab="decks">${esc(W('tabDecks'))}</button><button class="dk-tab${tab==='lists'?' on':''}" data-lbtab="lists">${esc(W('tabLists'))}</button></div>
-      ${tab==='decks'?`<button class="chip" data-lbview aria-expanded="${!!p.vm}">${esc(W('view'))} ${p.vm?'▴':'▾'}</button>`:''}</div>
-    ${p.vm&&tab==='decks'?`<div class="ls-menu sheet"><b class="lib-label">${esc(W('sortBy'))}</b><button class="ls-mi${p.dsort!=='name'?' on':''}" data-lbdsort="recent">${p.dsort!=='name'?'✓ ':''}${esc(W('sRecent'))}</button><button class="ls-mi${p.dsort==='name'?' on':''}" data-lbdsort="name">${p.dsort==='name'?'✓ ':''}${esc(W('sLeaderAZ'))}</button></div>`:''}
+</div>
     ${body}${bar}</div>`;
 };
 
 (()=>{
   const cur=()=>{const s=nav.cur();return s.name==='library'&&!(s.pops||[]).length?s.params:null};
-  document.addEventListener('input',e=>{if(e.target.id!=='lb-q')return;const p=cur();if(!p)return;nav.quiet({q:e.target.value,row:null});document.getElementById('lb-lbody').innerHTML=LB.listsBody({...p,q:e.target.value,row:null})});
+  document.addEventListener('input',e=>{if(e.target.id!=='lb-q')return;const p=cur();if(!p)return;nav.quiet({q:e.target.value,row:null});document.getElementById('lb-lbody').innerHTML=LB.listsBody({...p,q:e.target.value,row:null});const n=document.getElementById('lb-n');if(n)n.textContent=W('nLists',LB.lists({...p,q:e.target.value}).length)});
   document.addEventListener('change',e=>{if(e.target.id!=='lb-sort')return;if(cur())nav.update({lsort:e.target.value})});
   document.addEventListener('click',e=>{
     const p=cur();if(!p)return;
-    const b=e.target.closest('[data-lbtab],[data-lbedit],[data-lbsel],[data-lbact],[data-lbdf],[data-lbdm],[data-lbtags],[data-lbdt],[data-lbopen],[data-lbview],[data-lbdsort],[data-lblf],[data-lblt],[data-lbdir],[data-lbgroup],[data-lblv],[data-lbrow],[data-lbrm]');if(!b)return;e.preventDefault();
+    const b=e.target.closest('[data-lbtab],[data-lbedit],[data-lbsel],[data-lbact],[data-lbdf],[data-lbdm],[data-lbtags],[data-lbdt],[data-lbtagsall],[data-lbopen],[data-lbview],[data-lbdsort],[data-lblf],[data-lblt],[data-lbdir],[data-lbgroup],[data-lblv],[data-lbrow],[data-lbrm]');if(!b)return;e.preventDefault();
     const a=b.dataset,tog=(arr,v)=>arr.includes(v)?arr.filter(x=>x!==v):[...arr,v];
     if(a.lbtab)return nav.update({tab:a.lbtab,sel:[],delask:0,row:null});
     if(a.lbedit)return nav.update({edit:a.lbedit==='1'?1:0,sel:[],delask:0,row:null});
@@ -89,15 +94,16 @@ SCREENS.library=p=>{
       if(a.lbact==='del')return nav.update({delask:1});
       if(a.lbact==='keep')return nav.update({delask:0});
       if(a.lbact==='del-yes'){items.forEach(l=>LIB.remove(l));return nav.update({sel:[],delask:0})}}
-    if('lbdf' in a)return nav.update({df:p.df===a.lbdf?null:a.lbdf,sel:[]});
+    if('lbdf' in a)return nav.update({df:a.lbdf||null,sel:[]});
     if('lbdm' in a)return nav.update({dm:p.dm===a.lbdm?null:a.lbdm});
+    if('lbtagsall' in a)return nav.update({tagsAll:p.tagsAll?0:1});
     if('lbtags' in a)return nav.update({tagsOpen:p.tagsOpen?0:1});
-    if('lbdt' in a)return nav.update({dt:a.lbdt||null,tagsOpen:0});
+    if('lbdt' in a)return nav.update({dt:p.dt===a.lbdt?null:a.lbdt||null});
     if(a.lbopen){const gs=LB.groups(LB.decks(p),p.dsort).map(x=>x[0]),open=p.open||(gs[0]?[gs[0]]:[]);return nav.update({open:tog(open,a.lbopen)})}
     if('lbview' in a)return nav.update({vm:p.vm?0:1});
     if(a.lbdsort)return nav.update({dsort:a.lbdsort==='name'?'name':null,vm:0});
     if('lblf' in a)return nav.update({lf:a.lblf||null,sel:[],row:null});
-    if('lblt' in a)return nav.update({lt:a.lblt||null,row:null});
+    if('lblt' in a)return nav.update({lt:p.lt===a.lblt?null:a.lblt||null,row:null});
     if('lbdir' in a)return nav.update({ldir:p.ldir===-1?1:-1});
     if('lbgroup' in a)return nav.update({group:p.group?0:1});
     if(a.lblv)return nav.update({lv:a.lblv});
