@@ -13,7 +13,7 @@ html = '''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer">
 <title>Skypiedia</title>
 <meta name="description" content="A clean One Piece TCG deck builder: search every card, build decks, track loops, and make buy lists with TCGplayer prices.">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Rye&display=swap" rel="stylesheet">
 <style>%s</style></head><body><div id="app"></div>
 <script>window.BUILD='%s';window.VER='%s';</script>
 <script>%s</script>

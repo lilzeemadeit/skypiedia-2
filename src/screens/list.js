@@ -1,5 +1,6 @@
 /* A list's page. Signed-off mockups "a list" + "a list: notes box, small tags in its corner" + "new tag with its color".
-   - top: back, the list's name, ⋯ (rename · tags · pin · send to shop mode · export / share · make a copy · delete, which asks first)
+   - top: back, the list's name, ☆ stamp (Z, 2026-12-12: lists get stamps too), ⋯ (rename · tags · pin · cover picture · add to bounty board ·
+     export / share · make a copy · archive · delete, which asks first)
    - pictures / rows switch
    - the top box is for notes (saved as you type); tags sit small in its bottom-right corner, each in its color.
      + opens a type-ahead: your tags, any leader or color, or "+ new tag" with a color you pick.
@@ -19,14 +20,15 @@ SCREENS.list=p=>{
   const mi=(k,w,extra='')=>`<button class="ls-mi" data-lsmenu="${k}"${extra}>${esc(W(w))}</button>`;
   const menuBox=!menu?'':menu==='rename'?`<div class="ls-menu sheet"><input class="lib-input" id="ls-name" value="${esc(l.name)}" autocomplete="off"><div class="lib-foot"><button class="btn dark" data-lsmenu="close">${esc(W('back'))}</button><button class="btn accent" data-lsmenu="rename-save">${esc(W('save'))}</button></div></div>`
     :menu==='del'?`<div class="ls-menu sheet"><b>${esc(W('delAsk',l.name))}</b><p class="sub">${esc(W('delWhy'))}</p><div class="lib-foot"><button class="btn accent" data-lsmenu="close">${esc(W('keepIt'))}</button><button class="btn dark ls-danger" data-lsmenu="del-yes">${esc(W('yesDelete'))}</button></div></div>`
-    :`<div class="ls-menu sheet">${mi('rename','mRename')}${mi('tags','mTags')}${mi('pin',l.pinned?'mUnpin':'mPin')}${mi('shop','mShop')}${menu==='shop'?`<p class="sub ls-msg">${esc(W('mShopSoon'))}</p>`:''}${mi('export','mExport')}${menu==='copied'?`<p class="sub ls-msg">${esc(W('mCopied'))}</p>`:''}${mi('dup','mDup')}${mi('arch',l.archived?'restore':'mArchive')}${mi('del','mDelete',' style="color:#ffb4b4"')}</div>`;
+    :`<div class="ls-menu sheet">${mi('rename','mRename')}${mi('tags','mTags')}${mi('pin',l.pinned?'mUnpin':'mPin')}${mi('cover','mCover')}${mi('shop','mShop')}${menu==='shop'?`<p class="sub ls-msg">${esc(W('mShopSoon'))}</p>`:''}${mi('export','mExport')}${menu==='copied'?`<p class="sub ls-msg">${esc(W('mCopied'))}</p>`:''}${mi('dup','mDup')}${mi('arch',l.archived?'restore':'mArchive')}${mi('del','mDelete',' style="color:#ffb4b4"')}</div>`;
   const note=k=>(l.cnotes||{})[k]||'';
   const row=k=>{const c=E.BY[E.baseOf(k)],a=E.artLabel(k);
     return `<div class="lib-row dark lib-card ls-row"><button class="ph ls-pic" data-lcard="${esc(k)}" aria-label="${esc(c.name)}"><img loading="lazy" referrerpolicy="no-referrer" src="${cardImg(k)}" alt="" onerror="${NOIMG}"></button><div class="lib-mid"><button class="ls-name" data-lnote="${esc(k)}" aria-label="${esc(W('editNote',c.name))}"><b>${esc(c.name)}</b></button><span class="sub">${esc([c.id,a&&a!=='Regular'?a.toLowerCase():''].filter(Boolean).join(' · '))}</span>${p.noting===k?`<span class="ls-noteedit"><input class="lib-input" id="ls-cnote" value="${esc(note(k))}" placeholder="${esc(W('notePh'))}" maxlength="80" autocomplete="off"><button class="btn accent" data-lnotesave="${esc(k)}">${esc(W('save'))}</button></span>`:note(k)?`<button class="ls-cn" data-lnote="${esc(k)}">✎ ${esc(note(k))}</button>`:''}</div>
       <span class="lib-step"><button class="dark" data-lstep="${esc(k)}" data-d="-1" aria-label="${esc(W('oneLess'))}">−</button><b>${l.cards[k]}</b><button class="accent" data-lstep="${esc(k)}" data-d="1" aria-label="${esc(W('oneMore'))}">+</button></span></div>`};
   const tile=k=>{const c=E.BY[E.baseOf(k)];return `<button class="ph ls-tile" data-lcard="${esc(k)}" aria-label="${esc(c.name)}"><img loading="lazy" referrerpolicy="no-referrer" src="${cardImg(k)}" alt="" onerror="${NOIMG}"><span class="qs-n">${l.cards[k]}</span></button>`};
-  return `<div class="page ls-page"><div class="top"><button class="round dark" data-back aria-label="${esc(W('back'))}">${ICON.back}</button><h1>${esc(l.name)}</h1>${l.archived?`<span class="dk-done-pill">${esc(W('archived'))}</span>`:''}<button class="round dark ls-more" data-lsmenu="${menu?'close':'open'}" aria-label="${esc(W('menu'))}" aria-expanded="${!!menu}">⋯</button></div>
+  return `<div class="page ls-page"><div class="top"><button class="round dark" data-back aria-label="${esc(W('back'))}">${ICON.back}</button><h1>${esc(l.name)}</h1>${l.archived?`<span class="dk-done-pill">${esc(W('archived'))}</span>`:''}<button class="round dark dk-star${l.mark?' on':''}" data-lsstar aria-expanded="${!!p.marking}" aria-label="${esc(W('pickMark'))}">${esc(l.mark||'☆')}</button><button class="round dark ls-more" data-lsmenu="${menu?'close':'open'}" aria-label="${esc(W('menu'))}" aria-expanded="${!!menu}">⋯</button></div>
     ${menuBox}
+    ${p.marking?`<div class="ls-menu sheet dk-marks"><b>${esc(W('pickMark'))}</b><p class="sub">${esc(W('markHint'))}</p><div class="dk-chips">${DK.MARKS.map(m=>`<button class="round dark dk-mark${l.mark===m?' on':''}" data-lsmark="${esc(m)}" aria-pressed="${l.mark===m}">${esc(m)}</button>`).join('')}<button class="chip${l.mark?'':' on'}" data-lsmark="">${esc(W('noMark'))}</button></div></div>`:''}
     <div class="ls-views"><button class="chip${grid?' on':''}" data-lsview="grid" aria-label="${esc(W('gridView'))}">▦</button><button class="chip${grid?'':' on'}" data-lsview="rows" aria-label="${esc(W('rowView'))}">☰</button></div>
     <div class="ls-notes dark"><textarea id="ls-notes" rows="3" placeholder="${esc(W('listNotesPh'))}">${esc(l.notes||'')}</textarea>
       <div class="ls-tags">${(l.tags||[]).map(id=>LIB.tag(id)).filter(Boolean).map(chip).join('')}<button class="ls-plus" data-lstag="${p.tagging?'0':'1'}" aria-label="${esc(W('addTag'))}" aria-expanded="${!!p.tagging}">+</button></div>
@@ -51,8 +53,10 @@ SCREENS.list=p=>{
     if(e.key==='Enter'&&e.target.id==='ls-name'){e.preventDefault();document.querySelector('[data-lsmenu="rename-save"]').click()}});
   document.addEventListener('click',e=>{
     const p=cur(),l=L();if(!p||!l)return;
-    const b=e.target.closest('[data-lsmenu],[data-lsview],[data-lstag],[data-untag],[data-tagid],[data-tagcolor],[data-tagnew],[data-lstep],[data-lcard],[data-lnote],[data-lnotesave]');if(!b)return;e.preventDefault();
+    const b=e.target.closest('[data-lsmenu],[data-lsview],[data-lstag],[data-untag],[data-tagid],[data-tagcolor],[data-tagnew],[data-lstep],[data-lcard],[data-lnote],[data-lnotesave],[data-lsstar],[data-lsmark]');if(!b)return;e.preventDefault();
     const d=b.dataset;
+    if('lsstar' in d)return nav.update({marking:p.marking?0:1,menu:null});
+    if(d.lsmark!=null){if(d.lsmark)l.mark=d.lsmark;else delete l.mark;store.save();return nav.update({marking:0})}
     if(d.lsview)return nav.update({view:d.lsview});
     if(d.lstag)return nav.update({tagging:d.lstag==='1'?1:0,tq:''});
     if(d.untag){l.tags=(l.tags||[]).filter(x=>x!==d.untag);store.save();return nav.redraw()}
@@ -70,6 +74,7 @@ SCREENS.list=p=>{
     if(m==='rename-save'){const v=(document.getElementById('ls-name')||{}).value||'';if(v.trim()){l.name=v.trim();store.save()}return nav.update({menu:null})}
     if(m==='tags')return nav.update({menu:null,tagging:1,tq:''});
     if(m==='pin'){l.pinned=!l.pinned;store.save();return nav.update({menu:null})}
+    if(m==='cover'){nav.update({menu:null});return nav.pop('cover',{id:l.id})}
     if(m==='shop')return nav.update({menu:'shop'});
     if(m==='export'){const txt=l.name+'\n'+LS.text(l);
       if(navigator.share&&matchMedia('(pointer:coarse)').matches)return navigator.share({title:l.name,text:txt}).catch(()=>{});  /* phones: the share sheet */

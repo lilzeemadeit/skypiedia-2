@@ -1,6 +1,6 @@
 /* A deck's page. Signed-off mockups "deck" and "deck stats" (Z, 2026-12-09), carrying every Skypiedia 1 deck feature.
    - top: back, the deck's name, ☆ (pick a symbol for the deck, e.g. ★ = fave; it means whatever you want, Z 2026-12-11);
-     "completed ✓" is its own thing (⋯ › mark as completed, like v1), shown next to legal, ⋯ (rename · make a copy · cover card ·
+     "completed ✓" is its own thing (⋯ › mark as completed, like v1), shown next to legal, ⋯ (rename · make a copy · cover picture ·
      copy deck list · delete, which asks first)
    - legal ✓, or "⚠ N to fix ▾" that opens the list of what to fix; "N / 50 · leader Name ID" (tap the leader to see it)
    - tabs cards · stats · hand, with the deck's tags (same tags as lists) on the right
@@ -18,7 +18,7 @@
 const DK={
   /* the art this deck uses for a card: the one you picked (a Bandai version or a TCGplayer listing), else the regular print */
   art(d,id){const c=E.BY[id],v=d.vers&&d.vers[id];return v&&E.baseOf(v)===id&&(E.tcgPid(v)||c.ver.some(x=>x[0]===v))?v:c.ver[0][0]},
-  cover(d){return d.cover&&E.BY[E.baseOf(d.cover)]?d.cover:this.art(d,d.leader)},
+  cover(d){return COVER.keys(d)[0]||this.art(d,d.leader)},
   TYPES:['Character','Event','Stage'],
   MARKS:['★','♥','🔥','⚑','◆'],
   shown(d,p){const fc=p.fc||[],ft=p.ft||null,fh=p.hloff?null:p.fh;return E.deckCards(d).filter(({c})=>(!fc.length||fc.includes(Math.min(10,c.cost??-1)))&&(!ft||c.cat===ft)&&(fh==null||(fh==='none'?!HL.of(d,c.id):(HL.of(d,c.id)||{}).c===+fh)))},
@@ -39,7 +39,6 @@ SCREENS.deck=p=>{
   const mi=(k,w,extra='')=>`<button class="ls-mi" data-dkmenu="${k}"${extra}>${esc(W(w))}</button>`;
   const menuBox=!menu?'':menu==='rename'?`<div class="ls-menu sheet"><input class="lib-input" id="dk-name" value="${esc(d.name)}" autocomplete="off"><div class="lib-foot"><button class="btn dark" data-dkmenu="close">${esc(W('back'))}</button><button class="btn accent" data-dkmenu="rename-save">${esc(W('save'))}</button></div></div>`
     :menu==='del'?`<div class="ls-menu sheet"><b>${esc(W('delAsk',d.name))}</b><p class="sub">${esc(W('delDeckWhy'))}</p><div class="lib-foot"><button class="btn accent" data-dkmenu="close">${esc(W('keepIt'))}</button><button class="btn dark ls-danger" data-dkmenu="del-yes">${esc(W('yesDelete'))}</button></div></div>`
-    :menu==='cover'?`<div class="ls-menu sheet"><b>${esc(W('pickCover'))}</b><p class="sub">${esc(W('pickCoverHint'))}</p><div class="dk-covers">${DK.order(d).map(id=>{const k=DK.art(d,id);return `<button class="ph dk-cov${DK.cover(d)===k?' on':''}" data-dkcover="${esc(k)}" aria-label="${esc(E.BY[id].name)}">${pic(k)}</button>`}).join('')}</div><div class="lib-foot"><button class="btn dark" data-dkmenu="close">${esc(W('done'))}</button></div></div>`
     :`<div class="ls-menu sheet">${mi('rename','mRename')}${mi('done',d.done?'mCooking':'mCompleted')}${mi('dup','mDup')}${mi('cover','mCover')}${mi('text','mCopyDeck')}${menu==='copied'?`<p class="sub ls-msg">${esc(W('mCopied'))}</p>`:''}${mi('buy','mBuyMissing')}${menu==='buy'?`<p class="sub ls-msg">${esc(W('mBuySoon'))}</p>`:''}${mi('arch',d.archived?'restore':'mArchive')}${mi('del','mDelete',' style="color:#ffb4b4"')}</div>`;
   const chip=t=>`<span class="lib-tag" style="--tc:${esc(t.color)}"><i></i>${esc(t.name)}<button class="ls-untag" data-dkuntag="${esc(t.id)}" aria-label="${esc(W('removeTag',t.name))}">×</button></span>`;
   const tabBtn=(k,w)=>`<button class="dk-tab${tab===k?' on':''}" data-dktab="${k}">${esc(W(w))}</button>`;
@@ -105,7 +104,7 @@ SCREENS.deck=p=>{
     if(e.key==='Enter'&&e.target.id==='dk-name'){e.preventDefault();document.querySelector('[data-dkmenu="rename-save"]').click()}});
   document.addEventListener('click',e=>{
     const p=cur(),d=D();if(!p||!d)return;
-    const b=e.target.closest('[data-dkmenu],[data-dkview],[data-dktab],[data-dktag],[data-dkuntag],[data-tagid],[data-tagcolor],[data-tagnew],[data-dkstep],[data-dkcard],[data-dkstar],[data-dkab],[data-dkmark],[data-dkchk],[data-dkshow],[data-dkfc],[data-dkft],[data-dkfclear],[data-dkcurve],[data-dkhand],[data-dkcover],[data-dkhl],[data-dkfh]');if(!b)return;e.preventDefault();
+    const b=e.target.closest('[data-dkmenu],[data-dkview],[data-dktab],[data-dktag],[data-dkuntag],[data-tagid],[data-tagcolor],[data-tagnew],[data-dkstep],[data-dkcard],[data-dkstar],[data-dkab],[data-dkmark],[data-dkchk],[data-dkshow],[data-dkfc],[data-dkft],[data-dkfclear],[data-dkcurve],[data-dkhand],[data-dkhl],[data-dkfh]');if(!b)return;e.preventDefault();
     const a=b.dataset,save=()=>{d.ts=Date.now();store.save()};
     if(a.dkview)return nav.update({view:a.dkview});
     if(a.dktab)return nav.update({tab:a.dktab,hand:a.dktab!=='cards'&&!(p.hand||[]).length&&LIB.size(d)>=5?DK.hand(d):p.hand,mull:p.mull,menu:null});
@@ -128,7 +127,6 @@ SCREENS.deck=p=>{
     if(a.dkfh!=null&&a.dkfh!=='')return nav.update({fh:String(p.fh)===a.dkfh?null:a.dkfh});
     if(a.dkcurve)return nav.update({tab:'cards',fc:[+a.dkcurve],ft:null,show:1});
     if(a.dkhand){if(LIB.size(d)<5)return;return nav.update({hand:DK.hand(d),mull:a.dkhand==='mull'?1:0})}
-    if(a.dkcover){d.cover=a.dkcover;save();return nav.redraw()}
     const m=a.dkmenu;
     if(m==='open')return nav.update({menu:'deck'});
     if(m==='close')return nav.update({menu:null});
@@ -137,7 +135,7 @@ SCREENS.deck=p=>{
     if(m==='arch'){d.archived=!d.archived;save();return nav.update({menu:null})}
     if(m==='done'){d.done=!d.done;save();return nav.update({menu:null})}
     if(m==='dup'){const c=LIB.copyList(d);nav.update({menu:null});return nav.go('deck',{id:c.id})}
-    if(m==='cover')return nav.update({menu:'cover'});
+    if(m==='cover'){nav.update({menu:null});return nav.pop('cover',{id:d.id})}
     if(m==='text'){const txt=DK.text(d,'sim');return (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).catch(()=>{}).finally(()=>nav.update({menu:'copied'}))}
     if(m==='buy')return nav.update({menu:'buy'});
     if(m==='del')return nav.update({menu:'del'});
