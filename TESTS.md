@@ -241,3 +241,11 @@ Still to come with sign in: your name, syncing, picking the site's default theme
 | Readable in all six themes; nothing spills off the side, casual or formal | 2026-12-28 | ✓ both |
 
 Last full run 2026-12-28 with the bounty board: 71/71 plain, 1,051/1,051 engine, safety, 544/544 phone + 544/544 desktop.
+
+### Your own deck stamps (built 2026-12-28 on the recommended answer to Z's open question, waiting on Z's sign-off)
+| Check (phone + desktop) | Last run | Result |
+|---|---|---|
+| ☆ on a deck › edit your stamps: add any emoji (one whole emoji at a time), no doubles, 7 at most, ★ always stays | 2026-12-28 | ✓ both |
+| Taking a stamp off your row keeps it on decks that wear it; refresh keeps everything | 2026-12-28 | ✓ both |
+
+Last full run 2026-12-28 with own stamps: 71/71 plain, 1,051/1,051 engine, safety, 548/548 phone + 548/548 desktop.

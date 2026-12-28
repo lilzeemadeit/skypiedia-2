@@ -20,7 +20,6 @@ const DK={
   art(d,id){const c=E.BY[id],v=d.vers&&d.vers[id];return v&&E.baseOf(v)===id&&(E.tcgPid(v)||c.ver.some(x=>x[0]===v))?v:c.ver[0][0]},
   cover(d){return COVER.keys(d)[0]||this.art(d,d.leader)},
   TYPES:['Character','Event','Stage'],
-  MARKS:['★','♥','🔥','⚑','◆'],
   shown(d,p){const fc=p.fc||[],ft=p.ft||null,fh=p.hloff?null:p.fh;return E.deckCards(d).filter(({c})=>(!fc.length||fc.includes(Math.min(10,c.cost??-1)))&&(!ft||c.cat===ft)&&(fh==null||(fh==='none'?!HL.of(d,c.id):(HL.of(d,c.id)||{}).c===+fh)))},
   order(d){return [d.leader,...E.deckCards(d).map(x=>x.c.id)]},
   /* deck list as text, the Skypiedia 1 ways: sim (4xOP01-016), names + numbers, names only */
@@ -83,7 +82,7 @@ SCREENS.deck=p=>{
       <button class="round dark dk-star${d.mark?' on':''}" data-dkstar aria-expanded="${!!p.marking}" aria-label="${esc(W('pickMark'))}">${esc(d.mark||'☆')}</button>
       <button class="round dark ls-more" data-dkmenu="${menu?'close':'open'}" aria-label="${esc(W('menu'))}" aria-expanded="${!!menu}">⋯</button></div>
     ${menuBox}
-    ${p.marking?`<div class="ls-menu sheet dk-marks"><b>${esc(W('pickMark'))}</b><p class="sub">${esc(W('markHint'))}</p><div class="dk-chips">${DK.MARKS.map(m=>`<button class="round dark dk-mark${d.mark===m?' on':''}" data-dkmark="${esc(m)}" aria-pressed="${d.mark===m}">${esc(m)}</button>`).join('')}<button class="chip${d.mark?'':' on'}" data-dkmark="">${esc(W('noMark'))}</button></div></div>`:''}
+    ${p.marking==2?`<div class="ls-menu sheet dk-marks"><b>${esc(W('stampEdit'))}</b><p class="sub">${esc(W('stampEditHint',STAMPS.MAX-1))}</p><div class="dk-chips st-edit">${STAMPS.all().map(m=>`<span class="round dark dk-mark">${esc(m)}${m==='★'?'':`<button data-dkstamp="${esc(m)}" aria-label="${esc(W('stampOff',m))}">×</button>`}</span>`).join('')}</div>${STAMPS.all().length<STAMPS.MAX?`<div class="lib-new"><input class="lib-input" id="dk-stamp" placeholder="${esc(W('stampPh'))}" autocomplete="off" aria-label="${esc(W('stampPh'))}"><button class="btn accent" data-dkstampadd>${esc(W('stampAdd'))}</button></div>`:''}${p.sm?`<p class="sub" role="status">${esc(W(p.sm))}</p>`:''}<div class="lib-foot"><button class="btn dark" data-dkstamps="1">${esc(W('done'))}</button></div></div>`:p.marking?`<div class="ls-menu sheet dk-marks"><b>${esc(W('pickMark'))}</b><p class="sub">${esc(W('markHint'))}</p><div class="dk-chips">${STAMPS.row(d.mark).map(m=>`<button class="round dark dk-mark${d.mark===m?' on':''}" data-dkmark="${esc(m)}" aria-pressed="${d.mark===m}">${esc(m)}</button>`).join('')}<button class="chip${d.mark?'':' on'}" data-dkmark="">${esc(W('noMark'))}</button></div><button class="dk-link st-link" data-dkstamps="2">${esc(W('stampEdit'))}</button></div>`:''}
     <div class="dk-ldr"><button class="dk-lpic" data-dkcard="${esc(ld.id)}" aria-label="${esc(ld.name)}">${pic(DK.art(d,ld.id))}</button><span class="dk-dots">${[...ld.col].map(c=>`<i style="background:${E.HEX[c]}"></i>`).join('')}</span><button class="dk-link" data-dkcard="${esc(ld.id)}">${esc(ld.name)}</button><span class="dk-lstat">· ${esc(W('lifePower',ld.cost,ld.power))}</span></div>
     ${ld.text?`<button class="dk-ab${abOpen?'':' fold'}" data-dkab aria-expanded="${abOpen}"><span class="t">${CTEXT.html(ld.text)}</span> <b class="more">${esc(W(abOpen?'abLess':'abMore'))}</b></button>`:''}
     <div class="dk-status"><span class="dk-count${n!==50?' off':''}"${n!==50?` title="${esc(iss[0]||'')}"`:''}>${n} / 50${n!==50?' !':''}</span>${real.length?`<button class="dk-warn" data-dkchk aria-expanded="${!!p.chk}">⚠ ${esc(W('toFix',real.length))} ${p.chk?'▴':'▾'}</button>`:n===50?`<span class="dk-legal">${esc(W('legalDeck'))} ✓</span>`:''}${d.done?`<span class="dk-done-pill">${esc(W('completed'))} ✓</span>`:''}${d.archived?`<span class="dk-done-pill">${esc(W('archived'))}</span>`:''}
@@ -104,7 +103,7 @@ SCREENS.deck=p=>{
     if(e.key==='Enter'&&e.target.id==='dk-name'){e.preventDefault();document.querySelector('[data-dkmenu="rename-save"]').click()}});
   document.addEventListener('click',e=>{
     const p=cur(),d=D();if(!p||!d)return;
-    const b=e.target.closest('[data-dkmenu],[data-dkview],[data-dktab],[data-dktag],[data-dkuntag],[data-tagid],[data-tagcolor],[data-tagnew],[data-dkstep],[data-dkcard],[data-dkstar],[data-dkab],[data-dkmark],[data-dkchk],[data-dkshow],[data-dkfc],[data-dkft],[data-dkfclear],[data-dkcurve],[data-dkhand],[data-dkhl],[data-dkfh]');if(!b)return;e.preventDefault();
+    const b=e.target.closest('[data-dkmenu],[data-dkview],[data-dktab],[data-dktag],[data-dkuntag],[data-tagid],[data-tagcolor],[data-tagnew],[data-dkstep],[data-dkcard],[data-dkstar],[data-dkab],[data-dkmark],[data-dkstamps],[data-dkstamp],[data-dkstampadd],[data-dkchk],[data-dkshow],[data-dkfc],[data-dkft],[data-dkfclear],[data-dkcurve],[data-dkhand],[data-dkhl],[data-dkfh]');if(!b)return;e.preventDefault();
     const a=b.dataset,save=()=>{d.ts=Date.now();store.save()};
     if(a.dkview)return nav.update({view:a.dkview});
     if(a.dktab)return nav.update({tab:a.dktab,hand:a.dktab!=='cards'&&!(p.hand||[]).length&&LIB.size(d)>=5?DK.hand(d):p.hand,mull:p.mull,menu:null});
@@ -117,6 +116,9 @@ SCREENS.deck=p=>{
     if(a.dkcard)return DK.open(d,a.dkcard);
     if('dkab' in a){const s=store.get();s.ui={...(s.ui||{}),abOpen:!(s.ui||{}).abOpen};store.save();return nav.redraw()}
     if('dkstar' in a)return nav.update({marking:p.marking?0:1,menu:null});
+    if(a.dkstamps)return nav.update({marking:+a.dkstamps,sm:null});
+    if(a.dkstamp){STAMPS.off(a.dkstamp);return nav.update({sm:null})}
+    if('dkstampadd' in a)return nav.update({sm:STAMPS.add((document.getElementById('dk-stamp')||{}).value)||null});
     if(a.dkmark!=null){if(a.dkmark)d.mark=a.dkmark;else delete d.mark;save();return nav.update({marking:0})}
     if('dkchk' in a)return nav.update({chk:p.chk?0:1});
     if(a.dkshow)return nav.update({show:a.dkshow==='1'?1:0});
