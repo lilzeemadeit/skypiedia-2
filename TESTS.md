@@ -205,6 +205,7 @@ Opens over any screen; for now reachable with an address ending `#card=OP05-119`
 |---|---|---|
 | create new pops up over home (and over the library from + new): deck open first, list, bounty board; typed name survives refresh | 2026-12-11 | ✓ both |
 | pick a leader: legal leaders only, newest set first; typing narrows and keeps the keyboard up; colors; life; all leaders adds rotated-out ones greyed with their tag; refresh keeps filters | 2026-12-11 | ✓ both |
+| pick a leader: sort by most / least life with a heading for each life, block ▾ next to life ▾; block 1 turns on all leaders and legal leaders lets go of it; refresh keeps both | 2026-12-28 | ✓ both |
 | A rotated-out leader asks "build anyway?" first ("pick another" just closes it) | 2026-12-11 | ✓ both |
 | Picking a leader makes the deck with your name and opens it; back → pick a leader → home with create new still open | 2026-12-11 | ✓ both |
 | list: name it, make it (Enter too) opens the list; back returns to create new; bounty board says coming soon; × closes | 2026-12-11 | ✓ both |
@@ -260,6 +261,7 @@ Last full run 2026-12-28 with own stamps: 71/71 plain, 1,051/1,051 engine, safet
 | Cost, power from / to, counter, leader life, colors (any / all / only), kind, attribute, rarity, set, banned / rotated out / pair ban | 2026-12-28 | ✓ both |
 | A set or rarity shows only those printings | 2026-12-28 | ✓ both |
 | Refresh keeps it open; ×, back and "show" all keep the picks; clear leaves the pop-up open | 2026-12-28 | ✓ both |
+| Block number (Z, 2026-12-28): pick one or several, blocks 1 to 5 and x; numbers follow Bandai's list (40 block X, 15 older cards that count as block 4); block 1 switches to all; "block 3" can be typed too; refresh keeps it | 2026-12-28 | ✓ both |
 
 Last full run 2026-12-28 with more filters: 82/82 plain, 1,051/1,051 engine, safety, 573/573 phone + 573/573 desktop.
 
@@ -288,6 +290,7 @@ The checks use a stand-in for Google and the database. The real Google page and 
 | Database: each person can only read and change their own rows, an out-of-date save is refused, signed-out visitors see nothing | by hand, two made-up people, undone after | ✓ |
 
 Last full run 2026-12-28 with Google sign-in: 109/109 plain, 1,051/1,051 engine, safety, 623/623 phone + 623/623 desktop.
+Last full run 2026-12-28 with the block number filter and life sort: 114/114 plain, 1,051/1,051 engine, safety, 632/632 phone + 632/632 desktop.
 
 ## New cards arrive by themselves (2026-12-28)
 | Check | Last run | Result |

@@ -13,6 +13,11 @@ function makeEngine(DATA) {
   /* ---- cards ---- */
   const CARDS=DATA.cards.map(r=>({id:r[0],name:r[1],cat:r[2],col:r[3],cost:r[4],power:r[5],counter:r[6],block:r[7],text:r[8],trig:r[9],types:r[10],attrs:r[11],has:r[12],alias:r[13],ver:r[14]}));
   const BY={};CARDS.forEach(c=>{c.n=norm(c.name);c.an=c.alias.map(norm);c.tl=(c.text+' '+c.trig).toLowerCase();c.pe=pn(c.text);c.pt=pn(c.trig);BY[c.id]=c});
+  /* the block number a card counts as today (Bandai's list): "X" never rotates out, and some older cards count as a newer block.
+     c.block stays the number printed on the card. */
+  const BLK={};(DATA.blockX||[]).forEach(id=>{BLK[id]='X'});Object.entries(DATA.blockAs||{}).forEach(([n,ids])=>ids.forEach(id=>{BLK[id]=+n}));
+  CARDS.forEach(c=>{c.blk=BLK[c.id]??c.block});
+  const BLOCKS=[...new Set(CARDS.map(c=>c.blk))].filter(b=>b!=null).sort((a,b)=>(a==='X'?1e9:a)-(b==='X'?1e9:b));
   const VB={},VI={};CARDS.forEach(c=>c.ver.forEach(v=>{VB[v[0]]=c.id;VI[v[0]]=v}));
   const VER0={};CARDS.forEach(c=>VER0[c.id]=c.ver.length);
   const baseOf=k=>VB[k]||String(k).split('~')[0].split('@')[0].replace(/_[pr]\d+$/,'');
@@ -22,6 +27,8 @@ function makeEngine(DATA) {
   const STILL=new Set(DATA.still),BANNED=new Set(DATA.banned);
   const PAIRS=[['EB05-001','OP13-001'],['EB05-001','OP01-002'],['OP07-115','EB04-058'],['OP11-040','OP11-067'],['OP11-040','OP08-069']];
   const legal=c=>!BANNED.has(c.id)&&(c.block==null||c.block>=2||STILL.has(c.id));
+  /* blocks with no legal card left */
+  const BLOCKSOUT=BLOCKS.filter(b=>!CARDS.some(c=>c.blk===b&&legal(c)));
   const maxCopies=c=>/you may have any number of this card in your deck/i.test(c.text||'')?Infinity:4;
 
   /* ---- colors ---- */
@@ -289,7 +296,7 @@ function makeEngine(DATA) {
     STILL,BANNED,PAIRS,legal,maxCopies,HEX,CNAME,colorNames,
     TYPES,ATTRS,HAS,CTYPES,RARS,SETS,FX,FXBY,
     newS,newX,hasX,tkey,inList,termLabel,termVal,textHit,termTest,verOK,baseFilter,groupTest,matches,
-    CORD,SORTS,sortCards,runSearch,expand,readsAs,suggest,range,applyTyped,
+    BLOCKS,BLOCKSOUT,CORD,SORTS,sortCards,runSearch,expand,readsAs,suggest,range,applyTyped,
     RELORDER,relRank,setRank,LQSORTS,lqDirLabel,
     listCount,dver,deckCards,deckCheck,deckNumbers,shuffleHand,normId,parseDeckText,
     money,tcgCands,priceOf,tcgOwnVer,artName,shortSet,applyArts,applyExtras,verLabel,artLabel};

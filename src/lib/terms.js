@@ -3,7 +3,7 @@
    How a row of tags reads: "or" ties neighbours together first, then everything must be true, and "not" leaves cards out.
    So  has rush  or  has blocker  and  red  not  has trigger  =  (rush or blocker) + red + no trigger.
    Kinds: name (name includes) · named (exactly this name) · type · has · attr · ctype · color · num (cost / power / counter) ·
-   status (legal, banned, rotated out, pair ban) · our (ourtags.js) · mine (your own leader / color tag on a card) ·
+   status (legal, banned, rotated out, pair ban) · block (the block number it counts as today, or X) · our (ourtags.js) · mine (your own leader / color tag on a card) ·
    text (words on the card) · any (whatever you typed: name, number, type or effect) ·
    mention (an ability named in the effect or the trigger) · set and rar (one printing's set and rarity) · ncol (one or two colors).
    w = where on the card to look (eff / trg / name / type), m = how the words match (phrase / all / anyw). filters.js sets those. */
@@ -22,6 +22,7 @@ const TERMS={
       case 'num':{const lead=c.cat==='Leader',n=t.f==='life'?(lead?c.cost:null):t.f==='cost'&&lead?null:c[t.f];return t.f==='counter'&&!t.v?!n:n!=null&&(t.m==='bt'?n>=t.v&&n<=t.v2:t.m==='le'?n<=t.v:t.m==='ge'?n>=t.v:n===t.v)}
       case 'named':{const q=E.norm(t.v);return c.n===q||c.an.includes(q)}
       case 'status':return !!TERMS.STATUS[t.v]&&TERMS.STATUS[t.v](c);
+      case 'block':return String(c.blk)===String(t.v);
       case 'our':{const o=OURTAGS.find(o=>o.id===t.v);if(!o)return false;
         return !!(!t.w&&(o.cards||[]).includes(c.id)||(o.fx||[]).some(f=>E.termTest({k:'fx',v:f,w:t.w},c))||o.rx&&o.rx.test(t.w==='eff'?c.text:t.w==='trg'?c.trig:c.text+' '+c.trig))}
       case 'rar':case 'set':{const i=TERMS.VER[t.k];return v?v[i]===t.v:c.ver.some(x=>x[i]===t.v)}
@@ -47,6 +48,7 @@ const TERMS={
       case 'has':return short?lc(t.v):W('trHas',lc(t.v));
       case 'color':return lc(E.CNAME[t.v]);
       case 'num':{if(t.f==='counter'&&!t.v)return W('noCounter');const n=W(t.f+'Is',t.m==='bt'?W('fromTo',t.v,t.v2):t.v);return t.m==='le'?W('orLess',n):t.m==='ge'?W('orMore',n):n}
+      case 'block':return W('blockN',lc(String(t.v)));
       case 'our':return at((OURTAGS.find(o=>o.id===t.v)||{}).name||t.v);
       case 'rar':return W('rar'+t.v);
       case 'set':return TERMS.setName(t.v);
@@ -71,6 +73,7 @@ const TERMS={
     ...E.TYPES.map(v=>[{k:'type',v},[v],'kType']),
     ...E.ATTRS.map(v=>[{k:'attr',v},[v],'kAttr']),
     ...Object.keys(TERMS.STATUS).map(v=>[{k:'status',v},[v],'kStatus']),
+    ...E.BLOCKS.map(v=>[{k:'block',v},['block '+v],'kBlock']),
     [{k:'ncol',v:1},['one color','single color'],'kColor'],[{k:'ncol',v:2},['two colors','dual color','multicolor'],'kColor'],
     ...E.RARS.map(([v,s])=>[{k:'rar',v},[v==='Special'?'special rare':v==='Leader'?'leader rarity':v.replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase(),s],'kRar']),
     ...E.SETS.map(v=>[{k:'set',v},[v==='Promotion card'?'promo cards':v==='Other Product Card'?'other cards':v],'kSet'])])},
@@ -85,9 +88,10 @@ const TERMS={
     const f=m[1]||m[4],v=+String(m[2]||m[3]).replace(/k$/,'000'),w=m[6];
     return {k:'num',f,v,...(m[5]||/more|over|higher/.test(w||'')?{m:'ge'}:w?{m:'le'}:{})}},
   /* "effect: k.o.", "trigger: draw", "name: nami", "set: op-05", "rarity: sr": a word that says where to look, then what for */
-  place(s){const m=s.trim().match(/^(effect|trigger|text|name|type|set|rarity|does|has|cost|power|counter|life): ?(.+)$/i);if(!m||/\s(and|or|not)(\s|$)/i.test(m[2]))return null;
+  place(s){const m=s.trim().match(/^(effect|trigger|text|name|type|set|rarity|does|has|cost|power|counter|life|block): ?(.+)$/i);if(!m||/\s(and|or|not)(\s|$)/i.test(m[2]))return null;
     const k=m[1].toLowerCase(),v=m[2].replace(/["“”]/g,'').trim(),q=E.norm(v);if(!v)return null;
     if(/^(cost|power|counter|life)$/.test(k))return TERMS.num(k+' '+v);
+    if(k==='block')return (TERMS.cat().find(x=>x[0].k==='block'&&E.norm(x[1][0])===k+q)||[null])[0];
     const kind={set:'set',rarity:'rar',does:'our',has:'has',type:'type'}[k],of=kind&&TERMS.cat().filter(x=>x[0].k===kind),fit=f=>of.find(x=>x[1].some(w=>f(E.norm(w)))),hit=kind&&q&&(fit(w=>w===q)||k!=='type'&&fit(w=>w.startsWith(q)));
     return hit?hit[0]:kind&&k!=='type'?null:{k:'text',v,w:{effect:'eff',trigger:'trg',name:'name',type:'type',text:'any'}[k],m:'phrase'}},
   /* a piece of typing that is exactly one known thing, or null */

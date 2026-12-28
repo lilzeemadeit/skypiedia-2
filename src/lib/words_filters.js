@@ -13,6 +13,8 @@ Object.assign(WORDS,{
   flKind:     ['kind of card','Kind of card'],
   flRarity:   ['rarity','Rarity'],
   flSets:     ['set','Set'],
+  flBlock:    ['block number','Block number'],
+  flBlockWhy: [out=>`${out.length?`block ${out.join(', ')} rotated out. `:''}x doesn't rotate out.`,out=>`${out.length?`Block ${out.join(', ')} has rotated out. `:''}Block X does not rotate out.`],
   flStatus:   ['banned + rotated out','Banned and rotated out'],
   flMine:     ['your tags','Your tags'],
   flTyping:   ['type it instead','Type it instead'],

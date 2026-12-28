@@ -12,6 +12,7 @@ const FL={
     ['kind','flKind',t=>t.k==='ctype'||t.k==='attr'||t.k==='has'&&t.v==='Trigger'],
     ['rarity','flRarity',t=>t.k==='rar'],
     ['sets','flSets',t=>t.k==='set'],
+    ['block','flBlock',t=>t.k==='block'],
     ['status','flStatus',t=>t.k==='status'],
     ['mine','flMine',t=>t.k==='mine'],
     ['typing','flTyping',()=>false],
@@ -20,7 +21,7 @@ const FL={
   /* the search under this pop-up: the search page, or full search in the add cards pop-up (then t is that deck or list) */
   below(){const s=nav.cur(),ps=s.pops||[],u=ps[ps.length-2];return u?{p:u.params,t:QS.target(u.params)}:{p:SC.p(s.params),t:null}},
   /* two picks of the same kind mean either one (red or blue rarity, slash or strike); abilities add up */
-  kin(a,b){return a.k===b.k&&(/^(ctype|attr|rar|set|status|ncol|mine)$/.test(a.k)||a.k==='num'&&a.f===b.f)},
+  kin(a,b){return a.k===b.k&&(/^(ctype|attr|rar|set|block|status|ncol|mine)$/.test(a.k)||a.k==='num'&&a.f===b.f)},
   /* 1 = included, -1 = left out, 0 = not picked */
   on(ts,t){const i=ts.findIndex(x=>TERMS.same(x,t));return i<0?0:TERMS.isNot(ts,i)?-1:1},
   /* one tap includes it, the next leaves it out, the next takes it off */
@@ -28,6 +29,8 @@ const FL={
     if(s)return s<0?TERMS.off(ts,i):[...TERMS.off(ts,i),{...t,op:'not'}];
     let j=-1;ts.forEach((x,n)=>{if(FL.kin(x,t)&&!TERMS.isNot(ts,n))j=n});
     return j<0?[...ts,{...t,op:'and'}]:[...ts.slice(0,j+1),{...t,op:'or'},...ts.slice(j+1)]},
+  /* banned and rotated out cards only show with "all", so picking one of these turns that on */
+  needsAll(t){return t.k==='status'&&t.v!=='pair ban'||t.k==='block'&&E.BLOCKSOUT.includes(t.v)},
   /* where a group looks: what its tags say, else what you picked last */
   where(ts,id,own){const t=ts.find(FL.of(id));return t?t.w||'':own[id+'W']||''},
   /* an ability, or something a card does, looked for anywhere, in the effect or in the trigger */
@@ -46,5 +49,5 @@ const FL={
     ts.forEach((t,i)=>{if(FL.of(id)(t))out.push(TERMS.isNot(ts,i)?W('trNo',TERMS.label(t,1)):TERMS.label(t,1))});
     return out.join(', ')},
   SETROWS:[['setMain',/^OP/],['setExtra',/^(EB|PRB|PEB)/],['setStarter',/^ST/],['setOther',/^(?!OP|EB|PRB|PEB|ST)/]],
-  TRY:['effect: k.o.','trigger: draw 1 card','name: nami','type: navy','cost 3 to 5','power 6000+','set: op-05','rarity: sr','red not blocker'],
+  TRY:['effect: k.o.','trigger: draw 1 card','name: nami','type: navy','cost 3 to 5','power 6000+','set: op-05','block 3','rarity: sr','red not blocker'],
 };

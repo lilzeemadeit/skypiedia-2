@@ -30,6 +30,7 @@
     kind:(ts,o,p,t)=>row(ts,[...E.CTYPES.filter(v=>!t||v!=='Leader').map(v=>({k:'ctype',v})),[{k:'has',v:'Trigger'},W('trHas','trigger')]])+lab('flAttr')+row(ts,E.ATTRS.map(v=>({k:'attr',v}))),
     rarity:ts=>row(ts,E.RARS.map(r=>({k:'rar',v:r[0]}))),
     sets:ts=>FL.SETROWS.map(([w,rx])=>lab(w)+row(ts,E.SETS.filter(s=>rx.test(s)).map(v=>({k:'set',v})))).join(''),
+    block:ts=>row(ts,E.BLOCKS.map(v=>[{k:'block',v},lc(String(v))]))+`<p class="th-tip">${esc(W('flBlockWhy',E.BLOCKSOUT))}</p>`,
     status:ts=>row(ts,['banned','rotated out','pair ban'].map(v=>({k:'status',v}))),
     mine:ts=>row(ts,TERMS.mine().map(([t,ws])=>[t,ws[0]])),
     typing:()=>`<p class="th-tip">${esc(W('flTypeWhy'))}</p>${FL.TRY.map(x=>`<button class="fl-type" data-fltry="${esc(x)}">${esc(x)}</button>`).join('')}`,
@@ -54,8 +55,7 @@
     const b=e.target.closest('[data-fltap],[data-flopen],[data-flwhere],[data-flw],[data-flm],[data-fladd],[data-flcost],[data-flcol],[data-flcm],[data-flop],[data-floff],[data-flclear],[data-fltry]');if(!b)return;e.preventDefault();
     const d=b.dataset,{p,t}=FL.below(),ts=p.terms||[],set=(x,own)=>nav.under({...x,n:0},own);
     if(d.flopen){nav.update({open:o.open===d.flopen?'':d.flopen});const h=document.querySelector(`[data-flopen="${d.flopen}"]`);return h.scrollIntoView({block:'nearest'})}
-    /* banned and rotated out cards only show with "all", so picking one turns that on */
-    if(d.fltap){const x=JSON.parse(d.fltap),n=FL.tap(ts,x);return set({terms:n,...(x.k==='status'&&FL.on(n,x)>0&&x.v!=='pair ban'?{all:1}:{})})}
+    if(d.fltap){const x=JSON.parse(d.fltap),n=FL.tap(ts,x);return set({terms:n,...(FL.needsAll(x)&&FL.on(n,x)>0?{all:1}:{})})}
     if(d.flwhere)return set({terms:FL.move(ts,d.flwhere,d.v)},{[d.flwhere+'W']:d.v});
     if('flw' in d){nav.update({w:d.flw});return box()}
     if('flm' in d){nav.update({m:d.flm});return box()}

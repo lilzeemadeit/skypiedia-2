@@ -40,5 +40,10 @@ KNOWN = {'Rush', 'Rush: Character', 'Blocker', 'Banish', 'Double Attack', 'Unblo
 odd = sorted({k for i in added for k in re.findall(r'\[([A-Z][^\]]{2,30})\] ?\(', new[i][8])} - KNOWN)
 if odd:
     print(f'::warning::New keywords the filters do not know yet: {odd}')
+kept = load()
+listed = set(kept['blockX']).union(*kept['blockAs'].values())
+blank = [i for i in added if new[i][7] is None and i not in listed]
+if blank:
+    print(f'::warning::No block number yet (block X?), so the block filter skips them: {blank}')
 print(f'{len(added)} new cards: {added}\n{len(changed)} changed cards: {changed}')
 subprocess.run([sys.executable, os.path.join(ROOT, 'src', 'build.py')], check=True)
