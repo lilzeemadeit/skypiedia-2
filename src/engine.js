@@ -202,7 +202,9 @@ function makeEngine(DATA) {
     return bad}
 
   /* ---- set release order, newest first (TCGplayer's publish order) ---- */
-  const RELORDER=['OP-18','EB-05','OP-17','ST-31','ST-32','ST-33','ST-34','ST-35','ST-36','OP-16','ST-30','OP15-EB04','EB-03','OP14-EB04','ST-29','OP-13','PRB-02','ST-22','OP-12','OP-11','ST-23','ST-24','ST-25','ST-26','ST-27','ST-28','EB-02','OP-10','ST-21','OP-09','PRB-01','ST-15','ST-16','ST-17','ST-18','ST-19','ST-20','OP-08','ST-14','OP-07','EB-01','ST-13','OP-06','ST-12','ST-11','OP-05','ST-10','OP-04','ST-08','ST-09','OP-03','ST-07','OP-02','ST-06','ST-05','OP-01','ST-01','ST-02','ST-03','ST-04'];
+  const RELORDER=['ST-37','ST-38','OP-18','EB-05','OP-17','ST-31','ST-32','ST-33','ST-34','ST-35','ST-36','OP-16','ST-30','OP15-EB04','EB-03','OP14-EB04','ST-29','OP-13','PRB-02','ST-22','OP-12','OP-11','ST-23','ST-24','ST-25','ST-26','ST-27','ST-28','EB-02','OP-10','ST-21','OP-09','PRB-01','ST-15','ST-16','ST-17','ST-18','ST-19','ST-20','OP-08','ST-14','OP-07','EB-01','ST-13','OP-06','ST-12','ST-11','OP-05','ST-10','OP-04','ST-08','ST-09','OP-03','ST-07','OP-02','ST-06','ST-05','OP-01','ST-01','ST-02','ST-03','ST-04'];
+  /* a set the list above doesn't know yet arrived with a card update, so it is newer than all of them */
+  RELORDER.unshift(...SETS.filter(s=>/^(OP|EB|ST|PRB|PEB)-?\d/.test(s)&&!RELORDER.includes(s)));
   let RELR=null;function relRank(c){if(!RELR){RELR={};const bmax={};CARDS.forEach(x=>{const i=RELORDER.indexOf(x.ver[0][2]);if(i>=0)bmax[x.block]=Math.max(bmax[x.block]??-1,i)});CARDS.forEach(x=>{const i=RELORDER.indexOf(x.ver[0][2]);RELR[x.id]=i>=0?i:(bmax[x.block]??RELORDER.length)+0.5})}return RELR[c.id]}
   /* rank of a set label like "OP-16" (0 = newest); unknown sets go last */
   const setRank=s=>{const i=RELORDER.indexOf(s);return i<0?RELORDER.length:i};

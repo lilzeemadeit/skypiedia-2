@@ -21,7 +21,7 @@ Mark each run with the date. A screen is "finished" only after Z signs it off.
 ## Engine (set up 2026-12-09)
 | Check | Last run | Result |
 |---|---|---|
-| 2,969 cards, 5,119 versions, 62 sets load | 2026-12-09 | ✓ |
+| 3,004 cards, 5,188 versions, 64 sets load | 2026-12-28 | ✓ |
 | 240 random searches (colors, cost, power, counter, legal, typed shortcuts) give the same cards in the same order as v1, for all 4 sorts | 2026-12-09 | ✓ |
 | Typed shortcuts change the search the same way, and reject the same words | 2026-12-09 | ✓ |
 | "Reads as" summaries match | 2026-12-09 | ✓ |

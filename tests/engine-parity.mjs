@@ -32,7 +32,8 @@ const oldSrc = [
   grab(a3, /^const maxCopies=/, /^const maxCopies=/),
   'const dprog=l=>listCount(l);',
   grab(a3, /^function deckCheck\(d\)/, /^  return issues\}$/),
-  grab(a3, /^const RELORDER=/, /^const RELORDER=/),
+  // ST-37 and ST-38 came out Dec 18, 2026, after Skypiedia 1's list was written, so they are added to its list here
+  grab(a3, /^const RELORDER=/, /^const RELORDER=/).replace("RELORDER=['OP-18'", "RELORDER=['ST-37','ST-38','OP-18'"),
   grab(a3, /^let RELR=null/, /^let RELR=null/),
   'globalThis.O={CARDS,runSearch,newS,applyTyped,deckCheck,relRank,suggest,readsAs,setST:v=>{ST=v},getS:()=>S,setS:v=>{S=v}};',
 ].join('\n');

@@ -19,10 +19,14 @@ const search = (typed, opts = {}) => { const s = E.newS(); Object.assign(s, opts
 const n = x => x.toLocaleString('en-US');
 
 // ---- card data ----
-check('The card data has 2,969 cards', () => [E.CARDS.length === 2969, n(E.CARDS.length)]);
+// at least, not exactly: new sets add cards (tools/build_cards.py), but cards must never disappear
+check('The card data has at least 3,004 cards', () => [E.CARDS.length >= 3004, n(E.CARDS.length)]);
 check('The card data has more than 5,000 versions (alt arts, reprints)', () => { const v = E.CARDS.reduce((a, c) => a + c.ver.length, 0); return [v > 5000, n(v)]; });
 check('Every card has a number, name and card type', () => E.CARDS.every(c => c.id && c.name && ['Leader', 'Character', 'Event', 'Stage'].includes(c.cat)));
-check('OP-18 is in the card data (newest set)', () => E.SETS.includes('OP-18'));
+check('OP-18 is in the card data', () => E.SETS.includes('OP-18'));
+check('ST-37 and ST-38 are in the card data with all 17 cards each', () => ['ST37', 'ST38'].every(p => E.CARDS.filter(c => c.id.startsWith(p + '-')).length === 17));
+check('A brand-new set counts as the newest without anyone editing the release order', () => { const d = JSON.parse(JSON.stringify(DATA)); const c = JSON.parse(JSON.stringify(d.cards.find(r => r[0] === 'OP18-001'))); c[0] = 'OP99-001'; c[14] = [['OP99-001', 'L', 'OP-99']]; d.cards.push(c); const N = makeEngine(d); return N.setRank('OP-99') === 0 && N.setRank('OP-18') > 0; });
+check('Every set in the card data has a place in the release order', () => { const m = E.SETS.filter(s => /^(OP|EB|ST|PRB)/.test(s) && !E.RELORDER.includes(s)); return [m.length === 0, m.join(', ')]; });
 
 // ---- search ----
 check('Searching "has:Rush" returns more than 50 cards', () => { const r = search('has:Rush'); return [r.length > 50, n(r.length) + ' cards']; });
