@@ -9,6 +9,9 @@ const LIB={
   all(){const s=store.get();return s.lists||(s.lists=[])},
   /* archived decks and lists (v1's archive) are left out unless asked for; they only show under "archived" in the library */
   decks(arch){return this.all().filter(l=>l.type==='deck'&&E.BY[l.leader]&&(arch||!l.archived))},
+  /* a list's one-tap favorite ★ (Z, 2026-12-28); a stamp saved on a list before then counts as a favorite */
+  isFav(l){return !!(l.fav||l.mark)},
+  setFav(l,on){if(on)l.fav=true;else{delete l.fav;delete l.mark}},
   lists(arch){return this.all().filter(l=>l.type==='list'&&(arch||!l.archived))},
   byId(id){return this.all().find(l=>l.id===id)},
   tags(){return store.get().tags||[]},

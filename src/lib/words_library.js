@@ -61,6 +61,8 @@ Object.assign(WORDS,{
   orHint:     ['has either one','Has either'],
   sAZ:        ['A–Z','A–Z'],
   sZA:        ['Z–A','Z–A'],
+  favorite:   ['favorite','Favorite'],
+  favorites:  ['★ favorites','Favorites'],
   everyList:  ['every list','All lists'],
   notTagged:  ['not tagged','Untagged'],
   completedTick:['completed ✓','Completed ✓'],

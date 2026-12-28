@@ -2,8 +2,8 @@
    - one glass panel: tabs with counts (decks N · lists N); under them a search button and ONE "filter ▾"
      (the lists tab also has WANTED, the way into your bounty board, coming with store mode)
    - filter ▾ opens a light panel of one-line rows you swipe sideways: sort (newest · oldest · A–Z · Z–A),
-     show (decks: all · working on · completed ✓ / lists: every list · packages · not tagged), stamps, and on lists
-     tags (most used first, "view all ›"). With a stamp and a tag both picked, and / or switches how they combine.
+     show (decks: all · working on · completed ✓ / lists: every list · ★ favorites · packages · not tagged), then stamps
+     on decks or tags on lists (most used first, "see all ›"). Lists have no stamps, just a one-tap ★ favorite (Z, 2026-12-28).
      When anything is on: "filter · N" plus "N of M · clear"
    - decks: one row per leader (color dots, name → leader page, "N decks ⌄" opens the builds), builds as rows with
      their cover, N/50 · when · completed ✓ and stamp. Decks have no tags (Z): stamps only
@@ -17,6 +17,7 @@ const LB={
   ago(ts){if(!ts)return '';const m=(Date.now()-ts)/6e4;return m<60?W('agoNow'):m<1440?W('agoH',Math.floor(m/60)):m<10080?W('agoD',Math.floor(m/1440)):W('agoW',Math.floor(m/10080))},
   cover(l){return COVER.keys(l)[0]},
   pic(k,cls){return `<span class="ph ${cls}">${k?`<img loading="lazy" referrerpolicy="no-referrer" src="${cardImg(k)}" alt="" onerror="${NOIMG}">`:''}</span>`},
+  isFav:l=>LIB.isFav(l),
   isPkg(l){return (l.tags||[]).some(id=>/^(L|C):/.test(id))},
   /* search: the name, a tag, or a card inside; gives back why it matched ('' = the name itself) */
   why(x,q){if(!q)return '';if(E.norm(x.name).includes(q))return '';
@@ -24,13 +25,13 @@ const LB={
     const t=(x.tags||[]).map(id=>LIB.tag(id)).find(t=>t&&E.norm(t.name).includes(q));if(t)return W('whyTag',t.name);
     const c=Object.keys(x.cards).map(k=>E.BY[E.baseOf(k)]).find(c=>c&&E.norm(c.name).includes(q));return c?W('whyHas',c.name):null},
   sorter(s){return {old:(a,b)=>(a.ts||0)-(b.ts||0),az:(a,b)=>a.name.localeCompare(b.name),za:(a,b)=>b.name.localeCompare(a.name)}[s]||((a,b)=>(b.ts||0)-(a.ts||0))},
-  /* stamp + tag: with both picked, "and" (default) needs both, "or" takes either (Z, 2026-12-12) */
-  mt(p,x,tags){const m=!p.st||x.mark===p.st,t=!tags||!p.lt||(x.tags||[]).includes(p.lt);return p.st&&p.lt&&tags&&p.dop==='or'?m||t:m&&t},
+  /* decks filter by one stamp, lists by one tag (Z, 2026-12-28: lists have no stamps, so no and / or) */
+  mt(p,x,lists){return lists?!p.lt||(x.tags||[]).includes(p.lt):!p.st||x.mark===p.st},
   pool(tab,arch){return tab==='lists'?LIB.lists(true).filter(l=>!!l.archived===!!arch):LIB.decks(true).filter(d=>!!d.archived===!!arch)},
   items(p){const tab=p.tab==='lists'?'lists':'decks',q=E.norm(p.q||'');
     return LB.pool(tab,p.arch).filter(x=>(tab==='decks'?(p.show!=='working'||!x.done)&&(p.show!=='done'||x.done)
-      :(p.show!=='pkg'||LB.isPkg(x))&&(p.show!=='untag'||!(x.tags||[]).length))&&LB.mt(p,x,tab==='lists')&&LB.why(x,q)!==null).sort(LB.sorter(p.sort))},
-  filters(p){return (p.show?1:0)+(p.st?1:0)+(p.lt&&p.tab==='lists'?1:0)+(p.sort&&p.sort!=='new'?1:0)},
+      :(p.show!=='fav'||LB.isFav(x))&&(p.show!=='pkg'||LB.isPkg(x))&&(p.show!=='untag'||!(x.tags||[]).length))&&LB.mt(p,x,tab==='lists')&&LB.why(x,q)!==null).sort(LB.sorter(p.sort))},
+  filters(p){return (p.show?1:0)+(p.st&&p.tab!=='lists'?1:0)+(p.lt&&p.tab==='lists'?1:0)+(p.sort&&p.sort!=='new'?1:0)},
   on(p){return LB.filters(p)>0||!!(p.q||'').trim()},
   groups(ds,sort){const m={};ds.forEach(d=>(m[d.leader]=m[d.leader]||[]).push(d));const g=Object.entries(m),nm=x=>E.BY[x[0]].name;
     return sort==='az'?g.sort((a,b)=>nm(a).localeCompare(nm(b))):sort==='za'?g.sort((a,b)=>nm(b).localeCompare(nm(a))):g},
@@ -53,7 +54,7 @@ const LB={
         return `<div class="lb-lead"><span class="lb-dots">${[...L.col].map(c=>`<i style="background:${E.HEX[c]}"></i>`).join('')}</span><button class="lb-lname" data-go="leader" data-params='${esc(JSON.stringify({id:lid}))}'>${esc(L.name)}</button><button class="lb-count" data-lbopen="${esc(lid)}" aria-expanded="${isOpen}">${esc(W('nDecks',arr.length))} <span class="lb-chev">${isOpen?'⌄':'›'}</span></button></div>
           ${isOpen?`<div class="lb-builds">${arr.map(deck).join('')}</div>`:''}`}).join('');
     }
-    const list=l=>`<div class="lb-lrow${sel.includes(l.id)?' on':''}"><button class="lb-lopen" ${open(l)}>${tick(l)}<span class="lb-mid"><b>${esc(l.name)}${l.pinned&&!l.archived?' <span class="lb-pin">📌</span>':''}${l.mark?` <span class="lb-stamp">${esc(l.mark)}</span>`:''}</b>
+    const list=l=>`<div class="lb-lrow${sel.includes(l.id)?' on':''}"><button class="lb-lopen" ${open(l)}>${tick(l)}<span class="lb-mid"><b>${esc(l.name)}${l.pinned&&!l.archived?' <span class="lb-pin">📌</span>':''}${LB.isFav(l)?' <span class="lb-stamp">★</span>':''}</b>
         <span class="lb-meta">${esc(W('nCards',LIB.size(l)))}${(l.tags||[]).map(id=>LIB.tag(id)).filter(Boolean).map(LB.oTag).join('')}</span>${why(l)}${LB.thumbs(l)}</span></button>
       ${ed?'':`<button class="lb-dots3" data-lbrow="${esc(l.id)}" aria-label="${esc(W('menu'))}" aria-expanded="${p.row===l.id}">⋯</button>`}</div>
       ${p.row===l.id?`<div class="ls-menu sheet">${p.rowdel===l.id?`<b>${esc(W('delAsk',l.name))}</b><p class="sub">${esc(W('delWhy'))}</p><div class="lib-foot"><button class="btn accent" data-lbrm="keep">${esc(W('keepIt'))}</button><button class="btn dark ls-danger" data-lbrm="del-yes">${esc(W('yesDelete'))}</button></div>`
@@ -64,14 +65,13 @@ const LB={
   panel(p){const tab=p.tab==='lists'?'lists':'decks',pool=LB.pool(tab,p.arch);
     const pill=(attr,v,label,on,extra='')=>`<button class="lb-pill${on?' on':''}" ${attr}="${esc(v)}" aria-pressed="${on}"${extra}>${label}</button>`;
     const row=(h,inner,more='')=>`<div class="lb-frow"><span class="lb-fh">${esc(W(h))}</span><div class="lb-fscroll${p.tagsAll&&more?' all':''}">${inner}${more}</div></div>`;
-    const stamps=[...new Set(pool.map(x=>x.mark).filter(Boolean))],tags=tab==='lists'?LB.tagsByUse(pool):[];
+    const stamps=tab==='decks'?[...new Set(pool.map(x=>x.mark).filter(Boolean))]:[],tags=tab==='lists'?LB.tagsByUse(pool):[];
     const shown=p.tagsAll?tags:tags.slice(0,10);
     return `<div class="lb-fpanel">
       ${row('fSort',[['new','sNewest'],['old','sOldest'],['az','sAZ'],['za','sZA']].map(([v,w])=>pill('data-lbsort',v,esc(W(w)),(p.sort||'new')===v)).join(''))}
-      ${row('fShow',(tab==='decks'?[['','all'],['working','workingOn'],['done','completedTick']]:[['','everyList'],['pkg','packages'],['untag','notTagged']]).map(([v,w])=>pill('data-lbshow',v,esc(W(w)),(p.show||'')===v)).join(''))}
+      ${row('fShow',(tab==='decks'?[['','all'],['working','workingOn'],['done','completedTick']]:[['','everyList'],['fav','favorites'],['pkg','packages'],['untag','notTagged']]).map(([v,w])=>pill('data-lbshow',v,esc(W(w)),(p.show||'')===v)).join(''))}
       ${stamps.length?row('fStamps',stamps.map(m=>pill('data-lbst',m,esc(m),p.st===m)).join('')):''}
       ${tags.length?row('fTags',shown.map(t=>pill('data-lblt',t.id,'#'+esc(t.name),p.lt===t.id,` style="--tc:${esc(t.color)}"`).replace('lb-pill','lb-pill lb-ptag')).join(''),tags.length>10||p.tagsAll?`<button class="lb-more" data-lbtagsall aria-expanded="${!!p.tagsAll}">${esc(W(p.tagsAll?'seeLess':'seeAllTags'))}</button>`:''):''}
-      ${p.st&&p.lt&&tab==='lists'?`<div class="lb-frow"><span class="lb-fh">${esc(W('fBoth'))}</span><button class="lb-andor" data-lbdop aria-label="${esc(W('andOrHint'))}">${esc(W(p.dop==='or'?'wOr':'wAnd'))}</button><span class="sub">${esc(W(p.dop==='or'?'orHint':'andHint'))}</span></div>`:''}
       <div class="lb-ffoot"><span id="lb-fn">${esc(W(tab==='decks'?'nOfDecks':'nOfLists',LB.items(p).length,pool.length))}</span><span><button class="btn dark" data-lbclear>${esc(W('clear'))}</button><button class="btn accent" data-lbfilter>${esc(W('done'))}</button></span></div></div>`},
 };
 SCREENS.library=p=>{
@@ -101,9 +101,9 @@ SCREENS.library=p=>{
     document.getElementById('lb-body').innerHTML=LB.body(np);let ql=document.querySelector('.lb-qline');if(!ql){ql=document.createElement('div');ql.className='lb-qline';document.getElementById('lb-body').before(ql)}ql.innerHTML=LB.countLine(np)});
   document.addEventListener('click',e=>{
     const p=cur();if(!p)return;
-    const b=e.target.closest('[data-lbtab],[data-lbedit],[data-lbsel],[data-lbact],[data-lbopen],[data-lbq],[data-lbfilter],[data-lbclear],[data-lbsort],[data-lbshow],[data-lbst],[data-lblt],[data-lbdop],[data-lbtagsall],[data-lbwanted],[data-lbrow],[data-lbrm]');if(!b)return;e.preventDefault();
+    const b=e.target.closest('[data-lbtab],[data-lbedit],[data-lbsel],[data-lbact],[data-lbopen],[data-lbq],[data-lbfilter],[data-lbclear],[data-lbsort],[data-lbshow],[data-lbst],[data-lblt],[data-lbtagsall],[data-lbwanted],[data-lbrow],[data-lbrm]');if(!b)return;e.preventDefault();
     const a=b.dataset,tog=(arr,v)=>arr.includes(v)?arr.filter(x=>x!==v):[...arr,v];
-    if(a.lbtab)return nav.update({tab:a.lbtab,sel:[],delask:0,row:null,show:null,st:null,lt:null,dop:null,fOpen:0,wanted:0});
+    if(a.lbtab)return nav.update({tab:a.lbtab,sel:[],delask:0,row:null,show:null,st:null,lt:null,fOpen:0,wanted:0});
     if(a.lbedit)return nav.update({edit:a.lbedit==='1'?1:0,sel:[],delask:0,row:null});
     if(a.lbsel)return nav.update({sel:tog(p.sel||[],a.lbsel),delask:0});
     if(a.lbact){const items=(p.sel||[]).map(id=>LIB.byId(id)).filter(Boolean);
@@ -114,12 +114,11 @@ SCREENS.library=p=>{
     if(a.lbopen){const gs=LB.groups(LB.items(p),p.sort).map(x=>x[0]),open=p.open||(gs[0]?[gs[0]]:[]);return nav.update({open:tog(open,a.lbopen)})}
     if(a.lbq){if(a.lbq==='1'){nav.update({qOpen:1,fOpen:0});const i=document.getElementById('lb-q');if(i)i.focus();return}return nav.update({qOpen:0,q:''})}
     if('lbfilter' in a)return nav.update({fOpen:p.fOpen?0:1,wanted:0});
-    if('lbclear' in a)return nav.update({show:null,st:null,lt:null,dop:null,sort:null,q:'',qOpen:0});
+    if('lbclear' in a)return nav.update({show:null,st:null,lt:null,sort:null,q:'',qOpen:0});
     if(a.lbsort)return nav.update({sort:a.lbsort==='new'?null:a.lbsort});
     if('lbshow' in a)return nav.update({show:a.lbshow||null,sel:[]});
     if(a.lbst)return nav.update({st:p.st===a.lbst?null:a.lbst});
     if(a.lblt)return nav.update({lt:p.lt===a.lblt?null:a.lblt,row:null});
-    if('lbdop' in a)return nav.update({dop:p.dop==='or'?null:'or'});
     if('lbtagsall' in a)return nav.update({tagsAll:p.tagsAll?0:1});
     if('lbwanted' in a)return nav.update({wanted:p.wanted?0:1,fOpen:0});
     if(a.lbrow)return nav.update({row:p.row===a.lbrow?null:a.lbrow,rowdel:null});

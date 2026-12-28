@@ -1,5 +1,5 @@
 /* A list's page. Signed-off mockups "a list" + "a list: notes box, small tags in its corner" + "new tag with its color".
-   - top: back, the list's name, ☆ stamp (Z, 2026-12-12: lists get stamps too), ⋯ (rename · tags · pin · cover picture · add to bounty board ·
+   - top: back, the list's name, ☆ favorite, one tap (Z, 2026-12-28: lists get a favorite instead of stamps), ⋯ (rename · tags · pin · cover picture · add to bounty board ·
      export / share · make a copy · archive · delete, which asks first)
    - pictures / rows switch
    - the top box is for notes (saved as you type); tags sit small in its bottom-right corner, each in its color.
@@ -26,9 +26,9 @@ SCREENS.list=p=>{
     return `<div class="lib-row dark lib-card ls-row"><button class="ph ls-pic" data-lcard="${esc(k)}" aria-label="${esc(c.name)}"><img loading="lazy" referrerpolicy="no-referrer" src="${cardImg(k)}" alt="" onerror="${NOIMG}"></button><div class="lib-mid"><button class="ls-name" data-lnote="${esc(k)}" aria-label="${esc(W('editNote',c.name))}"><b>${esc(c.name)}</b></button><span class="sub">${esc([c.id,a&&a!=='Regular'?a.toLowerCase():''].filter(Boolean).join(' · '))}</span>${p.noting===k?`<span class="ls-noteedit"><input class="lib-input" id="ls-cnote" value="${esc(note(k))}" placeholder="${esc(W('notePh'))}" maxlength="80" autocomplete="off"><button class="btn accent" data-lnotesave="${esc(k)}">${esc(W('save'))}</button></span>`:note(k)?`<button class="ls-cn" data-lnote="${esc(k)}">✎ ${esc(note(k))}</button>`:''}</div>
       <span class="lib-step"><button class="dark" data-lstep="${esc(k)}" data-d="-1" aria-label="${esc(W('oneLess'))}">−</button><b>${l.cards[k]}</b><button class="accent" data-lstep="${esc(k)}" data-d="1" aria-label="${esc(W('oneMore'))}">+</button></span></div>`};
   const tile=k=>{const c=E.BY[E.baseOf(k)];return `<button class="ph ls-tile" data-lcard="${esc(k)}" aria-label="${esc(c.name)}"><img loading="lazy" referrerpolicy="no-referrer" src="${cardImg(k)}" alt="" onerror="${NOIMG}"><span class="qs-n">${l.cards[k]}</span></button>`};
-  return `<div class="page ls-page"><div class="top"><button class="round dark" data-back aria-label="${esc(W('back'))}">${ICON.back}</button><h1>${esc(l.name)}</h1>${l.archived?`<span class="dk-done-pill">${esc(W('archived'))}</span>`:''}<button class="round dark dk-star${l.mark?' on':''}" data-lsstar aria-expanded="${!!p.marking}" aria-label="${esc(W('pickMark'))}">${esc(l.mark||'☆')}</button><button class="round dark ls-more" data-lsmenu="${menu?'close':'open'}" aria-label="${esc(W('menu'))}" aria-expanded="${!!menu}">⋯</button></div>
+  return `<div class="page ls-page"><div class="top"><button class="round dark" data-back aria-label="${esc(W('back'))}">${ICON.back}</button><h1>${esc(l.name)}</h1>${l.archived?`<span class="dk-done-pill">${esc(W('archived'))}</span>`:''}<button class="round dark dk-star${LIB.isFav(l)?' on':''}" data-lsstar aria-pressed="${LIB.isFav(l)}" aria-label="${esc(W('favorite'))}">${LIB.isFav(l)?'★':'☆'}</button><button class="round dark ls-more" data-lsmenu="${menu?'close':'open'}" aria-label="${esc(W('menu'))}" aria-expanded="${!!menu}">⋯</button></div>
     ${menuBox}
-    ${p.marking?`<div class="ls-menu sheet dk-marks"><b>${esc(W('pickMark'))}</b><p class="sub">${esc(W('markHint'))}</p><div class="dk-chips">${DK.MARKS.map(m=>`<button class="round dark dk-mark${l.mark===m?' on':''}" data-lsmark="${esc(m)}" aria-pressed="${l.mark===m}">${esc(m)}</button>`).join('')}<button class="chip${l.mark?'':' on'}" data-lsmark="">${esc(W('noMark'))}</button></div></div>`:''}
+
     <div class="ls-views"><button class="chip${grid?' on':''}" data-lsview="grid" aria-label="${esc(W('gridView'))}">▦</button><button class="chip${grid?'':' on'}" data-lsview="rows" aria-label="${esc(W('rowView'))}">☰</button></div>
     <div class="ls-notes dark"><textarea id="ls-notes" rows="3" placeholder="${esc(W('listNotesPh'))}">${esc(l.notes||'')}</textarea>
       <div class="ls-tags">${(l.tags||[]).map(id=>LIB.tag(id)).filter(Boolean).map(chip).join('')}<button class="ls-plus" data-lstag="${p.tagging?'0':'1'}" aria-label="${esc(W('addTag'))}" aria-expanded="${!!p.tagging}">+</button></div>
@@ -53,10 +53,9 @@ SCREENS.list=p=>{
     if(e.key==='Enter'&&e.target.id==='ls-name'){e.preventDefault();document.querySelector('[data-lsmenu="rename-save"]').click()}});
   document.addEventListener('click',e=>{
     const p=cur(),l=L();if(!p||!l)return;
-    const b=e.target.closest('[data-lsmenu],[data-lsview],[data-lstag],[data-untag],[data-tagid],[data-tagcolor],[data-tagnew],[data-lstep],[data-lcard],[data-lnote],[data-lnotesave],[data-lsstar],[data-lsmark]');if(!b)return;e.preventDefault();
+    const b=e.target.closest('[data-lsmenu],[data-lsview],[data-lstag],[data-untag],[data-tagid],[data-tagcolor],[data-tagnew],[data-lstep],[data-lcard],[data-lnote],[data-lnotesave],[data-lsstar]');if(!b)return;e.preventDefault();
     const d=b.dataset;
-    if('lsstar' in d)return nav.update({marking:p.marking?0:1,menu:null});
-    if(d.lsmark!=null){if(d.lsmark)l.mark=d.lsmark;else delete l.mark;store.save();return nav.update({marking:0})}
+    if('lsstar' in d){LIB.setFav(l,!LIB.isFav(l));store.save();return nav.update({menu:null})}
     if(d.lsview)return nav.update({view:d.lsview});
     if(d.lstag)return nav.update({tagging:d.lstag==='1'?1:0,tq:''});
     if(d.untag){l.tags=(l.tags||[]).filter(x=>x!==d.untag);store.save();return nav.redraw()}
