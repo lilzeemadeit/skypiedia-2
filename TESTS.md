@@ -272,7 +272,7 @@ Last full run 2026-12-28 with more filters: 82/82 plain, 1,051/1,051 engine, saf
 | Picking cards or groups, each turn, first / second, mulligan, switching searchers off, the math ending on the same number, refresh | 2026-12-28 | ✓ both |
 | Jobs: how many cards do each job, how often each searcher hits, types you share | 2026-12-28 | ✓ both |
 
-Last full run 2026-12-28 with the live price link and the 0-power fix in Lvl5.5: 94/94 plain, 1,051/1,051 engine, safety, 595/595 phone + 595/595 desktop.
+Last full run 2026-12-28 with the live price link and the 0-power fix in Lvl5.5: 100/100 plain, 1,051/1,051 engine, safety, 595/595 phone + 595/595 desktop.
 
 ## New cards arrive by themselves (2026-12-28)
 | Check | Last run | Result |
