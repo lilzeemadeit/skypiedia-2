@@ -3,7 +3,8 @@
      (the lists tab also has WANTED, the way into your bounty board, coming with store mode)
    - filter ▾ opens a light panel of one-line rows you swipe sideways: sort (newest · oldest · A–Z · Z–A),
      show (decks: all · working on · completed ✓ / lists: every list · ★ favorites · packages · not tagged), then stamps
-     on decks or tags on lists (most used first, "see all ›"). Lists have no stamps, just a one-tap ★ favorite (Z, 2026-12-28).
+     on decks or tags on lists (most used first, "see all ›"). Lists also get colors: tap 1 or more, then "other colors:
+     show too / hide" decides about lists that also hold colors you didn't pick (Z, 2026-12-28). Lists have no stamps, just a one-tap ★ favorite (Z, 2026-12-28).
      When anything is on: "filter · N" plus "N of M · clear"
    - decks: one row per leader (color dots, name → leader page, "N decks ⌄" opens the builds), builds as rows with
      their cover, N/50 · when · completed ✓ and stamp. Decks have no tags (Z): stamps only
@@ -18,6 +19,10 @@ const LB={
   cover(l){return COVER.keys(l)[0]},
   pic(k,cls){return `<span class="ph ${cls}">${k?`<img loading="lazy" referrerpolicy="no-referrer" src="${cardImg(k)}" alt="" onerror="${NOIMG}">`:''}</span>`},
   isFav:l=>LIB.isFav(l),
+  /* the card colors inside a list, and the colors filter (Z, 2026-12-28): pick 1 or more colors; lists with any of them
+     show, and "other colors: hide" leaves out lists that also hold a color you didn't pick */
+  cols(l){const s=new Set();Object.keys(l.cards).forEach(k=>{const c=E.BY[E.baseOf(k)];if(c)[...(c.col||'')].forEach(x=>s.add(x))});return s},
+  colOk(p,l){const S=p.lc||[];if(!S.length)return true;const c=LB.cols(l);return S.some(x=>c.has(x))&&(!p.lco||[...c].every(x=>S.includes(x)))},
   isPkg(l){return (l.tags||[]).some(id=>/^(L|C):/.test(id))},
   /* search: the name, a tag, or a card inside; gives back why it matched ('' = the name itself) */
   why(x,q){if(!q)return '';if(E.norm(x.name).includes(q))return '';
@@ -30,8 +35,8 @@ const LB={
   pool(tab,arch){return tab==='lists'?LIB.lists(true).filter(l=>!!l.archived===!!arch):LIB.decks(true).filter(d=>!!d.archived===!!arch)},
   items(p){const tab=p.tab==='lists'?'lists':'decks',q=E.norm(p.q||'');
     return LB.pool(tab,p.arch).filter(x=>(tab==='decks'?(p.show!=='working'||!x.done)&&(p.show!=='done'||x.done)
-      :(p.show!=='fav'||LB.isFav(x))&&(p.show!=='pkg'||LB.isPkg(x))&&(p.show!=='untag'||!(x.tags||[]).length))&&LB.mt(p,x,tab==='lists')&&LB.why(x,q)!==null).sort(LB.sorter(p.sort))},
-  filters(p){return (p.show?1:0)+(p.st&&p.tab!=='lists'?1:0)+(p.lt&&p.tab==='lists'?1:0)+(p.sort&&p.sort!=='new'?1:0)},
+      :LB.colOk(p,x)&&(p.show!=='fav'||LB.isFav(x))&&(p.show!=='pkg'||LB.isPkg(x))&&(p.show!=='untag'||!(x.tags||[]).length))&&LB.mt(p,x,tab==='lists')&&LB.why(x,q)!==null).sort(LB.sorter(p.sort))},
+  filters(p){return (p.show?1:0)+(p.st&&p.tab!=='lists'?1:0)+(p.lt&&p.tab==='lists'?1:0)+((p.lc||[]).length&&p.tab==='lists'?1:0)+(p.sort&&p.sort!=='new'?1:0)},
   on(p){return LB.filters(p)>0||!!(p.q||'').trim()},
   groups(ds,sort){const m={};ds.forEach(d=>(m[d.leader]=m[d.leader]||[]).push(d));const g=Object.entries(m),nm=x=>E.BY[x[0]].name;
     return sort==='az'?g.sort((a,b)=>nm(a).localeCompare(nm(b))):sort==='za'?g.sort((a,b)=>nm(b).localeCompare(nm(a))):g},
@@ -70,6 +75,8 @@ const LB={
     return `<div class="lb-fpanel">
       ${row('fSort',[['new','sNewest'],['old','sOldest'],['az','sAZ'],['za','sZA']].map(([v,w])=>pill('data-lbsort',v,esc(W(w)),(p.sort||'new')===v)).join(''))}
       ${row('fShow',(tab==='decks'?[['','all'],['working','workingOn'],['done','completedTick']]:[['','everyList'],['fav','favorites'],['pkg','packages'],['untag','notTagged']]).map(([v,w])=>pill('data-lbshow',v,esc(W(w)),(p.show||'')===v)).join(''))}
+      ${tab==='lists'?row('fColors','RGBPKY'.split('').map(k=>{const on=(p.lc||[]).includes(k);return `<button class="lb-cdot${on?' on':''}" data-lblc="${k}" aria-pressed="${on}" aria-label="${esc(E.CNAME[k].toLowerCase())}" style="--cc:${E.HEX[k]}"></button>`}).join('')):''}
+      ${tab==='lists'&&(p.lc||[]).length?row('fOther',[['','otherShow'],['1','otherHide']].map(([v,w])=>pill('data-lblco',v,esc(W(w)),!!p.lco===!!v)).join('')):''}
       ${stamps.length?row('fStamps',stamps.map(m=>pill('data-lbst',m,esc(m),p.st===m)).join('')):''}
       ${tags.length?row('fTags',shown.map(t=>pill('data-lblt',t.id,'#'+esc(t.name),p.lt===t.id,` style="--tc:${esc(t.color)}"`).replace('lb-pill','lb-pill lb-ptag')).join(''),tags.length>10||p.tagsAll?`<button class="lb-more" data-lbtagsall aria-expanded="${!!p.tagsAll}">${esc(W(p.tagsAll?'seeLess':'seeAllTags'))}</button>`:''):''}
       <div class="lb-ffoot"><span id="lb-fn">${esc(W(tab==='decks'?'nOfDecks':'nOfLists',LB.items(p).length,pool.length))}</span><span><button class="btn dark" data-lbclear>${esc(W('clear'))}</button><button class="btn accent" data-lbfilter>${esc(W('done'))}</button></span></div></div>`},
@@ -101,9 +108,9 @@ SCREENS.library=p=>{
     document.getElementById('lb-body').innerHTML=LB.body(np);let ql=document.querySelector('.lb-qline');if(!ql){ql=document.createElement('div');ql.className='lb-qline';document.getElementById('lb-body').before(ql)}ql.innerHTML=LB.countLine(np)});
   document.addEventListener('click',e=>{
     const p=cur();if(!p)return;
-    const b=e.target.closest('[data-lbtab],[data-lbedit],[data-lbsel],[data-lbact],[data-lbopen],[data-lbq],[data-lbfilter],[data-lbclear],[data-lbsort],[data-lbshow],[data-lbst],[data-lblt],[data-lbtagsall],[data-lbwanted],[data-lbrow],[data-lbrm]');if(!b)return;e.preventDefault();
+    const b=e.target.closest('[data-lbtab],[data-lbedit],[data-lbsel],[data-lbact],[data-lbopen],[data-lbq],[data-lbfilter],[data-lbclear],[data-lbsort],[data-lbshow],[data-lbst],[data-lblt],[data-lblc],[data-lblco],[data-lbtagsall],[data-lbwanted],[data-lbrow],[data-lbrm]');if(!b)return;e.preventDefault();
     const a=b.dataset,tog=(arr,v)=>arr.includes(v)?arr.filter(x=>x!==v):[...arr,v];
-    if(a.lbtab)return nav.update({tab:a.lbtab,sel:[],delask:0,row:null,show:null,st:null,lt:null,fOpen:0,wanted:0});
+    if(a.lbtab)return nav.update({tab:a.lbtab,sel:[],delask:0,row:null,show:null,st:null,lt:null,lc:null,lco:0,fOpen:0,wanted:0});
     if(a.lbedit)return nav.update({edit:a.lbedit==='1'?1:0,sel:[],delask:0,row:null});
     if(a.lbsel)return nav.update({sel:tog(p.sel||[],a.lbsel),delask:0});
     if(a.lbact){const items=(p.sel||[]).map(id=>LIB.byId(id)).filter(Boolean);
@@ -114,11 +121,13 @@ SCREENS.library=p=>{
     if(a.lbopen){const gs=LB.groups(LB.items(p),p.sort).map(x=>x[0]),open=p.open||(gs[0]?[gs[0]]:[]);return nav.update({open:tog(open,a.lbopen)})}
     if(a.lbq){if(a.lbq==='1'){nav.update({qOpen:1,fOpen:0});const i=document.getElementById('lb-q');if(i)i.focus();return}return nav.update({qOpen:0,q:''})}
     if('lbfilter' in a)return nav.update({fOpen:p.fOpen?0:1,wanted:0});
-    if('lbclear' in a)return nav.update({show:null,st:null,lt:null,sort:null,q:'',qOpen:0});
+    if('lbclear' in a)return nav.update({show:null,st:null,lt:null,lc:null,lco:0,sort:null,q:'',qOpen:0});
     if(a.lbsort)return nav.update({sort:a.lbsort==='new'?null:a.lbsort});
     if('lbshow' in a)return nav.update({show:a.lbshow||null,sel:[]});
     if(a.lbst)return nav.update({st:p.st===a.lbst?null:a.lbst});
     if(a.lblt)return nav.update({lt:p.lt===a.lblt?null:a.lblt,row:null});
+    if(a.lblc){const lc=tog(p.lc||[],a.lblc);return nav.update({lc,lco:lc.length?p.lco:0})}
+    if('lblco' in a)return nav.update({lco:a.lblco?1:0});
     if('lbtagsall' in a)return nav.update({tagsAll:p.tagsAll?0:1});
     if('lbwanted' in a)return nav.update({wanted:p.wanted?0:1,fOpen:0});
     if(a.lbrow)return nav.update({row:p.row===a.lbrow?null:a.lbrow,rowdel:null});

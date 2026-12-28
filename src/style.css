@@ -370,3 +370,7 @@ body.has-pop{overflow:hidden}
 .cv-card.on{outline:2.5px solid var(--accent);outline-offset:1px}
 .cv-card b{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:var(--accent);font-size:12px;display:grid;place-items:center;color:#fff}
 .cv-foot{align-items:center}.cv-foot .sub{flex:1}
+
+/* lists filter: color dots (Z, 2026-12-28) */
+.lb-cdot{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:var(--cc);padding:0;opacity:.75}
+.lb-cdot.on{opacity:1;border-color:#fff;box-shadow:0 0 0 2px var(--accent)}

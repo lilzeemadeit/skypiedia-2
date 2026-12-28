@@ -696,7 +696,7 @@ await p.click('.ls-more');await p.click('[data-dkmenu="dup"]');await p.waitForTi
     await p.click('[data-lbq="0"]');await p.waitForTimeout(100);
     await p.click('.lb-tools [data-lbfilter]');await p.waitForTimeout(150);
     const lrows=await p.$$eval('.lb-fpanel .lb-fh',a=>a.map(x=>x.textContent));
-    check(`On lists, filter ▾ has only sort · show · tags (no stamps, Z 2026-12-28) on ${nm}`,lrows.join()==='sort,show,tags',lrows.join());
+    check(`On lists, filter ▾ has only sort · show · colors · tags (no stamps, Z 2026-12-28) on ${nm}`,lrows.join()==='sort,show,colors,tags',lrows.join());
     check(`show offers every list · ★ favorites · packages · not tagged on ${nm}`,(await p.$$eval('[data-lbshow]',a=>a.map(x=>x.textContent))).join()==='every list,★ favorites,packages,not tagged');
     check(`Lists have no stamp buttons and no and / or switch on ${nm}`,!(await p.$('[data-lbst]'))&&!(await p.$('.lb-andor')));
     await p.click('[data-lblt="t1"]');await p.waitForTimeout(150);
@@ -712,6 +712,25 @@ await p.click('.ls-more');await p.click('[data-dkmenu="dup"]');await p.waitForTi
     check(`Refresh keeps the panel open with both picks on ${nm}`,(await t('#lb-fn'))==='1 of 3 lists'&&!!(await p.$('[data-lbshow="fav"].on')));
     await p.click('.lb-ffoot [data-lbclear]');await p.waitForTimeout(150);
     check(`clear in the panel takes them all off on ${nm}`,(await t('#lb-fn'))==='3 of 3 lists'&&!(await p.$('.lb-fpanel .on[data-lblt]'))&&!!(await p.$('[data-lbshow=""].on')));
+    // colors (Z, 2026-12-28): pick 1 or more; "other colors: show too / hide"
+    const lcxC=await p.evaluate(ids=>{const c=id=>[...LB.cols(LIB.byId(id))].sort();return {a:c(ids.a),b:c(ids.b),c:c(ids.c)}},{a:lbx.a,b:lbx.b,c:lbx.c});
+    const lnmC={a:'want list',b:'combo ideas',c:'leaders i want to build'},bcC=lcxC.b[0],axC=lcxC.a.find(x=>x!==bcC);
+    const wantC=(S,only)=>Object.keys(lnmC).filter(k=>lcxC[k].some(x=>S.includes(x))&&(!only||lcxC[k].every(x=>S.includes(x)))).map(k=>lnmC[k]).sort().join();
+    const shownLC=async()=>(await p.$$eval('.lb-lrow b',a=>a.map(x=>x.textContent.replace(/[📌★]/gu,'').trim()))).sort().join();
+    check(`The colors row has the 6 card colors as dots, and "other colors" waits until one is picked on ${nm}`,(await p.$$('[data-lblc]')).length===6&&!(await p.$('[data-lblco]'))&&lcxC.b.length===1&&!!axC,JSON.stringify(lcxC));
+    await p.click(`[data-lblc="${bcC}"]`);await p.waitForTimeout(150);
+    check(`Tapping a color shows lists with that color in them, lights the dot, and says "filter · 1" on ${nm}`,(await shownLC())===wantC([bcC],0)&&await p.$eval(`[data-lblc="${bcC}"]`,x=>x.classList.contains('on'))&&/filter · 1/.test(await t('.lb-tools [data-lbfilter]')),await shownLC());
+    check(`"other colors" then shows up with "show too" picked, so lists with more colors still show on ${nm}`,(await p.$$eval('[data-lblco]',a=>a.map(x=>x.textContent))).join()==='show too,hide'&&(await t('[data-lblco].on'))==='show too'&&(await shownLC()).includes(lnmC.a));
+    await p.click('[data-lblco="1"]');await p.waitForTimeout(150);
+    check(`"hide" leaves out lists that also hold colors you didn't pick on ${nm}`,(await shownLC())===wantC([bcC],1)&&!(await shownLC()).includes(lnmC.a),await shownLC());
+    await p.reload();await p.waitForTimeout(400);
+    check(`Refresh keeps the color and "hide" on ${nm}`,(await shownLC())===wantC([bcC],1)&&(await t('[data-lblco].on'))==='hide');
+    await p.click(`[data-lblc="${axC}"]`);await p.waitForTimeout(150);
+    check(`You can pick more than one color: with both, "${lnmC.a}" fits again on ${nm}`,(await shownLC())===wantC([bcC,axC],1)&&(await shownLC()).includes(lnmC.a)&&(await p.$$('.lb-cdot.on')).length===2,await shownLC());
+    await p.click(`[data-lblc="${axC}"]`);await p.click(`[data-lblc="${bcC}"]`);await p.waitForTimeout(150);
+    check(`Tapping the dots again takes them off: every list shows and "other colors" goes away on ${nm}`,(await p.$$('.lb-lrow')).length===3&&!(await p.$('[data-lblco]'))&&(await t('#lb-fn'))==='3 of 3 lists');
+    await p.click(`[data-lblc="${bcC}"]`);await p.click('.lb-ffoot [data-lbclear]');await p.waitForTimeout(150);
+    check(`clear takes the colors off too on ${nm}`,!(await p.$('.lb-cdot.on'))&&(await t('#lb-fn'))==='3 of 3 lists');
     await p.evaluate(()=>{const s=store.get();for(let i=3;i<15;i++)s.tags.push({id:'t'+i,name:'extra '+i,color:'#5aa9e6'});LIB.lists().forEach((l,j)=>{for(let i=3;i<15;i++)if((i+j)%2)l.tags=[...(l.tags||[]),'t'+i]});store.save();nav.redraw()});await p.waitForTimeout(150);
     check(`With lots of tags, the tags row shows the 10 most used, then "see all ›" on ${nm}`,(await p.$$('[data-lblt]')).length===10&&/see all/.test(await t('[data-lbtagsall]')));
     await p.click('[data-lbtagsall]');await p.waitForTimeout(150);
