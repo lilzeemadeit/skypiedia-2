@@ -1,0 +1,29 @@
+name: Daily new cards
+on:
+  schedule:
+    - cron: '17 14 * * *'   # punk-records updates around 12:30 UTC
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: cards
+jobs:
+  cards:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: git clone -q --depth 1 https://github.com/buhbbl/punk-records.git "$RUNNER_TEMP/punk-records"
+      - run: python3 tools/update_cards.py "$RUNNER_TEMP/punk-records/english"
+      - name: Check and save
+        run: |
+          git diff --quiet -- src/data.js && exit 0
+          node tests/checks.mjs
+          sh tests/static-checks.sh
+          git config user.name "skypiedia2-cards"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data.js index.html version.json
+          git commit -m "New cards from punk-records"
+          git pull --rebase -q origin main
+          git push

@@ -13,6 +13,7 @@ Skypiedia 1 (repo `skypiedia`) stays as it is; nothing here touches it.
 - `supabase/functions/card-img` — card picture relay, deployed to the Skypiedia 2 Supabase project.
 - `TESTS.md` — the running checklist of finished screens and what was tested.
 
+- `tools/update_cards.py` + `.github/workflows/cards.yml` — daily check for new cards. Rebuilds and publishes only if there are changes, no card went missing, and the plain checks pass. The legal and banned lists are still updated by hand.
 
 ## Checks
 - `sh tests/run-all.sh` — runs everything below plus the browser checks. Nothing is finished until all pass.
