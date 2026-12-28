@@ -7,9 +7,7 @@ SCREENS.deckimport=p=>{
   const d=LIB.byId(p.id);if(!d||d.type!=='deck')return '';
   const r=p.done;
   const head=`<div class="pop-head"><div class="pop-title"><div class="cw-name">${esc(W('importTitle'))}</div><div class="sub">${esc(d.name)}</div></div><button class="round dark" data-close aria-label="${esc(W('close'))}">${ICON.x}</button></div>`;
-  if(r)return head+`<div class="pop-body"><div class="dk-legal dk-done">${esc(W('importAdded',r.n))}${r.lead?' '+esc(W('leaderSet',r.lead)):''}</div>
-    ${r.bad&&r.bad.length?`<div class="dk-issues"><b>${esc(W('notRead',r.bad.length))}</b>${r.bad.slice(0,8).map(x=>`<div>${esc(x)}</div>`).join('')}${r.bad.length>8?'<div>…</div>':''}</div>`:''}
-    ${r.capped?`<div class="dk-issues">${esc(W('overFour',r.capped))}</div>`:''}
+  if(r)return head+`<div class="pop-body">${IMPORT.done(r)}
     <div class="lib-foot"><button class="btn accent" data-close>${esc(W('done'))}</button></div></div>`;
   return head+`<div class="pop-body"><p class="sub">${esc(W('importHint'))}</p>
     <textarea id="dk-imp" class="dk-text" placeholder="1xOP11-040&#10;4xOP11-041&#10;…">${esc(p.txt||'')}</textarea>
@@ -49,14 +47,10 @@ SCREENS.deckshare.popup=true;
     const t=((document.getElementById('dk-imp')||{}).value)||p.txt||'';
     if(a.dkimp==='keep')return nav.update({ask:0});
     if(!t.trim())return nav.update({txt:t,err:'pasteFirst'});
-    const r=E.parseDeckText(t),ids=Object.keys(r.cards);
-    if(!ids.length&&!r.leader)return nav.update({txt:t,err:'cantRead'});
+    const r=IMPORT.read(t);
+    if(IMPORT.empty(r))return nav.update({txt:t,err:'cantRead'});
     if(a.dkimp==='replace')return nav.update({txt:t,ask:1});
     if(a.dkimp==='replace-yes'){d.cards={};const keep=d.vers||{};d.vers={};if(keep[d.leader])d.vers[d.leader]=keep[d.leader]}
-    let n=0,capped=0;
-    for(const cid of ids){const to=(d.cards[cid]||0)+r.cards[cid];if(to>E.maxCopies(E.BY[cid]))capped++;d.cards[cid]=to;n+=r.cards[cid]}
-    let lead=null;if(r.leader&&r.leader!==d.leader){d.leader=r.leader;lead=E.BY[r.leader].name}
-    d.ts=Date.now();store.save();
-    return nav.update({txt:'',ask:0,err:null,done:{n,lead,bad:r.bad,capped}});
+    return nav.update({txt:'',ask:0,err:null,done:IMPORT.add(d,r)});
   });
 })();

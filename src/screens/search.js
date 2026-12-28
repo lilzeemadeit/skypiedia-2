@@ -44,7 +44,8 @@ SCREENS.search.refresh=x=>SC.paint(SC.p(x));
 
 (()=>{
   const cur=()=>{const s=nav.cur(),t=(s.pops||[]).slice(-1)[0];return t?t.name==='found'?SC.fp(t.params):null:s.name==='search'?SC.p(s.params):null};
-  const onPage=()=>{const s=nav.cur();return s.name==='search'&&!(s.pops||[]).length};
+  /* the bar with tags: this page's, or full search in the add cards pop-up */
+  const barAt=()=>{const s=nav.cur(),t=(s.pops||[]).slice(-1)[0];return t?t.name==='addcards'&&t.params.tab==='full'?t.params:null:s.name==='search'?SC.p(s.params):null};
   const last=s=>[...document.querySelectorAll(s)].pop();
   /* a new tag goes after the ones there; typing before it ("rush or bl…") becomes tags too */
   const add=(p,t)=>{const own=p.terms||[],s=TERMS.split(p.q||'',own.length>0);nav.update({terms:[...own,...s.pre,{...t,op:s.op}],q:'',n:0});focus()};
@@ -53,13 +54,13 @@ SCREENS.search.refresh=x=>SC.paint(SC.p(x));
     /* keep exactly what's on screen: the card text joins in only when names, numbers and types found few */
     const tx=E.CARDS.filter(c=>(p.all||E.legal(c))&&TERMS.words(q,c)&&TERMS.pass(own,c)).length<15?1:0;
     nav.update({terms:[...own,{k:'any',v:q,tx,op:'and'}],q:'',n:0});focus()};
-  document.addEventListener('keydown',e=>{if(e.target.id!=='qs-q'||!onPage())return;const p=cur();
+  document.addEventListener('keydown',e=>{const p=e.target.id==='qs-q'&&barAt();if(!p)return;
     if(e.key==='Enter'&&!e.isComposing){e.preventDefault();enter(p)}
     else if(e.key==='Backspace'&&!e.target.value&&(p.terms||[]).length){e.preventDefault();nav.update({terms:p.terms.slice(0,-1),n:0});focus()}});
   const focus=()=>{const i=document.getElementById('qs-q');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}};
   SCREENS.search.opened=focus;
   document.addEventListener('click',e=>{
-    const p=cur();if(!p)return;
+    const p=cur()||barAt();if(!p)return;
     const b=e.target.closest('[data-scart],[data-sctry],[data-scclear],[data-scmore],[data-scadd],[data-scop],[data-scoff]');if(!b)return;e.preventDefault();
     const d=b.dataset;
     if(d.scart){const lv=(nav.cur().pops||[]).filter(x=>x.name==='card').length;CARDSEQ.set([...new Set(SC.tiles(p).map(t=>t[0].id))],lv);

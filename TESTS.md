@@ -4,7 +4,7 @@ Run every check after each change: `sh tests/run-all.sh` (build, plain checks, e
 The checks themselves live in `tests/checks.mjs` and `tests/browser.cjs`; this file is the human-readable record.
 
 ## Latest full run
-2026-12-28 (regular search + tappable card text): ALL CHECKS PASS — 56/56 plain checks, 1,051/1,051 engine-vs-v1, safety, 914/914 browser (457 phone + 457 desktop, run side by side).
+2026-12-28 (add cards: full search, from decks, from lists, paste / import): ALL CHECKS PASS — 56/56 plain checks, 1,051/1,051 engine-vs-v1, safety, 966/966 browser (483 phone + 483 desktop, run side by side).
 
 Re-run every line after each change. Sizes: **phone 390×844**, **desktop 1440×900**.
 Mark each run with the date. A screen is "finished" only after Z signs it off.
@@ -132,6 +132,15 @@ Opens over any screen; for now reachable with an address ending `#card=OP05-119`
 | Card window from a deck: color, "from <list>", strength slider (off stops the glow, strong brings it back), dashed circle removes the color; deck only, list unchanged | 2026-12-11 | ✓ both |
 | clear ›: groups with counts and cards one by one; clear N / clear all take only the color off (every card stays); pop-up stays open | 2026-12-11 | ✓ both |
 | A card taken down to 0 drops its highlight | 2026-12-11 | ✓ both |
+
+### Add cards: the other four tabs (built 2026-12-28, waiting on Z's OK)
+| Check (phone + desktop) | Last run | Result |
+|---|---|---|
+| All five tabs are in view: quick search · full search · from decks · from lists · paste / import | 2026-12-28 | ✓ both |
+| Full search: tags with and / or / not, colors, cost, power, counter, legal / all, arts, sort; a deck only gets cards its leader can hold; + keeps the search; refresh keeps the tags; clear empties it without closing the pop-up | 2026-12-28 | ✓ both |
+| From decks / from lists: never lists the one you're adding to; single cards with −/+ or "add all"; a deck stops at 4 copies and 50 cards and says what was left out; undo puts it back; the one you copy from never changes | 2026-12-28 | ✓ both |
+| Tapping a picture opens the card on top; back returns to the same place | 2026-12-28 | ✓ both |
+| Paste reads OPTCG Sim, Egman Events, Limitless, number-first, commas, one line, JSON, spreadsheets, deck links, headings, promo numbers and alternate arts; lines it can't read and a second leader are listed, never dropped quietly; refresh keeps what you pasted | 2026-12-28 | ✓ both |
 
 ### Regular search + tappable card text (built 2026-12-28, waiting on Z's OK)
 | Check (phone + desktop) | Last run | Result |

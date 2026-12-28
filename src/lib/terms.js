@@ -11,7 +11,7 @@ const TERMS={
   test(t,c){
     switch(t.k){
       case 'color':return c.col.includes(t.v);
-      case 'num':{const lead=c.cat==='Leader',n=t.f==='life'?(lead?c.cost:null):t.f==='cost'&&lead?null:c[t.f];return n!=null&&(t.m==='le'?n<=t.v:t.m==='ge'?n>=t.v:n===t.v)}
+      case 'num':{const lead=c.cat==='Leader',n=t.f==='life'?(lead?c.cost:null):t.f==='cost'&&lead?null:c[t.f];return t.f==='counter'&&!t.v?!n:n!=null&&(t.m==='le'?n<=t.v:t.m==='ge'?n>=t.v:n===t.v)}
       case 'named':{const q=E.norm(t.v);return c.n===q||c.an.includes(q)}
       case 'status':return !!TERMS.STATUS[t.v]&&TERMS.STATUS[t.v](c);
       case 'our':{const o=OURTAGS.find(o=>o.id===t.v);if(!o)return false;
@@ -31,7 +31,7 @@ const TERMS={
     switch(t.k){
       case 'has':return short?lc(t.v):W('trHas',lc(t.v));
       case 'color':return lc(E.CNAME[t.v]);
-      case 'num':{const n=W(t.f+'Is',t.v);return t.m==='le'?W('orLess',n):t.m==='ge'?W('orMore',n):n}
+      case 'num':{if(t.f==='counter'&&!t.v)return W('noCounter');const n=W(t.f+'Is',t.v);return t.m==='le'?W('orLess',n):t.m==='ge'?W('orMore',n):n}
       case 'our':return (OURTAGS.find(o=>o.id===t.v)||{}).name||t.v;
       case 'mine':{const g=LIB.tag(t.v);return W('trMine',g?lc(g.name):t.v)}
       case 'text':case 'mention':return `“${t.v}”`;
