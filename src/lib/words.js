@@ -1,6 +1,6 @@
 /* Every word the app shows, in two styles: [casual, formal].
    Casual is Z's wording (lower case, cute). Formal is short and plain.
-   The wording switch will live in the theme settings; until then casual is used.
+   Each theme picks one (account › edit › wording).
    Add new words here as each screen is built (bigger screens keep theirs in words_<screen>.js, same format).
    A word can be a function when it needs numbers. */
 const plural=(n,one,many)=>`${n} ${n===1?one:many}`;
@@ -145,7 +145,7 @@ const WORDS={
   listGone:   ['this list isn\'t here anymore','This list no longer exists'],
 };
 function W(key,...args){
-  const style=((store.get().settings||{}).wording==='formal')?1:0;
+  const style=THEME.cur().word==='formal'?1:0;
   const v=(WORDS[key]||[key,key])[style];
   return typeof v==='function'?v(...args):v;
 }

@@ -5,7 +5,7 @@ SCREENS.home=()=>{
   const decks=LIB.decks().length, lists=LIB.lists().length;
   const who=(s.profile&&s.profile.name)||W('signIn');
   return `<div class="home">
-  <div class="home-top"><h1 class="home-title">${esc(W('appTitle'))}</h1><button class="pill" data-go="account" id="namepill">${esc(who)}</button></div>
+  <div class="home-top"><h1 class="home-title">${esc(THEME.title())}</h1><button class="pill" data-go="account" id="namepill">${esc(who)}</button></div>
   <div class="grow1"></div>
   <a href="#" class="tile accent search-tile" data-go="search" id="go-search"><span class="ico">${ICON.search}</span>
     <span class="tt"><span class="t1">${esc(W('search'))}</span><span class="t2">${esc(W('searchSub'))}</span></span></a>

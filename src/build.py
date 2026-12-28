@@ -10,7 +10,7 @@ SCRIPTS = ['config.js', 'engine.js', 'app.js'] + sorted(os.path.relpath(f, SRC) 
 VER = hashlib.sha1(''.join(r(f) for f in ['style.css', 'data.js'] + SCRIPTS).encode()).hexdigest()[:12]
 stamp = time.strftime('%b %d %H:%M UTC', time.gmtime())
 html = '''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#b3a8ba"><meta name="referrer" content="no-referrer">
 <title>Skypiedia</title>
 <meta name="description" content="A clean One Piece TCG deck builder: search every card, build decks, track loops, and make buy lists with TCGplayer prices.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Rye&display=swap" rel="stylesheet">

@@ -95,6 +95,24 @@ check('The app never says "loops" or "wish list" (just "lists")', () => { const 
 check('Home counts read "1 deck · 2 lists" (singular and plural right)', () => WORDS.libCount[0](1, 2) === '1 deck · 2 lists' && WORDS.libCount[1](0, 1) === '0 decks · 1 list');
 check('Every screen file registers itself in SCREENS', () => { const bad = src.filter(([f, t]) => f.startsWith('src/screens/') && !/SCREENS\.[a-z]\w*\s*=/.test(t)).map(([f]) => f); return [bad.length === 0, bad.join(', ')]; });
 
+// ---- themes ----
+{
+  const mkTheme = () => { const s = {}, ls = {}; return new Function('store', 'localStorage', 'CONFIG', 'PHOTO', 'document', 'W', [read('src/lib/color.js'), read('src/lib/theme.js')].join('\n') + '; THEME.apply=()=>{}; return {COLOR,THEME,HLSET};')({ get: () => s, save() {} }, { getItem: k => ls[k] || null, setItem: (k, v) => { ls[k] = v; }, removeItem: k => { delete ls[k]; } }, { keys: { photo: 'skypiedia2.photo.' } }, { keep: (id, d) => { ls['skypiedia2.photo.' + id] = d; return true; } }, {}, (k, a) => a ? k + ' ' + a : k); };
+  const { COLOR, THEME, HLSET } = mkTheme();
+  const writing = t => { const c = THEME.colors(t), v = c.vars, w = (n, ink, ons) => [n, COLOR.worst(ink, ons)]; return [w('title', v['--p-t'], c.page), w('small on background', v['--p-s'], c.page), w('accent on background', v['--p-a'], c.page), w('panel', v['--g-t'], c.gl), w('small on panel', v['--g-s'], c.gl), w('accent on panel', v['--g-a'], c.gl), w('delete', v['--danger'], c.gl), w('WANTED', v['--wanted'], c.gl), w('main button', v['--a-t'], c.aon), w('small on main button', v['--a-s'], c.aon), w('name button', v['--g-t'], [v['--pill']])]; };
+  const weak = t => writing(t).filter(([, n]) => n < 4.5).map(([n, x]) => `${t.name}: ${n} ${x.toFixed(2)}`);
+  check('Black on white has the most contrast there is (21 to 1)', () => Math.abs(COLOR.contrast('#000000', '#ffffff') - 21) < .01);
+  check('Every ready-made theme is easy to read everywhere (titles, small words, buttons, pop-ups, at least 4.5 to 1)', () => { const bad = THEME.READY.flatMap(weak); return [bad.length === 0, bad.join(', ') || THEME.READY.map(t => t.name).join(', ')]; });
+  check('Any accent color stays readable on every ready-made theme, dark or light, in all three pop-up looks (216 accents)', () => { const bad = []; for (const t of THEME.READY) for (const look of ['glass', 'solid', 'photo']) for (const panel of ['dark', 'light']) for (let r = 0; r < 256; r += 51) for (let g = 0; g < 256; g += 51) for (let b = 0; b < 256; b += 51) { if (bad.length < 5) bad.push(...weak({ ...t, look, panel, accent: COLOR.hex([r, g, b]) })); } return [bad.length === 0, bad.join(', ')]; });
+  check('A photo with bright white next to black still gets readable words', () => { const bad = []; for (const panel of ['dark', 'light']) for (const look of ['glass', 'solid', 'photo']) bad.push(...weak({ ...THEME.READY[0], photo: 1, panel, look, tone: ['#000000', '#404040', '#808080', '#c0c0c0', '#ffffff'] })); return [bad.length === 0, bad.join(', ')]; });
+  check('No ready-made theme needs a color warning', () => { const bad = THEME.READY.filter(t => THEME.accentFix(t) || THEME.hlFix(t)).map(t => t.name); return [bad.length === 0, bad.join(', ')]; });
+  check('An accent that gets lost on the panels gets a warning and a closest color that works', () => { const t = { ...THEME.READY[0], accent: '#3a3640' }, f = THEME.accentFix(t); return [!!f && !THEME.accentFix({ ...t, accent: f }), f]; });
+  check('Two highlight colors that look alike get a warning and a color that fixes it', () => { const hl = [...HLSET]; hl[3] = '#3dc6b6'; const f = THEME.hlFix({ hl }); if (!f || !f.to) return false; hl[f.b] = f.to; return [!THEME.hlFix({ hl }), f.to]; });
+  check('Changing a ready-made theme makes your own copy and never touches the original', () => { const { THEME: T } = mkTheme(); const was = JSON.stringify(T.READY); T.use('sunny'); T.edit({ accent: '#123456' }); return T.mine().length === 1 && T.cur().accent === '#123456' && JSON.stringify(T.READY) === was && !T.cur().ready; });
+  check('You can have 5 themes of your own, and a sixth is turned down without losing anything', () => { const { THEME: T } = mkTheme(); for (let i = 0; i < 5; i++) T.copy(T.READY[0], 'n' + i); return T.mine().length === 5 && T.copy(T.READY[0], 'six') === null && (T.use('paper'), T.edit({ accent: '#000000' })) === null && T.mine().length === 5 && T.cur().id === 'paper'; });
+  check('Deleting your theme goes back to the ready-made one it came from', () => { const { THEME: T } = mkTheme(); T.use('sunset'); T.edit({ look: 'solid' }); T.remove(T.cur().id); return T.cur().id === 'sunset' && T.mine().length === 0; });
+}
+
 const pass = results.filter(r => r.ok).length;
 for (const r of results) console.log(`${r.ok ? '✓' : '✗'} ${r.name}${r.note ? '  (' + r.note + ')' : ''}`);
 console.log(`\n${pass} of ${results.length} checks pass`);

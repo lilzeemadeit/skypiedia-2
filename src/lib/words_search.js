@@ -32,4 +32,4 @@ Object.assign(WORDS,{
   kAttr:['attribute','Attribute'], kStatus:['legality','Legality'], kName:['name','Name'], kText:['in the text','In the text'], kMine:['your tag','Your tag'],
 });
 /* card words (types, colors, abilities): lower case in the casual style, as printed in the formal one */
-const lc=s=>((store.get().settings||{}).wording==='formal')?String(s):String(s).toLowerCase();
+const lc=s=>THEME.cur().word==='formal'?String(s):String(s).toLowerCase();

@@ -59,6 +59,7 @@ const nav={
     app.innerHTML=draw(st.params||{},st.name)+st.pops.map((p,i)=>{const d=SCREENS[p.name];
       return `<div class="pop-layer" data-pop-name="${esc(p.name)}" style="z-index:${20+i}"><div class="pop-sheet sheet">${d?d(p.params||{}):''}</div></div>`}).join('');
     document.body.classList.toggle('has-pop',st.pops.length>0);
+    document.body.classList.toggle('at-home',st.name==='home');
     app.querySelectorAll('.pop-sheet').forEach((x,i)=>{if(keep[i])x.scrollTop=keep[i]});
     window.scrollTo(0,y);
   },

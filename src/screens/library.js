@@ -62,7 +62,7 @@ const LB={
         <span class="lb-meta">${esc(W('nCards',LIB.size(l)))}${(l.tags||[]).map(id=>LIB.tag(id)).filter(Boolean).map(LB.oTag).join('')}</span>${why(l)}${LB.thumbs(l)}</span></button>
       ${ed?'':`<button class="lb-dots3" data-lbrow="${esc(l.id)}" aria-label="${esc(W('menu'))}" aria-expanded="${p.row===l.id}">⋯</button>`}</div>
       ${p.row===l.id?`<div class="ls-menu sheet">${p.rowdel===l.id?`<b>${esc(W('delAsk',l.name))}</b><p class="sub">${esc(W('delWhy'))}</p><div class="lib-foot"><button class="btn accent" data-lbrm="keep">${esc(W('keepIt'))}</button><button class="btn dark ls-danger" data-lbrm="del-yes">${esc(W('yesDelete'))}</button></div>`
-        :`${l.archived?'':`<button class="ls-mi" data-lbrm="pin">${esc(W(l.pinned?'mUnpin':'mPin'))}</button>`}<button class="ls-mi" data-lbrm="arch">${esc(W(l.archived?'restore':'mArchive'))}</button><button class="ls-mi" data-lbrm="del" style="color:#ffb4b4">${esc(W('mDelete'))}</button>`}</div>`:''}`;
+        :`${l.archived?'':`<button class="ls-mi" data-lbrm="pin">${esc(W(l.pinned?'mUnpin':'mPin'))}</button>`}<button class="ls-mi" data-lbrm="arch">${esc(W(l.archived?'restore':'mArchive'))}</button><button class="ls-mi" data-lbrm="del" style="color:var(--danger)">${esc(W('mDelete'))}</button>`}</div>`:''}`;
     const pin=xs.filter(l=>l.pinned&&!l.archived);
     return `<div class="lb-rows">${[...pin,...xs.filter(l=>!pin.includes(l))].map(list).join('')}</div>`},
   countLine(p){const tab=p.tab==='lists'?'lists':'decks';return LB.on(p)?`<span class="lb-cnt" id="lb-n">${esc(W(tab==='decks'?'nOfDecks':'nOfLists',LB.items(p).length,LB.pool(tab,p.arch).length))} · <button class="lb-clear" data-lbclear>${esc(W('clear'))}</button></span>`:''},

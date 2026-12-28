@@ -39,7 +39,7 @@ const results=[];const check=(name,ok,note)=>results.push({name,ok:!!ok,note});
     await p.screenshot({path:path.join(__dirname,'shots',nm+'.png')});
     for(const [id,name] of [['#go-search','search'],['#go-library','library'],['#namepill','account']]){
       await p.click(id);await p.waitForTimeout(150);
-      check(`Tapping ${id.slice(1)} opens the ${name} screen on ${nm}`,(await scr())===(name==='account'?'soon':name)&&(await p.evaluate(()=>history.state.name))===name);
+      check(`Tapping ${id.slice(1)} opens the ${name} screen on ${nm}`,(await scr())===name&&(await p.evaluate(()=>history.state.name))===name);
       await p.reload();await p.waitForTimeout(400);
       check(`Refresh on the ${name} screen stays there on ${nm}`,(await p.evaluate(()=>history.state.name))===name);
       await p.click('[data-back]');await p.waitForTimeout(200);
@@ -54,6 +54,86 @@ const results=[];const check=(name,ok,note)=>results.push({name,ok:!!ok,note});
     check(`Back on a screen with nothing behind it goes home (never off the app) on ${nm}`,(await scr())==='home');
     const keys2=await p.evaluate(()=>Object.keys(localStorage));
     check(`Moving around home writes no saved data on ${nm}`,keys2.every(k=>k==='skypiedia.v1'),keys2.join(', '));
+    // ---- your account + themes (2026-12-28) ----
+    {const th=()=>p.evaluate(()=>{const t=THEME.cur();return {...t,n:THEME.mine().length,photoSaved:!!THEME.photo(t)}}),css=k=>p.evaluate(k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim(),k),row=async k=>{await p.click(`[data-thopen="${k}"]`);await p.waitForTimeout(80)};
+    const fresh=async open=>{await p.evaluate(()=>{for(const k of Object.keys(localStorage))if(k.startsWith('skypiedia2.'))localStorage.removeItem(k);sessionStorage.clear();history.replaceState(null,'')});await p.reload();await p.waitForTimeout(300);await p.click('#namepill');await p.waitForTimeout(120);if(open)await row(open)};
+    await p.addInitScript(fs.readFileSync(path.join(__dirname,'readable.js'),'utf8'));
+    await fresh();
+    check(`Your account shows the six ready-made themes and "make one", with sky island picked on ${nm}`,(await p.$$eval('.th-tile',a=>a.map(x=>x.textContent).join()))==='sky island,night sea,sunny,sunset,paper,plain,+make one'&&(await p.getAttribute('.th-tile.on','data-thuse'))==='sky');
+    const b0=await css('--bg');await p.click('[data-thuse="nightsea"]');await p.waitForTimeout(100);
+    check(`Tapping a theme changes the whole app right away and says which one you're editing on ${nm}`,(await css('--bg'))!==b0&&/edit “night sea”/.test(await t('.th-edit h2'))&&(await scr())==='account');
+    await p.reload();await p.waitForTimeout(300);
+    check(`Refresh keeps the theme you picked on ${nm}`,(await th()).id==='nightsea'&&(await css('--bg'))!==b0);
+    await row('accent');await p.reload();await p.waitForTimeout(300);
+    check(`Refresh keeps the line you opened open on ${nm}`,!!(await p.$('#th-acc')));
+    await p.click('[data-thacc="#e8607a"]');await p.waitForTimeout(100);let c=await th();
+    check(`Changing a ready-made theme makes your own copy, "my night sea", and leaves the original on ${nm}`,c.name==='my night sea'&&c.accent==='#e8607a'&&c.n===1&&await p.evaluate(()=>THEME.byId('nightsea').accent!=='#e8607a')&&!!(await p.$('#th-acc')));
+    await p.$eval('#th-acc',x=>{x.value='#20343f';x.dispatchEvent(new Event('change',{bubbles:true}))});await p.waitForTimeout(100);
+    const fix=await p.getAttribute('#th-fix [data-thacc]','data-thacc').catch(()=>null);
+    if(fix)await p.click('#th-fix [data-thacc]');await p.waitForTimeout(100);
+    check(`An accent that gets lost on ${nm} says so, and "use this one instead" fixes it`,!!fix&&(await th()).accent===fix&&!(await p.$('#th-fix')));
+    await row('accent');
+    check(`Tapping an open line closes it on ${nm}`,!(await p.$('.th-in')));
+    await row('home');await p.click('[data-thset="title"][data-v="own"]');await p.fill('#th-title','hi nakama');await p.click('.top [data-back]');await p.waitForTimeout(200);
+    check(`Home says your own words when you type them on ${nm}`,(await scr())==='home'&&(await t('.home-title'))==='hi nakama');
+    await p.click('#namepill');await p.waitForTimeout(100);await row('home');await p.click('[data-thset="title"][data-v="hi"]');await p.goBack();await p.waitForTimeout(200);
+    check(`…or a hello for the time of day on ${nm}`,/^good (morning|afternoon|evening) :\)$/.test(await t('.home-title')));
+    await p.click('#namepill');await p.waitForTimeout(100);await row('home');await p.click('[data-thset="title"][data-v="none"]');await p.goBack();await p.waitForTimeout(200);
+    check(`…or nothing on ${nm}`,(await t('.home-title'))===''&&await p.isVisible('#namepill'));
+    await p.click('#namepill');await p.waitForTimeout(100);await row('word');await p.click('[data-thset="word"][data-v="formal"]');await p.waitForTimeout(100);
+    check(`Formal wording changes the words everywhere on ${nm}`,(await t('.top h1'))==='Your account'&&await p.evaluate(()=>W('search'))==='Search cards');
+    await p.click('[data-thset="word"][data-v="casual"]');await p.waitForTimeout(100);
+    check(`…and casual brings them back on ${nm}`,(await t('.top h1'))==='your account');
+    await row('hl');await p.$eval('[data-thhl="3"]',x=>{x.value='#3dc6b6';x.dispatchEvent(new Event('change',{bubbles:true}))});await p.waitForTimeout(100);
+    check(`Changing a highlight color changes it in decks too, and two that look alike get a warning on ${nm}`,await p.evaluate(()=>HL.COLORS[3])==='#3dc6b6'&&/look a lot alike/.test(await t('#th-fix')));
+    await p.click('[data-thhlfix]');await p.waitForTimeout(100);const hl2=!(await p.$('#th-fix'));await p.click('[data-thhlback]');await p.waitForTimeout(100);
+    check(`"use this one instead" and "back to the usual colors" both work on ${nm}`,hl2&&await p.evaluate(()=>HL.COLORS.join()===HLSET.join()));
+    await row('look');await p.click('[data-thset="look"][data-v="solid"]');await p.click('[data-thset="panel"][data-v="light"]');await p.waitForTimeout(100);
+    await p.click('.th-in [data-pop="card"]');await p.waitForTimeout(200);
+    check(`"see a pop-up" shows the look you picked: solid and light with dark words on ${nm}`,(await pops())==='card'&&await p.$eval('.pop-sheet',x=>{const m=getComputedStyle(x).backgroundColor.match(/[\d.]+/g).map(Number);return m.length===3&&m[0]>200&&getComputedStyle(x).color==='rgb(29, 27, 34)'}));
+    await p.click('.pop-layer [data-close]');await p.waitForTimeout(200);
+    check(`…and × brings you back to the same line on ${nm}`,(await scr())==='account'&&(await pops())===''&&!!(await p.$('[data-thset="look"]')));
+    // a photo of your own
+    const png=await p.evaluate(()=>{const c=document.createElement('canvas');c.width=2400;c.height=1800;const x=c.getContext('2d');for(let i=0;i<48;i++)for(let j=0;j<36;j++){x.fillStyle=`hsl(${i*8} ${j*2+20}% ${j<18?85:20}%)`;x.fillRect(i*50,j*50,50,50)}return c.toDataURL('image/png').split(',')[1]});
+    const put=async(name,buffer,mimeType='image/png')=>{await p.setInputFiles('#th-file',{name,mimeType,buffer});await p.waitForTimeout(700)};
+    await row('photo');await put('sky.png',Buffer.from(png,'base64'));c=await th();
+    check(`Your photo goes behind the app, shrunk to under 300,000 letters, under its own skypiedia2.* key on ${nm}`,c.photoSaved&&/^url\(/.test(await css('--photo'))&&await p.evaluate(()=>{const k='skypiedia2.photo.'+THEME.cur().id;return localStorage.getItem(k).length<300000&&!localStorage.getItem('skypiedia2.v1').includes('data:image')}));
+    const box=await (await p.$('#th-win')).boundingBox();await p.mouse.move(box.x+50,box.y+100);await p.mouse.down();await p.mouse.move(box.x+20,box.y+100,{steps:3});await p.mouse.up();
+    check(`Dragging the picture moves what shows on ${nm}`,(await th()).px>50&&(await css('--pos')).startsWith((await th()).px+'%'));
+    await p.$eval('#th-zoom',x=>{x.value=180;x.dispatchEvent(new Event('input',{bubbles:true}))});
+    check(`"closer" zooms the photo on ${nm}`,(await css('--zoom'))==='1.8');
+    let hard=[];for(const look of ['glass','solid','photo'])for(const panel of ['dark','light']){hard.push(...await p.evaluate(([look,panel])=>{THEME.edit({look,panel});const out=[];for(const st of [{name:'home'},{name:'account',params:{open:'photo'}},{name:'library'},{name:'search'},{name:'home',pops:[{name:'card',params:{id:'OP09-001'}}]}]){nav.show({params:{},pops:[],...st});out.push(...READABLE().map(x=>look+' '+panel+' '+st.name+': '+x))}nav.redraw();return out},[look,panel]))}
+    check(`Every word stays readable over your photo, in every pop-up look, dark and light, on ${nm}`,hard.length===0,hard.slice(0,4).join(' | '));
+    await p.reload();await p.waitForTimeout(400);
+    check(`Refresh keeps your photo on ${nm}`,/^url\(/.test(await css('--photo')));
+    await put('notes.txt',Buffer.from('not a picture'),'text/plain');
+    check(`A file that isn't a picture says so and keeps your photo on ${nm}`,/couldn't open that picture/.test(await t('#th-msg'))&&(await th()).photoSaved);
+    await p.evaluate(()=>{const s=localStorage.setItem;Storage.prototype._s=s;Storage.prototype.setItem=function(k,v){if(k==='skypiedia2.photo.room')throw new Error('full');return this._s(k,v)}});
+    const was=await p.evaluate(()=>THEME.photo(THEME.cur()));await put('sky2.png',Buffer.from(png,'base64'));
+    check(`With no room left on the device it says so, keeps your old photo and leaves room for decks on ${nm}`,/there isn't room/.test(await t('#th-msg'))&&await p.evaluate(w=>THEME.photo(THEME.cur())===w,was));
+    await p.evaluate(()=>{Storage.prototype.setItem=Storage.prototype._s});
+    await p.click('[data-thnophoto]');await p.waitForTimeout(100);
+    check(`"take the photo off" goes back to a plain background and frees its space on ${nm}`,!/^url\(/.test(await css('--photo'))&&await p.evaluate(()=>!Object.keys(localStorage).some(k=>k.startsWith('skypiedia2.photo.'))));
+    // making, naming, copying, deleting
+    await p.click('[data-thnew]:not([data-thnew="copy"])');await p.waitForTimeout(100);await p.fill('#th-name','beach day');await p.press('#th-name','Enter');await p.waitForTimeout(100);
+    check(`"make one" makes a new theme and lets you name it on ${nm}`,(await th()).name==='beach day'&&(await th()).n===2&&/beach day/.test(await t('.th-tile.on')));
+    await p.click('[data-thnew="copy"]');await p.waitForTimeout(100);
+    check(`"make a copy" copies it on ${nm}`,(await th()).name==='beach day 2'&&(await th()).n===3);
+    await p.click('[data-thdel="1"]');await p.waitForTimeout(100);const asked=/delete “beach day 2”\?/.test(await t('.th-foot'))&&(await th()).n===3;await p.click('[data-thdel=""]');await p.waitForTimeout(100);const kept=(await th()).n===3;
+    await p.click('[data-thdel="1"]');await p.waitForTimeout(80);await p.click('[data-thdelyes]');await p.waitForTimeout(100);
+    check(`Deleting a theme asks first, "keep it" keeps it, and "delete it" goes back to the one it came from on ${nm}`,asked&&kept&&(await th()).n===2&&(await th()).id==='nightsea');
+    for(let i=0;i<4;i++){await p.click('[data-thnew]:not([data-thnew="copy"])');await p.waitForTimeout(60)}
+    check(`A sixth theme of your own is turned down with the reason, and nothing is lost on ${nm}`,(await th()).n===5&&/you have 5 themes of your own/.test(await t('#th-msg')));
+    await p.click('[data-thuse="paper"]');await p.waitForTimeout(80);await row('accent');await p.click('[data-thacc="#5b9cf0"]');await p.waitForTimeout(80);
+    check(`…and changing a ready-made theme then says why it can't copy, right where you tapped, on ${nm}`,/you have 5 themes/.test(await t('.th-in #th-msg'))&&(await th()).id==='paper'&&(await th()).accent!=='#5b9cf0');
+    // every ready-made theme, on every screen
+    hard=await p.evaluate(()=>{const s=store.get();s.themes={cur:'sky',mine:[]};const red=E.CARDS.filter(c=>c.cat!=='Leader'&&c.col==='R'&&E.legal(c)).slice(20,32),a=LIB.mkDeck('OP09-001'),l=LIB.mkList('combos');red.forEach((x,i)=>{a.cards[x.id]=4;if(i<4)HL.set(a,x.id,i,'rush')});red.slice(0,5).forEach(x=>{l.cards[x.id]=2});const id=red[0].id,out=[];
+      const V=[['home'],['account',{open:'accent'}],['library'],['library',{tab:'lists',filt:1}],['deck',{id:a.id}],['deck',{id:a.id,menu:'open'}],['list',{id:l.id}],['list',{id:l.id,menu:'open'}],['search'],['search',{terms:[{k:'has',v:'Blocker',op:'and'},{k:'has',v:'Rush',op:'or'}]}],['leader',{id:'OP09-001'}],['pickleader'],['home',{},'create'],['home',{},'card',{id:'OP09-001'}],['home',{},'card',{id}],['home',{},'prices',{id}],['home',{},'addto',{id}],['deck',{id:a.id},'addcards',{id:a.id}],['deck',{id:a.id},'addcards',{id:a.id,tab:'full'}],['deck',{id:a.id},'addcards',{id:a.id,tab:'paste'}],['deck',{id:a.id},'packages',{id:a.id}],['deck',{id:a.id},'cover',{id:a.id}]];
+      for(const t of THEME.READY){THEME.use(t.id);for(const [n,q,pn,pp] of V){nav.show({name:n,params:q||{},pops:pn?[{name:pn,params:pp||{}}]:[]});out.push(...READABLE().map(x=>t.name+' '+n+' '+(pn||'')+': '+x))}}return out});
+    check(`Every word is easy to read in all six ready-made themes, on 22 screens and pop-ups, on ${nm}`,hard.length===0,hard.slice(0,5).join(' | '));
+    await fresh();const over2=await p.evaluate(()=>{const bad=[];for(const w of ['casual','formal'])for(const o of ['name','photo','home','accent','hl','look','word']){THEME.edit({word:w,title:{k:'own',v:'a fairly long title for home'}});nav.show({name:'account',params:{open:o},pops:[]});if(document.documentElement.scrollWidth>innerWidth)bad.push(w+' '+o)}return bad});
+    check(`Nothing on your account spills off the side, whichever line is open, casual or formal, on ${nm}`,over2.length===0,over2.join(', '));
+    await p.evaluate(()=>{for(const k of Object.keys(localStorage))if(k.startsWith('skypiedia2.'))localStorage.removeItem(k)})}
     // ---- search page (home + quick search, 2026-12-28) ----
     {const scN=async()=>(await t('#sc-n')).replace(/\s+/g,' '),tiles=()=>p.$$eval('.sc-tile b',a=>a.map(x=>x.textContent)),scY=()=>p.evaluate(()=>Math.round(scrollY));
     await p.goto(FILE());await p.waitForTimeout(300);

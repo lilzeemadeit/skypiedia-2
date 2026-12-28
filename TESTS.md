@@ -210,4 +210,19 @@ Opens over any screen; for now reachable with an address ending `#card=OP05-119`
 | list: name it, make it (Enter too) opens the list; back returns to create new; bounty board says coming soon; × closes | 2026-12-11 | ✓ both |
 | A leader's card window "build a deck" makes the deck and opens it; back returns to the card window | 2026-12-11 | ✓ both |
 
-Screens not built yet (search, account) show a "being rebuilt" page with a working back arrow.
+### Your account + themes, the parts that need no sign-in (built 2026-12-28 from the signed-off mockup, waiting on Z's sign-off)
+| Check (phone + desktop) | Last run | Result |
+|---|---|---|
+| Six ready-made themes; tapping one changes the whole app at once; refresh keeps it and the line you had open | 2026-12-28 | ✓ both |
+| Changing a ready-made theme makes your own copy ("my night sea"), the original stays; up to 5 of your own, a sixth is turned down with the reason | 2026-12-28 | ✓ both |
+| Title on home: skypiedia, a hello for the time of day, nothing, or your words; tapping out of a name box never swallows the tap | 2026-12-28 | ✓ both |
+| Wording casual / formal changes every word; highlight colors change in decks too | 2026-12-28 | ✓ both |
+| Accent that gets lost, or two highlight colors that look alike: says so and offers one that works | 2026-12-28 | ✓ both |
+| Pop-up look glass / solid / your background, dark / light; "see a pop-up" shows it and × returns to the same line | 2026-12-28 | ✓ both |
+| Your photo: shrunk, saved on its own, drag, zoom, take off; a file that isn't a picture, or no room left, says so and loses nothing | 2026-12-28 | ✓ both |
+| Make one, name it, copy it; delete asks first and goes back to the theme it came from | 2026-12-28 | ✓ both |
+| Every word reads at 4.5 to 1 or better (big titles 3 to 1) in all six themes on 22 screens and pop-ups, and over a photo in all six pop-up looks (`tests/readable.js` measures what the browser paints) | 2026-12-28 | ✓ both |
+| Any accent color (216 tried) stays readable on every ready-made theme | 2026-12-28 | ✓ plain checks |
+
+Last full run 2026-12-28 with themes: 66/66 plain, 1,051/1,051 engine, safety, 514/514 phone + 514/514 desktop.
+Still to come with sign in: your name, syncing, picking the site's default theme and publishing themes for everyone.

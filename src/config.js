@@ -10,6 +10,7 @@ const CONFIG={
     state:'skypiedia2.v1',        // decks, lists, collection, settings
     auth:'skypiedia2.auth',       // sign-in session
     defTheme:'skypiedia2.deftheme',
+    photo:'skypiedia2.photo.',    // + a theme's id: that theme's background photo
     prices:'skypiedia2.prices',
     added:'skypiedia2.added',     // admin-approved extra arts
     extras:'skypiedia2.extras',
