@@ -56,7 +56,7 @@ Object.assign(WORDS,{
   fShow:      ['show','Show'],
   fStamps:    ['stamps','Stamps'],
   fColors:    ['colors','Colors'],
-  fOther:     ['other colors','Other colors'],
+  fOther:     ['others','Others'],
   otherShow:  ['show too','Include'],
   otherHide:  ['hide','Exclude'],
   fTags:      ['tags','Tags'],
