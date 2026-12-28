@@ -8,10 +8,13 @@ const TYPES={'.html':'text/html','.json':'application/json','.js':'text/javascri
 const server=http.createServer((q,r)=>{if(q.url==='/favicon.ico'){r.writeHead(204);return r.end()}const f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]).replace(/^\/+/,'')||'index.html');
   if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':TYPES[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)}).listen(0);
 const FILE=()=>`http://127.0.0.1:${server.address().port}/index.html`;
-const SIZES=[['phone',390,844],['desktop',1440,900]];
+// SIZE=phone or SIZE=desktop runs just that one (run-all.sh runs both side by side)
+const SIZES=[['phone',390,844],['desktop',1440,900]].filter(s=>!process.env.SIZE||s[0]===process.env.SIZE);
+// if a step can't be done at all, still show what ran before it
+process.on('unhandledRejection',e=>{for(const r of results.filter(r=>!r.ok))console.log('✗ '+r.name+(r.note?'  ('+r.note+')':''));console.log('STOPPED after '+results.length+' checks: '+(e&&e.stack||e));process.exit(1)});
 const results=[];const check=(name,ok,note)=>results.push({name,ok:!!ok,note});
 (async()=>{const b=await pw.chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome'});
-  for(const [nm,w,h] of SIZES){const ctx=await b.newContext({viewport:{width:w,height:h}}),p=await ctx.newPage();const errs=[];
+  for(const [nm,w,h] of SIZES){const ctx=await b.newContext({viewport:{width:w,height:h}}),p=await ctx.newPage();p.setDefaultTimeout(8000);const errs=[];
     p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/fonts\.googleapis|ERR_/.test(m.text()))errs.push(m.text())});
     await p.addInitScript(()=>{localStorage.setItem('skypiedia.v1','{"lists":["old app data"]}')});
     await p.goto(FILE());await p.waitForTimeout(600);
@@ -26,6 +29,7 @@ const results=[];const check=(name,ok,note)=>results.push({name,ok:!!ok,note});
     // ---- home ----
     const scr=()=>p.getAttribute('#app','data-screen');
     const t=async sel=>((await p.textContent(sel))||'').trim();
+    const pops=()=>p.getAttribute('#app','data-pops');
     check(`Home is the first screen on ${nm}`,(await scr())==='home');
     check(`Home shows "search cards", "create new" and "your library" on ${nm}`,/search cards/.test(await t('#go-search'))&&/create new/.test(await t('#go-create'))&&/your library/.test(await t('#go-library')));
     check(`The name pill reads "sign in" when signed out on ${nm}`,(await t('#namepill'))==='sign in');
@@ -35,7 +39,7 @@ const results=[];const check=(name,ok,note)=>results.push({name,ok:!!ok,note});
     await p.screenshot({path:path.join(__dirname,'shots',nm+'.png')});
     for(const [id,name] of [['#go-search','search'],['#go-library','library'],['#namepill','account']]){
       await p.click(id);await p.waitForTimeout(150);
-      check(`Tapping ${id.slice(1)} opens the ${name} screen on ${nm}`,(await scr())===(name==='library'?'library':'soon')&&(await p.evaluate(()=>history.state.name))===name);
+      check(`Tapping ${id.slice(1)} opens the ${name} screen on ${nm}`,(await scr())===(name==='account'?'soon':name)&&(await p.evaluate(()=>history.state.name))===name);
       await p.reload();await p.waitForTimeout(400);
       check(`Refresh on the ${name} screen stays there on ${nm}`,(await p.evaluate(()=>history.state.name))===name);
       await p.click('[data-back]');await p.waitForTimeout(200);
@@ -50,8 +54,66 @@ const results=[];const check=(name,ok,note)=>results.push({name,ok:!!ok,note});
     check(`Back on a screen with nothing behind it goes home (never off the app) on ${nm}`,(await scr())==='home');
     const keys2=await p.evaluate(()=>Object.keys(localStorage));
     check(`Moving around home writes no saved data on ${nm}`,keys2.every(k=>k==='skypiedia.v1'),keys2.join(', '));
+    // ---- search page (home + quick search, 2026-12-28) ----
+    {const scN=async()=>(await t('#sc-n')).replace(/\s+/g,' '),tiles=()=>p.$$eval('.sc-tile b',a=>a.map(x=>x.textContent)),scY=()=>p.evaluate(()=>Math.round(scrollY));
+    await p.goto(FILE());await p.waitForTimeout(300);
+    await p.evaluate(()=>{sessionStorage.removeItem('skypiedia2.nav');history.replaceState(null,'')});await p.reload();await p.waitForTimeout(400);
+    await p.click('#go-search');await p.waitForTimeout(150);
+    check(`Tapping "search cards" opens search with the cursor already in the bar on ${nm}`,(await scr())==='search'&&await p.evaluate(()=>document.activeElement.id)==='qs-q');
+    check(`Before you search it lists what you can search by: name, number, type, effect on ${nm}`,(await p.$$eval('.sc-ex .lb-fh',a=>a.map(x=>x.textContent))).join()==='name,number,type,effect'&&!(await p.$('.sc-tile'))&&(await scN())==='');
+    check(`Search starts on all cards and all arts on ${nm}`,(await p.$$eval('.sc-page .qs-seg .on',a=>a.map(x=>x.textContent))).join()==='all,all arts');
+    check(`It has the 6 colors, cost 0 to 10, and sort with a direction on ${nm}`,(await p.$$('.sc-page [data-qscol]')).length===6&&(await p.$$('.sc-page [data-qscost]')).length===11&&!!(await p.$('.sc-page #qs-sort'))&&!!(await p.$('.sc-page .qs-dir')));
+    await p.keyboard.type('nami');await p.waitForTimeout(150);
+    const nT=await tiles(),nW=await p.evaluate(()=>{const c=E.CARDS.filter(c=>c.n.includes('nami')||c.an.some(a=>a.includes('nami'))||c.types.some(x=>E.norm(x).includes('nami')));return [c.length,c.reduce((n,x)=>n+x.ver.length,0)]});
+    check(`Typing "nami" shows Nami cards as you type and keeps the keyboard up on ${nm}`,nT.length>10&&nT.some(x=>x==='Nami')&&await p.evaluate(()=>document.activeElement.id)==='qs-q');
+    check(`The line counts every card and art found on ${nm}`,(await scN())===`${nW[0]} cards · ${nW[1]} arts · clear`,await scN());
+    check(`Leaders show up in search too on ${nm}`,await p.evaluate(()=>SC.tiles(SC.p({q:'nami'})).some(t=>t[0].cat==='Leader')));
+    await p.waitForTimeout(400);
+    const subs=await p.$$eval('.sc-tile .sub',a=>a.map(x=>x.textContent));
+    check(`Each picture shows its card number and its own price, never a broken one on ${nm}`,subs.some(x=>/^OP\d\d-\d{3} · \$\d+\.\d\d$/.test(x))&&!subs.some(x=>/NaN|undefined|null|object/.test(x)),subs.slice(0,3).join(' | '));
+    await p.click('.sc-page [data-qsset=\'{"arts":0}\']');await p.waitForTimeout(150);
+    check(`"1 art" shows each card once, with its lowest price and how many arts it has on ${nm}`,(await p.$$('.sc-tile')).length===Math.min(60,nW[0])&&/from \$\d+\.\d\d · \d+ arts/.test((await p.$$eval('.sc-tile .sub',a=>a.map(x=>x.textContent))).join('|'))&&(await scN())===`${nW[0]} cards · clear`,await scN());
+    await p.reload();await p.waitForTimeout(400);
+    check(`Refresh keeps what you typed and "1 art" on ${nm}`,(await scr())==='search'&&(await p.inputValue('#qs-q'))==='nami'&&(await t('.sc-page .qs-seg:nth-child(2) .on'))==='1 art'&&(await p.$$('.sc-tile')).length>10);
+    await p.click('[data-scclear]');await p.waitForTimeout(150);
+    check(`clear empties the search and puts the cursor back in the bar on ${nm}`,(await p.inputValue('#qs-q'))===''&&!!(await p.$('.sc-start'))&&await p.evaluate(()=>document.activeElement.id)==='qs-q');
+    for(const [q,ok] of [['OP05-060','c.id==="OP05-060"'],['straw hat crew','c.types.some(x=>/straw hat crew/i.test(x))'],['draw 2 cards','/draw 2 cards/i.test(c.text+" "+c.trig)']]){
+      await p.click(`[data-sctry="${q}"]`);await p.waitForTimeout(150);
+      const r=await p.evaluate(([q,ok])=>{const f=new Function('E','c','return '+ok),cs=[...new Set(SC.tiles(SC.p({q})).map(t=>t[0]))];return [cs.length,cs.filter(c=>f(E,c)).length,E.CARDS.filter(c=>f(E,c)).length]},[q,ok]);
+      check(`Tapping the example "${q}" searches it and finds every match on ${nm}`,(await p.inputValue('#qs-q'))===q&&r[0]>0&&r[0]===r[1]&&r[1]===r[2]&&(await p.$$('.sc-tile')).length>0,r.join(' / '));
+      await p.click('[data-scclear]');await p.waitForTimeout(100)}
+    await p.click('[data-qscol="R"]');await p.click('[data-qscost="4"]');await p.waitForTimeout(150);
+    check(`Color and cost work with nothing typed, and the line says "red · cost 4" on ${nm}`,/ · red · cost 4 · clear$/.test(await scN())&&await p.evaluate(()=>SC.tiles(SC.p(history.state.params)).every(([c])=>c.col.includes('R')&&c.cost===4)),await scN());
+    check(`With "all", cards that aren't legal show with a soft tag at the top on ${nm}`,(await p.$$('.sc-tile .stag')).length>0);
+    await p.click('.sc-page [data-qsset=\'{"all":0}\']');await p.waitForTimeout(150);
+    check(`"legal" takes banned and rotated out cards away on ${nm}`,!(await p.$('.sc-tile .st-banned,.sc-tile .st-rotated'))&&(await p.$$('.sc-tile')).length>0);
+    await p.click('[data-qscost="4"]');await p.click('.sc-page [data-qsset=\'{"all":1}\']');await p.waitForTimeout(150);
+    const costs=()=>p.$$eval('.sc-tile',a=>a.map(x=>E.BY[E.baseOf(x.dataset.scart)].cost).filter(x=>x!=null));
+    const up=await costs();await p.click('.sc-page .qs-dir');await p.waitForTimeout(150);const dn=await costs();
+    check(`Sort by cost goes low to high, and the arrow flips it on ${nm}`,up.length>5&&up.every((c,i)=>!i||up[i-1]<=c)&&dn[0]>up[0]&&dn.every((c,i)=>!i||dn[i-1]>=c),up[0]+' / '+dn[0]);
+    check(`Long results start with 60 pictures and a "show more" on ${nm}`,(await p.$$('.sc-tile')).length===60&&/show more/.test(await t('[data-scmore]')));
+    await p.click('[data-scmore]');await p.waitForTimeout(150);
+    const y0=await scY();
+    check(`"show more" adds 60 under them without jumping to the top on ${nm}`,(await p.$$('.sc-tile')).length===120&&y0>200,'y '+y0);
+    const nth=await p.getAttribute('.sc-tile:nth-child(70)','data-scart');
+    await p.click('.sc-tile:nth-child(70)');await p.waitForTimeout(250);
+    check(`Tapping a picture opens the card window on that card, over search on ${nm}`,(await pops())==='card'&&(await scr())==='search'&&await p.evaluate(k=>history.state.pops[0].params.id===E.baseOf(k),nth));
+    const inRes=await p.evaluate(()=>{const id=history.state.pops[0].params.id,a=[...new Set(SC.tiles(SC.p(history.state.params)).map(t=>t[0].id))],i=a.indexOf(id),n=CARDSEQ.near(id);return n.next===a[i+1]&&n.prev===a[i-1]});
+    check(`‹ › in the card window follow the search results on ${nm}`,inRes);
+    const y1=await scY();await p.goBack();await p.waitForTimeout(250);
+    check(`Closing the card brings you back to the same spot in the results on ${nm}`,(await pops())===''&&y1>200&&Math.abs((await scY())-y1)<=2&&(await p.$$('.sc-tile')).length===120,`${y1} → ${await scY()}`);
+    await p.reload();await p.waitForTimeout(500);
+    check(`Refresh keeps your spot too on ${nm}`,Math.abs((await scY())-y1)<=2,`${y1} → ${await scY()}`);
+    await p.evaluate(()=>scrollTo(0,0));await p.fill('#qs-q','zzzzqq');await p.waitForTimeout(150);
+    check(`When nothing matches it says so on ${nm}`,/no cards found/.test(await t('#sc-res')));
+    check(`Nothing spills off the side of the search page on ${nm}`,await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await p.click('[data-back]');await p.waitForTimeout(200);
+    check(`Back from search returns home on ${nm}`,(await scr())==='home');
+    await p.click('#go-search');await p.waitForTimeout(150);
+    check(`Opening search again starts fresh on ${nm}`,(await p.inputValue('#qs-q'))===''&&!!(await p.$('.sc-start')));
+    check(`Searching saves nothing to your decks and lists on ${nm}`,await p.evaluate(()=>LIB.all().length)===0);
+    await p.goBack();await p.waitForTimeout(200);await p.evaluate(()=>sessionStorage.removeItem('skypiedia2.cardseq'))}
     // ---- card window ----
-    const pops=()=>p.getAttribute('#app','data-pops');
     await p.goto(FILE()+'#card=OP05-119');await p.waitForTimeout(900);
     check(`An address ending #card=OP05-119 opens that card's window over home on ${nm}`,(await scr())==='home'&&(await pops())==='card'&&/Monkey\.D\.Luffy/.test(await t('.pop-layer .cw-name')));
     const stats=await t('.cw-stats');

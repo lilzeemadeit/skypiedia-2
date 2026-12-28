@@ -5,9 +5,17 @@ cd "$(dirname "$0")/.." || exit 2
 OLD="${1:-../lilzeemadeit/skypiedia}"
 fail=0
 echo "== Build"; python3 src/build.py || fail=1
-echo "== Plain checks"; node tests/checks.mjs || fail=1
-echo "== Engine matches Skypiedia 1"; if [ -d "$OLD/src" ]; then node tests/engine-parity.mjs "$OLD" || fail=1; else echo "SKIPPED: no Skypiedia 1 checkout at $OLD"; fail=1; fi
-echo "== Safety"; sh tests/static-checks.sh || fail=1
-echo "== Browser (phone + desktop)"; node tests/browser.cjs || fail=1
+# the checks don't depend on each other, so they run side by side; each one's result is shown in order
+T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+run(){ n=$1; shift; ( "$@" >"$T/$n" 2>&1; echo $? >"$T/$n.code" ) & }
+run plain node tests/checks.mjs
+if [ -d "$OLD/src" ]; then run parity node tests/engine-parity.mjs "$OLD"; else echo "SKIPPED: no Skypiedia 1 checkout at $OLD" >"$T/parity"; echo 1 >"$T/parity.code"; fi
+run safety sh tests/static-checks.sh
+run phone env SIZE=phone node tests/browser.cjs
+run desktop env SIZE=desktop node tests/browser.cjs
+wait
+show(){ echo "== $2"; cat "$T/$1"; [ "$(cat "$T/$1.code")" = 0 ] || fail=1; }
+show plain "Plain checks"; show parity "Engine matches Skypiedia 1"; show safety "Safety"
+show phone "Browser, phone"; show desktop "Browser, desktop"
 echo; [ $fail = 0 ] && echo "ALL CHECKS PASS" || echo "SOME CHECKS FAILED"
 exit $fail

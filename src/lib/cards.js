@@ -9,6 +9,7 @@ const tcgUrl=pid=>`https://www.tcgplayer.com/product/${pid}`;
 const tcgSearchUrl=c=>`https://www.tcgplayer.com/search/one-piece-card-game/product?q=${encodeURIComponent(c.name+' '+c.id)}`;
 /* if a picture can't load, show the soft card-shaped placeholder instead of a broken-image icon */
 const NOIMG="this.classList.add('noimg')";
+const picImg=k=>`<img loading="lazy" referrerpolicy="no-referrer" src="${cardImg(k)}" alt="" onerror="${NOIMG}">`;
 /* card window details for an art key: a TCGplayer listing (CID~tPID) or a Bandai version */
 const artParams=k=>{const cid=E.baseOf(k),pid=E.tcgPid(k);return pid?{id:cid,t:pid}:{id:cid,v:k}};
 const money=n=>n==null?'':'$'+(+n).toFixed(2);
@@ -24,8 +25,10 @@ const statusTag=c=>{const s=cardStatus(c);return s?`<span class="stag st-${s.key
 /* prices: loaded once, then every screen redraws with them */
 const PRICES={P:null,loading:null,failed:false,
   load(){if(this.P||this.loading)return this.loading;
-    this.loading=fetch(CONFIG.pricesUrl,{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{this.P=j;nav.redraw()}).catch(()=>{this.failed=true;nav.redraw()});
+    this.loading=fetch(CONFIG.pricesUrl,{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{this.P=j;this.show()}).catch(()=>{this.failed=true;this.show()});
     return this.loading},
+  /* a screen that can refresh just its prices (search, while you type) does that; the rest redraw */
+  show(){const s=nav.cur(),d=SCREENS[s.name];if(d&&d.refresh&&!(s.pops||[]).length)d.refresh(s.params);else nav.redraw()},
   of(k){return this.P?E.priceOf(this.P,k):null},
   /* every TCGplayer listing of a card, cheapest first: [productId, name, price, set] */
   all(cid){const cs=(this.P&&this.P.c&&this.P.c[cid])||[];return [...cs].sort((a,b)=>(a[2]??1e9)-(b[2]??1e9))},

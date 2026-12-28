@@ -4,7 +4,7 @@ Run every check after each change: `sh tests/run-all.sh` (build, plain checks, e
 The checks themselves live in `tests/checks.mjs` and `tests/browser.cjs`; this file is the human-readable record.
 
 ## Latest full run
-2026-12-28 (lists colors filter kept simple): ALL CHECKS PASS — 56/56 plain checks, 1,051/1,051 engine-vs-v1, safety, 770/770 browser (phone + desktop).
+2026-12-28 (home + quick search): ALL CHECKS PASS — 56/56 plain checks, 1,051/1,051 engine-vs-v1, safety, 828/828 browser (414 phone + 414 desktop, run side by side).
 
 Re-run every line after each change. Sizes: **phone 390×844**, **desktop 1440×900**.
 Mark each run with the date. A screen is "finished" only after Z signs it off.
@@ -132,6 +132,18 @@ Opens over any screen; for now reachable with an address ending `#card=OP05-119`
 | Card window from a deck: color, "from <list>", strength slider (off stops the glow, strong brings it back), dashed circle removes the color; deck only, list unchanged | 2026-12-11 | ✓ both |
 | clear ›: groups with counts and cards one by one; clear N / clear all take only the color off (every card stays); pop-up stays open | 2026-12-11 | ✓ both |
 | A card taken down to 0 drops its highlight | 2026-12-11 | ✓ both |
+
+### Search page: home + quick search (built 2026-12-28, waiting on Z's OK)
+| Check (phone + desktop) | Last run | Result |
+|---|---|---|
+| "search cards" opens search with the cursor in the bar; before you search it lists name · number · type · effect with an example each; tapping one finds every match | 2026-12-28 | ✓ both |
+| Starts on all cards and all arts; 6 colors, cost 0 to 10, legal / all, 1 art / all arts, sort + direction (same parts as the add cards pop-up); leaders show up too | 2026-12-28 | ✓ both |
+| Results change as you type and the keyboard stays up; the line counts every card and art and names the colors and cost picked; clear puts the cursor back in the bar | 2026-12-28 | ✓ both |
+| All arts: card number + that picture's price; 1 art: lowest price + number of arts; never a broken price | 2026-12-28 | ✓ both |
+| "all" shows a soft tag on cards that aren't legal; "legal" leaves banned and rotated out cards away | 2026-12-28 | ✓ both |
+| 60 pictures at a time, "show more" adds the next ones without jumping | 2026-12-28 | ✓ both |
+| Tapping a picture opens the card window over search; ‹ › follow the results; closing it and refreshing both bring you back to the same spot on the page | 2026-12-28 | ✓ both |
+| Nothing found says so; back returns home; opening search again starts fresh; nothing is saved to decks or lists | 2026-12-28 | ✓ both |
 
 ### Your library, round 3 (built 2026-12-13 after Z's OK of the round 3 draft)
 | Check (phone + desktop) | Last run | Result |

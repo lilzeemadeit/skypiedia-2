@@ -9,14 +9,18 @@ const HOME={name:'home',params:{},pops:[],depth:0};
 const nav={
   state(){const s=history.state;return s&&s.name?s:null},
   cur(){return this.state()||HOME},
+  /* remember how far down the page and each pop-up you were, so back and refresh bring you to the same spot */
+  mark(){const c=this.state();if(!c)return;history.replaceState({...c,y:Math.round(scrollY),ys:[...document.querySelectorAll('#app .pop-sheet')].map(x=>Math.round(x.scrollTop))},'')},
   push(st){history.pushState(st,'');this.show(st)},
   replace(st){history.replaceState(st,'');this.show(st)},
-  go(name,params){const c=this.cur();this.push({name,params:params||{},pops:[],depth:(c.depth||0)+1})},
-  pop(name,params){const c=this.cur();this.push({...c,pops:[...(c.pops||[]),{name,params:params||{}}],depth:(c.depth||0)+1})},
+  go(name,params){this.mark();const c=this.cur();this.push({name,params:params||{},pops:[],depth:(c.depth||0)+1});
+    /* e.g. search puts the cursor in its bar when you open it (not on back or refresh) */
+    const d=SCREENS[name];if(d&&d.opened)d.opened()},
+  pop(name,params){this.mark();const c=this.cur();this.push({...c,pops:[...(c.pops||[]),{name,params:params||{}}],depth:(c.depth||0)+1})},
   /* change the top pop-up's (or the screen's) details without a new history entry */
   update(params){const c=this.cur(),pops=[...(c.pops||[])];
     if(pops.length){const t=pops[pops.length-1];pops[pops.length-1]={...t,params:{...t.params,...params}};this.replace({...c,pops})}
-    else this.replace({...c,params:{...c.params,...params}})},
+    else{const y=scrollY;this.replace({...c,params:{...c.params,...params},y,ys:[]})}},
   close(){const c=this.cur();if(!(c.pops||[]).length)return this.back();
     if(c.depth>0)history.back();else this.replace({...c,pops:c.pops.slice(0,-1)})},
   closeAll(){const c=this.cur(),n=(c.pops||[]).length;if(!n)return;
@@ -45,8 +49,8 @@ const nav={
     st={...HOME,...st,pops:st.pops||[]};
     try{sessionStorage.setItem(CONFIG.keys.nav,JSON.stringify(st))}catch(e){}
     const app=document.getElementById('app');
-    const keep=keepScroll?[...app.querySelectorAll('.pop-sheet')].map(x=>x.scrollTop):[];
-    const y=keepScroll?scrollY:0;
+    const keep=keepScroll?[...app.querySelectorAll('.pop-sheet')].map(x=>x.scrollTop):st.ys||[];
+    const y=keepScroll?scrollY:st.y||0;
     const draw=SCREENS[st.name]&&!SCREENS[st.name].popup?SCREENS[st.name]:SCREENS.soon;
     app.dataset.screen=draw===SCREENS.soon?'soon':st.name;
     app.dataset.pops=st.pops.map(p=>p.name).join(' ');
@@ -64,6 +68,8 @@ const nav={
       history.replaceState(this.state(),'',location.pathname+location.search);
       if(m&&E.BY[m[1].toUpperCase()])this.pop('card',{id:m[1].toUpperCase()})};
     history.replaceState(st,'');this.show(st);fromHash();
+    if('scrollRestoration' in history)history.scrollRestoration='manual';
+    addEventListener('pagehide',()=>this.mark());
     addEventListener('hashchange',fromHash);
     addEventListener('popstate',e=>this.show(this._applyCarry(e.state&&e.state.name?e.state:{...HOME})));
     addEventListener('keydown',e=>{if(e.key==='Escape'&&(this.cur().pops||[]).length)this.close()});
