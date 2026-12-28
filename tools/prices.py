@@ -43,7 +43,7 @@ def set_code(name):
     m = re.match(r'(OP\d\d-EB\d\d):', name)
     if m:
         return m.group(1)
-    m = re.match(r'(OP|EB|PRB)(\d\d):', name)
+    m = re.match(r'(OP|EB|PRB|PEB)(\d\d):', name)
     if m:
         return f'{m.group(1)}-{m.group(2)}'
     m = re.match(r'ST-(\d\d):', name)

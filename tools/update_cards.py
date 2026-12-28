@@ -2,14 +2,18 @@
 Usage: python3 tools/update_cards.py <path to punk-records/english/>
 Run daily by .github/workflows/cards.yml. Stops with an error, changing nothing that gets
 published, if the new data has lost any card or version (that means the source is broken, not Bandai)."""
-import json, os, subprocess, sys
+import datetime, json, os, re, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'src', 'data.js')
 
 
-def cards():
+def load():
     s = open(DATA, encoding='utf-8').read()
-    return {c[0]: c for c in json.loads(s[s.index('{'):s.rindex('}') + 1])['cards']}
+    return json.loads(s[s.index('{'):s.rindex('}') + 1])
+
+
+def cards():
+    return {c[0]: c for c in load()['cards']}
 
 
 before_text = open(DATA, encoding='utf-8').read()
@@ -27,5 +31,14 @@ if not added and not changed:
     open(DATA, 'w', encoding='utf-8').write(before_text)
     print('No new cards.')
     sys.exit(0)
+if added:  # newest first: [[date, [card numbers]], ...]
+    data = load()
+    data['added'].insert(0, [datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d'), added])
+    open(DATA, 'w', encoding='utf-8').write('window.DATA=' + json.dumps(data, separators=(',', ':'), ensure_ascii=False) + ';')
+# sets, types, attributes and rarities reach the filters by themselves; a keyword Bandai invents needs a person
+KNOWN = {'Rush', 'Rush: Character', 'Blocker', 'Banish', 'Double Attack', 'Unblockable'}
+odd = sorted({k for i in added for k in re.findall(r'\[([A-Z][^\]]{2,30})\] ?\(', new[i][8])} - KNOWN)
+if odd:
+    print(f'::warning::New keywords the filters do not know yet: {odd}')
 print(f'{len(added)} new cards: {added}\n{len(changed)} changed cards: {changed}')
 subprocess.run([sys.executable, os.path.join(ROOT, 'src', 'build.py')], check=True)

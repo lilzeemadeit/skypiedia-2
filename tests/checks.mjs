@@ -19,13 +19,17 @@ const search = (typed, opts = {}) => { const s = E.newS(); Object.assign(s, opts
 const n = x => x.toLocaleString('en-US');
 
 // ---- card data ----
-// at least, not exactly: new sets add cards (tools/build_cards.py), but cards must never disappear
+// at least, not exactly: new cards arrive by themselves (.github/workflows/cards.yml), but cards must never disappear
 check('The card data has at least 3,004 cards', () => [E.CARDS.length >= 3004, n(E.CARDS.length)]);
 check('The card data has more than 5,000 versions (alt arts, reprints)', () => { const v = E.CARDS.reduce((a, c) => a + c.ver.length, 0); return [v > 5000, n(v)]; });
 check('Every card has a number, name and card type', () => E.CARDS.every(c => c.id && c.name && ['Leader', 'Character', 'Event', 'Stage'].includes(c.cat)));
 check('OP-18 is in the card data', () => E.SETS.includes('OP-18'));
 check('ST-37 and ST-38 are in the card data with all 17 cards each', () => ['ST37', 'ST38'].every(p => E.CARDS.filter(c => c.id.startsWith(p + '-')).length === 17));
 check('A brand-new set counts as the newest without anyone editing the release order', () => { const d = JSON.parse(JSON.stringify(DATA)); const c = JSON.parse(JSON.stringify(d.cards.find(r => r[0] === 'OP18-001'))); c[0] = 'OP99-001'; c[14] = [['OP99-001', 'L', 'OP-99']]; d.cards.push(c); const N = makeEngine(d); return N.setRank('OP-99') === 0 && N.setRank('OP-18') > 0; });
+check('A new set, set line, type and rarity all reach the filters without anyone editing them', () => { const d = JSON.parse(JSON.stringify(DATA)); const c = JSON.parse(JSON.stringify(d.cards.find(r => r[0] === 'OP18-001'))); c[0] = 'PEB01-001'; c[10] = ['Brand New Crew']; c[14] = [['PEB01-001', 'DreamRare', 'PEB-01']]; d.cards.push(c); const N = makeEngine(d); const f = t => { const s = N.newS(); N.applyTyped(s, t); return N.runSearch(s).map(x => x.id).join(); };
+  return N.SETS.includes('PEB-01') && N.TYPES.includes('Brand New Crew') && N.RARS.some(r => r[0] === 'DreamRare') && f('set:peb-01') === 'PEB01-001' && f('type:"Brand New Crew"') === 'PEB01-001' && f('rarity:dreamrare') === 'PEB01-001'; });
+check('Every set sits in exactly one group in the set filter, and premium extra boosters sit with extra + best sets', () => { const rows = eval(read('src/lib/filters.js').match(/SETROWS:(\[\[.*\]\]),/)[1]); const hit = s => rows.filter(r => r[1].test(s)).map(r => r[0]); return E.SETS.every(s => hit(s).length === 1) && hit('PEB-01').join() === 'setExtra'; });
+check('Every card in the "added" record is a real card', () => DATA.added.length > 0 && DATA.added.every(([d, ids]) => /^\d{4}-\d\d-\d\d$/.test(d) && ids.every(i => E.BY[i])));
 check('Every set in the card data has a place in the release order', () => { const m = E.SETS.filter(s => /^(OP|EB|ST|PRB)/.test(s) && !E.RELORDER.includes(s)); return [m.length === 0, m.join(', ')]; });
 
 // ---- search ----

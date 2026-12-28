@@ -45,6 +45,6 @@ const FL={
     if(id==='colors')out.push(...SC.colors(p));
     ts.forEach((t,i)=>{if(FL.of(id)(t))out.push(TERMS.isNot(ts,i)?W('trNo',TERMS.label(t,1)):TERMS.label(t,1))});
     return out.join(', ')},
-  SETROWS:[['setMain',/^OP/],['setExtra',/^(EB|PRB)/],['setStarter',/^ST/],['setOther',/^(?!OP|EB|PRB|ST)/]],
+  SETROWS:[['setMain',/^OP/],['setExtra',/^(EB|PRB|PEB)/],['setStarter',/^ST/],['setOther',/^(?!OP|EB|PRB|PEB|ST)/]],
   TRY:['effect: k.o.','trigger: draw 1 card','name: nami','type: navy','cost 3 to 5','power 6000+','set: op-05','rarity: sr','red not blocker'],
 };

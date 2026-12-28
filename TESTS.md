@@ -272,3 +272,10 @@ Last full run 2026-12-28 with more filters: 82/82 plain, 1,051/1,051 engine, saf
 | Jobs: how many cards do each job, how often each searcher hits, types you share | 2026-12-28 | ✓ both |
 
 Last full run 2026-12-28 with Lvl5.5: 93/93 plain, 1,051/1,051 engine, safety, 594/594 phone + 594/594 desktop.
+
+## New cards arrive by themselves (2026-12-28)
+| Check | Last run | Result |
+|---|---|---|
+| New set, new set line (PEB-01), new type and new rarity reach search and filters with no edits | plain | ✓ |
+| Every set is in exactly one group of the set filter; a set the release order doesn't know counts as newest | plain | ✓ |
+| The updater adds missing cards and writes down the day; does nothing when nothing is new; stops and restores if a card is missing from the source | run by hand on old / same / broken data | ✓ |

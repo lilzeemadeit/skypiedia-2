@@ -2,7 +2,7 @@
 // Bandai's site doesn't let other websites show its card pictures directly, so the app asks this function,
 // which fetches the official picture and passes it back. It only accepts real card numbers (e.g. OP01-001,
 // OP01-001_p1, P-063), so it can't be used to fetch anything else. Public on purpose: <img> tags can't sign in.
-const ID = /^(?:OP|ST|EB|PRB|P)\d{0,2}-\d{3}(?:_[pr]\d{1,2})?$/;
+const ID = /^(?:OP|ST|EB|PRB|PEB|P)\d{0,2}-\d{3}(?:_[pr]\d{1,2})?$/;
 const cors = { "Access-Control-Allow-Origin": "*", "Cross-Origin-Resource-Policy": "cross-origin" };
 
 Deno.serve(async (req: Request) => {

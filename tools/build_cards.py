@@ -46,7 +46,7 @@ out.sort(key=lambda r:r[0])
 print(len(out), sum(len(r[14]) for r in out))
 # legality
 old=open(os.path.join(ROOT,'src','data.js'),encoding='utf-8').read();old=json.loads(old[old.index('{'):old.rindex('}')+1])
-data={'asOf':old['asOf'],'still':old['still'],'banned':old['banned'],'cards':out}
+data={'asOf':old['asOf'],'still':old['still'],'banned':old['banned'],'added':old.get('added',[]),'cards':out}
 open(os.path.join(ROOT,'src','data.js'),'w',encoding='utf-8').write('window.DATA='+json.dumps(data,separators=(',',':'),ensure_ascii=False)+';')
 print(os.path.getsize(os.path.join(ROOT,'src','data.js'))//1024,'KB')
 c=collections.Counter(h for r in out for h in r[12]);print(c.most_common(14))
