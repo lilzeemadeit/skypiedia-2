@@ -1,4 +1,4 @@
-As of Dec 28, 2026: {'sure': 3828, 'unmatched': 693, 'order': 598, 'shared_listing': 1, 'extra_arts': 2277}; 7408 TCGplayer products with a card number
+As of Dec 28, 2026: {'sure': 3874, 'unmatched': 694, 'order': 620, 'shared_listing': 1, 'extra_arts': 2277}; 7408 TCGplayer products with a card number
 OK  EB01-001         ->  544523 Kouzuki Oden [EB01: Extra Booster Memorial Collection] $0.22
 OK  EB01-001_p1      ->  544524 Kouzuki Oden (Alternate Art) [EB01: Extra Booster Memorial Collection] $39.48
 OK  EB01-001_p2      ->  629086 Kouzuki Oden (SP) [EB02: Extra Booster Anime 25th Collection] $None
@@ -4380,6 +4380,7 @@ OK  P-153            ->  717033 Portgas.D.Ace (Premium Card Collection -Flame-Fl
 OK  P-154            ->  717034 Monkey.D.Luffy (Premium Card Collection -Flame-Flame Fruit Coliseum Edition-) [One Piece Promotion Cards] $12.39
 OK  P-155            ->  710803 Trafalgar Law (Pirates Party 2026 Vol. 2) [One Piece Promotion Cards] $0.31
 OK  P-157            ->  717555 Monkey.D.Luffy (Pirates Party 2026 Vol. 3) [One Piece Promotion Cards] $1.24
+--- P-162            (set Promotion card) candidates: 
 ORD PRB01-001        ->  586607 Sanji (PRB01-001) [PRB01: Premium Booster -The Best-] $0.51
 ORD PRB01-001_p1     ->  586608 Sanji (PRB01-001) (Alternate Art) [PRB01: Premium Booster -The Best-] $88.14
 OK  PRB02-001        ->  653428 Koby [PRB02: Premium Booster -The Best- Vol. 2] $4.71
@@ -5119,3 +5120,71 @@ OK  ST36-002         ->  706363 Killer [ST-36: Starter Deck 36 YELLOW Eustass"Ca
 OK  ST36-003         ->  706364 Scratchmen Apoo [ST-36: Starter Deck 36 YELLOW Eustass"Captain"Kid] $0.41
 OK  ST36-004         ->  706365 Bartolomeo [ST-36: Starter Deck 36 YELLOW Eustass"Captain"Kid] $0.15
 OK  ST36-005         ->  706366 Eustass"Captain"Kid (ST36-005) [ST-36: Starter Deck 36 YELLOW Eustass"Captain"Kid] $0.98
+OK  ST37-001         ->  738535 Monkey.D.Luffy (001) [ST-37: Starter Deck 37 The Desert Princess and the Pirates] $0.96
+OK  ST37-001_p1      ->  739356 Monkey.D.Luffy (001) (Alternate Art) [ST-37: Starter Deck 37 The Desert Princess and the Pirates] $27.89
+OK  ST37-002         ->  738536 Usopp [ST-37: Starter Deck 37 The Desert Princess and the Pirates] $0.13
+OK  ST37-002_p1      ->  739357 Usopp (Full Art) [ST-37: Starter Deck 37 The Desert Princess and the Pirates] $1.28
+OK  ST37-003         ->  738537 Sanji [ST-37: Starter Deck 37 The Desert Princess and the Pirates] $0.15
+OK  ST37-003_p1      ->  739358 Sanji (Full Art) [ST-37: Starter Deck 37 The Desert Princess and the Pirates] $3.24
+OK  ST37-004         ->  738538 Tony Tony.Chopper [ST-37: Starter Deck 37 The Desert Princess and the Pirates] $0.15
+OK  ST37-004_p1      ->  739359 Tony Tony.Chopper (Full Art) [ST-37: Starter Deck 37 The Desert Princess and the Pirates] $6.71
+OK  ST37-005         ->  738539 Nami [ST-37: Starter Deck 37 The Desert Princess and the Pirates] $0.17
+OK  ST37-005_p1      ->  739360 Nami (Full Art) [ST-37: Starter Deck 37 The Desert Princess and the Pirates] $7.38
+OK  ST37-006         ->  738540 Portgas.D.Ace [ST-37: Starter Deck 37 The Desert Princess and the Pirates] $0.13
+OK  ST37-006_p1      ->  739361 Portgas.D.Ace (Full Art) [ST-37: Starter Deck 37 The Desert Princess and the Pirates] $5.05
+OK  ST37-007         ->  738541 Monkey.D.Luffy (007) [ST-37: Starter Deck 37 The Desert Princess and the Pirates] $3.57
+OK  ST37-007_p1      ->  739362 Monkey.D.Luffy (007) (Full Art) [ST-37: Starter Deck 37 The Desert Princess and the Pirates] $15.93
+OK  ST37-008         ->  738542 Roronoa Zoro [ST-37: Starter Deck 37 The Desert Princess and the Pirates] $0.14
+OK  ST37-008_p1      ->  739363 Roronoa Zoro (Full Art) [ST-37: Starter Deck 37 The Desert Princess and the Pirates] $4.68
+OK  ST37-009         ->  738543 Igaram [ST-37: Starter Deck 37 The Desert Princess and the Pirates] $0.28
+OK  ST37-009_p1      ->  739364 Igaram (Full Art) [ST-37: Starter Deck 37 The Desert Princess and the Pirates] $2.59
+OK  ST37-010         ->  738544 Koza [ST-37: Starter Deck 37 The Desert Princess and the Pirates] $0.12
+OK  ST37-010_p1      ->  739365 Koza (Full Art) [ST-37: Starter Deck 37 The Desert Princess and the Pirates] $2.12
+OK  ST37-011         ->  738545 Smoker [ST-37: Starter Deck 37 The Desert Princess and the Pirates] $0.11
+OK  ST37-011_p1      ->  739366 Smoker (Full Art) [ST-37: Starter Deck 37 The Desert Princess and the Pirates] $0.68
+OK  ST37-012         ->  738546 Chaka & Pell [ST-37: Starter Deck 37 The Desert Princess and the Pirates] $0.2
+OK  ST37-012_p1      ->  739367 Chaka & Pell (Full Art) [ST-37: Starter Deck 37 The Desert Princess and the Pirates] $1.94
+OK  ST37-013         ->  738547 Nefeltari Vivi & Karoo [ST-37: Starter Deck 37 The Desert Princess and the Pirates] $0.64
+OK  ST37-013_p1      ->  739369 Nefeltari Vivi & Karoo (Full Art) [ST-37: Starter Deck 37 The Desert Princess and the Pirates] $9.93
+OK  ST37-014         ->  738548 Eyelashes [ST-37: Starter Deck 37 The Desert Princess and the Pirates] $0.25
+OK  ST37-014_p1      ->  739370 Eyelashes (Full Art) [ST-37: Starter Deck 37 The Desert Princess and the Pirates] $2.37
+OK  ST37-015         ->  738549 You're the One Who's a Minnow!!! [ST-37: Starter Deck 37 The Desert Princess and the Pirates] $0.17
+OK  ST37-015_p1      ->  739371 You're the One Who's a Minnow!!! (Parallel) [ST-37: Starter Deck 37 The Desert Princess and the Pirates] $2.38
+OK  ST37-016         ->  738550 You Still Don't Get It!! [ST-37: Starter Deck 37 The Desert Princess and the Pirates] $0.23
+OK  ST37-016_p1      ->  739372 You Still Don't Get It!! (Parallel) [ST-37: Starter Deck 37 The Desert Princess and the Pirates] $1.32
+OK  ST37-017         ->  738551 I'm Gonna Defeat You!!! [ST-37: Starter Deck 37 The Desert Princess and the Pirates] $0.38
+OK  ST37-017_p1      ->  739373 I'm Gonna Defeat You!!! (Parallel) [ST-37: Starter Deck 37 The Desert Princess and the Pirates] $1.25
+ORD ST38-001         ->  738552 Mr.0(Crocodile) (001) [ST-38: Starter Deck 38 Baroque Works] $0.65
+ORD ST38-001_p1      ->  739374 Mr.0(Crocodile) (001) (Alternate Art) [ST-38: Starter Deck 38 Baroque Works] $32.02
+OK  ST38-002         ->  738553 Ms. Wednesday [ST-38: Starter Deck 38 Baroque Works] $0.14
+OK  ST38-002_p1      ->  739375 Ms. Wednesday (Full Art) [ST-38: Starter Deck 38 Baroque Works] $2.46
+OK  ST38-003         ->  738554 Ms. All Sunday [ST-38: Starter Deck 38 Baroque Works] $1.23
+OK  ST38-003_p1      ->  739376 Ms. All Sunday (Full Art) [ST-38: Starter Deck 38 Baroque Works] $13.09
+ORD ST38-004         ->  738555 Miss.Goldenweek(Marianne) [ST-38: Starter Deck 38 Baroque Works] $0.12
+ORD ST38-004_p1      ->  739377 Miss.Goldenweek(Marianne) (Full Art) [ST-38: Starter Deck 38 Baroque Works] $2.46
+ORD ST38-005         ->  738556 Miss Doublefinger(Zala) [ST-38: Starter Deck 38 Baroque Works] $1.23
+ORD ST38-005_p1      ->  739378 Miss Doublefinger(Zala) (Full Art) [ST-38: Starter Deck 38 Baroque Works] $9.9
+ORD ST38-006         ->  738557 Miss.Valentine(Mikita) [ST-38: Starter Deck 38 Baroque Works] $0.15
+ORD ST38-006_p1      ->  739379 Miss.Valentine(Mikita) (Full Art) [ST-38: Starter Deck 38 Baroque Works] $2.85
+ORD ST38-007         ->  738558 Miss.MerryChristmas(Drophy) [ST-38: Starter Deck 38 Baroque Works] $0.16
+ORD ST38-007_p1      ->  739380 Miss.MerryChristmas(Drophy) (Full Art) [ST-38: Starter Deck 38 Baroque Works] $0.87
+ORD ST38-008         ->  738559 Mr.0(Crocodile) (008) [ST-38: Starter Deck 38 Baroque Works] $1.15
+ORD ST38-008_p1      ->  739381 Mr.0(Crocodile) (008) (Full Art) [ST-38: Starter Deck 38 Baroque Works] $20.39
+ORD ST38-009         ->  738560 Mr.1(Daz.Bonez) [ST-38: Starter Deck 38 Baroque Works] $0.19
+ORD ST38-009_p1      ->  739382 Mr.1(Daz.Bonez) (Full Art) [ST-38: Starter Deck 38 Baroque Works] $1.49
+ORD ST38-010         ->  738561 Mr.2.Bon.Kurei(Bentham) [ST-38: Starter Deck 38 Baroque Works] $0.25
+ORD ST38-010_p1      ->  739383 Mr.2.Bon.Kurei(Bentham) (Full Art) [ST-38: Starter Deck 38 Baroque Works] $2.53
+ORD ST38-011         ->  738562 Mr.3(Galdino) [ST-38: Starter Deck 38 Baroque Works] $0.32
+ORD ST38-011_p1      ->  739384 Mr.3(Galdino) (Full Art) [ST-38: Starter Deck 38 Baroque Works] $1.28
+ORD ST38-012         ->  738563 Mr.4(Babe) [ST-38: Starter Deck 38 Baroque Works] $0.18
+ORD ST38-012_p1      ->  739385 Mr.4(Babe) (Full Art) [ST-38: Starter Deck 38 Baroque Works] $1.09
+ORD ST38-013         ->  738564 Mr.5(Gem) [ST-38: Starter Deck 38 Baroque Works] $0.25
+ORD ST38-013_p1      ->  739386 Mr.5(Gem) (Full Art) [ST-38: Starter Deck 38 Baroque Works] $1.28
+OK  ST38-014         ->  738565 Mr.9 [ST-38: Starter Deck 38 Baroque Works] $0.14
+OK  ST38-014_p1      ->  739391 Mr.9 (Full Art) [ST-38: Starter Deck 38 Baroque Works] $0.77
+OK  ST38-015         ->  738566 Don't Be So Full of Yourself. Fish Bait. [ST-38: Starter Deck 38 Baroque Works] $0.25
+OK  ST38-015_p1      ->  739388 Don't Be So Full of Yourself. Fish Bait. (Parallel) [ST-38: Starter Deck 38 Baroque Works] $0.95
+OK  ST38-016         ->  738567 Do You Realize Who I Am?! [ST-38: Starter Deck 38 Baroque Works] $0.27
+OK  ST38-016_p1      ->  739389 Do You Realize Who I Am?! (Parallel) [ST-38: Starter Deck 38 Baroque Works] $3.39
+OK  ST38-017         ->  738568 I've Won. Soon the Poison Will Start to Take Effect. [ST-38: Starter Deck 38 Baroque Works] $0.14
+OK  ST38-017_p1      ->  739390 I've Won. Soon the Poison Will Start to Take Effect. (Parallel) [ST-38: Starter Deck 38 Baroque Works] $1.33
