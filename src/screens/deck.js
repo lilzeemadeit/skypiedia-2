@@ -6,7 +6,7 @@
    - tabs cards · stats · hand, with the deck's tags (same tags as lists) on the right
    - cards: ▦ pictures / ☰ rows (rows have −/+), "show only ▾" (cost, card type); tap a card for the card window,
      which has −/+ for this deck. add cards · import · share along the bottom.
-   - stats: cost curve (tap a bar to show only those), card types, counters + abilities, average power, a sample hand
+   - stats: cost curve (tap a bar to show only those), card types, counters + abilities, average power, a sample hand; the tiny ◇ is the way into Lvl5.5 (lvl55.js)
    - hand: 5 cards, draw again, one mulligan
    The deck keeps the exact art you picked for each card.
    Part 2 (mockups "package cards glow", "packages pop-up", "clear highlights", "card window from a deck"):
@@ -69,7 +69,8 @@ SCREENS.deck=p=>{
       <div class="lib-label">${esc(W('countersAbilities'))}</div><div class="dk-chips">${pill('counter1000',s.counter1000)}${pill('counter2000',s.counter2000)}${pill('trigger',s.trigger)}${pill('blocker',s.blocker)}${pill('rush',s.rush)}</div>
       ${s.avgPower?`<p class="sub">${esc(W('avgPower',s.avgPower.toLocaleString()))}</p>`:''}
       <div class="lib-label">${esc(W('sampleHand'))}</div>
-      ${n<5?`<p class="sub">${esc(W('handNeeds5'))}</p>`:`<div class="dk-mini">${(p.hand||[]).filter(id=>E.BY[id]).map(id=>`<button class="ph dk-hc" data-dkcard="${esc(id)}" aria-label="${esc(E.BY[id].name)}">${pic(DK.art(d,id))}</button>`).join('')}<button class="btn dark" data-dkhand="new">${esc(W('drawAgain'))}</button></div>`}`;
+      ${n<5?`<p class="sub">${esc(W('handNeeds5'))}</p>`:`<div class="dk-mini">${(p.hand||[]).filter(id=>E.BY[id]).map(id=>`<button class="ph dk-hc" data-dkcard="${esc(id)}" aria-label="${esc(E.BY[id].name)}">${pic(DK.art(d,id))}</button>`).join('')}<button class="btn dark" data-dkhand="new">${esc(W('drawAgain'))}</button></div>`}
+      <button class="dk-door" data-go="lvl55" data-params='${esc(JSON.stringify({id:d.id}))}' aria-label="Lvl5.5">◇</button>`;
   }else{
     const h=(p.hand||[]).filter(id=>E.BY[id]);
     body=n<5?`<p class="sub lib-empty">${esc(W('handNeeds5'))}</p>`:!h.length?`<button class="btn accent" data-dkhand="new">${esc(W('drawHand'))}</button>`

@@ -128,9 +128,9 @@ const results=[];const check=(name,ok,note)=>results.push({name,ok:!!ok,note});
     check(`…and changing a ready-made theme then says why it can't copy, right where you tapped, on ${nm}`,/you have 5 themes/.test(await t('.th-in #th-msg'))&&(await th()).id==='paper'&&(await th()).accent!=='#5b9cf0');
     // every ready-made theme, on every screen
     hard=await p.evaluate(()=>{const s=store.get();s.themes={cur:'sky',mine:[]};const red=E.CARDS.filter(c=>c.cat!=='Leader'&&c.col==='R'&&E.legal(c)).slice(20,32),a=LIB.mkDeck('OP09-001'),l=LIB.mkList('combos');red.forEach((x,i)=>{a.cards[x.id]=4;if(i<4)HL.set(a,x.id,i,'rush')});red.slice(0,5).forEach(x=>{l.cards[x.id]=2});const id=red[0].id,out=[];
-      const V=[['home'],['account',{open:'accent'}],['library'],['library',{tab:'lists',filt:1}],['deck',{id:a.id}],['deck',{id:a.id,menu:'open'}],['deck',{id:a.id,marking:1}],['deck',{id:a.id,marking:2,sm:'stampHave'}],['list',{id:l.id}],['list',{id:l.id,menu:'open'}],['search'],['search',{terms:[{k:'has',v:'Blocker',op:'and'},{k:'has',v:'Rush',op:'or'}]}],...FL.GROUPS.map(g=>['search',{terms:[{k:'has',v:'Blocker',op:'and'},{k:'our',v:'draw',op:'not'},{k:'attr',v:'Slash',op:'and'},{k:'attr',v:'Strike',op:'not'}],cols:['R'],cost:[2]},'filters',{open:g[0],q:'k.o. up'}]),['leader',{id:'OP09-001'}],['pickleader'],['home',{},'create'],['home',{},'card',{id:'OP09-001'}],['home',{},'card',{id}],['home',{},'prices',{id}],['home',{},'addto',{id}],['deck',{id:a.id},'addcards',{id:a.id}],['deck',{id:a.id},'addcards',{id:a.id,tab:'full'}],['deck',{id:a.id},'addcards',{id:a.id,tab:'paste'}],['deck',{id:a.id},'packages',{id:a.id}],['deck',{id:a.id},'cover',{id:a.id}],['bounty',{src:1,open:red[0].id}],['bounty',{menu:'clear'}],['bounty',{},'bountyadd',{pick:[a.id]}],['bounty',{},'bountyadd',{ids:[a.id,l.id]}],['store'],['showshop']];BB.put([a.id,l.id]);BB.pick(red[0].id,1);
+      const V=[['home'],['account',{open:'accent'}],['library'],['library',{tab:'lists',filt:1}],['deck',{id:a.id}],['deck',{id:a.id,menu:'open'}],['deck',{id:a.id,marking:1}],['deck',{id:a.id,marking:2,sm:'stampHave'}],['list',{id:l.id}],['list',{id:l.id,menu:'open'}],['deck',{id:a.id,tab:'stats'}],['lvl55',{id:a.id,y:'g:event',math:1,guess:1}],['lvl55',{id:a.id,tab:'jobs',job:'blocker'}],['lvl55',{id:a.id},'oddspick',{id:a.id,slot:'y'}],['search'],['search',{terms:[{k:'has',v:'Blocker',op:'and'},{k:'has',v:'Rush',op:'or'}]}],...FL.GROUPS.map(g=>['search',{terms:[{k:'has',v:'Blocker',op:'and'},{k:'our',v:'draw',op:'not'},{k:'attr',v:'Slash',op:'and'},{k:'attr',v:'Strike',op:'not'}],cols:['R'],cost:[2]},'filters',{open:g[0],q:'k.o. up'}]),['leader',{id:'OP09-001'}],['pickleader'],['home',{},'create'],['home',{},'card',{id:'OP09-001'}],['home',{},'card',{id}],['home',{},'prices',{id}],['home',{},'addto',{id}],['deck',{id:a.id},'addcards',{id:a.id}],['deck',{id:a.id},'addcards',{id:a.id,tab:'full'}],['deck',{id:a.id},'addcards',{id:a.id,tab:'paste'}],['deck',{id:a.id},'packages',{id:a.id}],['deck',{id:a.id},'cover',{id:a.id}],['bounty',{src:1,open:red[0].id}],['bounty',{menu:'clear'}],['bounty',{},'bountyadd',{pick:[a.id]}],['bounty',{},'bountyadd',{ids:[a.id,l.id]}],['store'],['showshop']];BB.put([a.id,l.id]);BB.pick(red[0].id,1);
       for(const t of THEME.READY){THEME.use(t.id);for(const [n,q,pn,pp] of V){nav.show({name:n,params:q||{},pops:pn?[{name:pn,params:pp||{}}]:[]});out.push(...READABLE().map(x=>t.name+' '+n+' '+(pn||'')+': '+x))}}return out});
-    check(`Every word is easy to read in all six ready-made themes, on 41 screens and pop-ups, on ${nm}`,hard.length===0,hard.slice(0,5).join(' | '));
+    check(`Every word is easy to read in all six ready-made themes, on 45 screens and pop-ups, on ${nm}`,hard.length===0,hard.slice(0,5).join(' | '));
     await fresh();const over2=await p.evaluate(()=>{const bad=[];for(const w of ['casual','formal'])for(const o of ['name','photo','home','accent','hl','look','word']){THEME.edit({word:w,title:{k:'own',v:'a fairly long title for home'}});nav.show({name:'account',params:{open:o},pops:[]});if(document.documentElement.scrollWidth>innerWidth)bad.push(w+' '+o)}return bad});
     check(`Nothing on your account spills off the side, whichever line is open, casual or formal, on ${nm}`,over2.length===0,over2.join(', '));
     await p.evaluate(()=>{for(const k of Object.keys(localStorage))if(k.startsWith('skypiedia2.'))localStorage.removeItem(k)})}
@@ -263,6 +263,47 @@ const results=[];const check=(name,ok,note)=>results.push({name,ok:!!ok,note});
     check(`Opening search again starts fresh on ${nm}`,(await p.inputValue('#qs-q'))===''&&!!(await p.$('.sc-start')));
     check(`Searching saves nothing to your decks and lists on ${nm}`,await p.evaluate(()=>LIB.all().length)===0);
     await p.goBack();await p.waitForTimeout(200);await p.evaluate(()=>sessionStorage.removeItem('skypiedia2.cardseq'))}
+    // ---- Lvl5.5: the odds and the jobs, behind the tiny ◇ on deck stats (2026-12-28) ----
+    {const w=()=>p.waitForTimeout(150),big=async()=>parseInt(await t('#od-big')),set=x=>p.click(`[data-lab='${JSON.stringify(x)}']`).then(w);
+    const id=await p.evaluate(()=>{const d=LIB.mkDeck('OP05-002'),ok=c=>c.cat!=='Leader'&&LIB.fits('OP05-002',c.id)&&E.legal(c),se=E.BY['OP05-015'],rev=E.CARDS.filter(c=>ok(c)&&c.name!==se.name&&c.types.includes('Revolutionary Army')&&!FIND.of(c,E.BY['OP05-002']).length&&c.cost>3).slice(0,2),oth=E.CARDS.filter(c=>ok(c)&&c.cat==='Character'&&!c.types.includes('Revolutionary Army')&&!FIND.of(c,E.BY['OP05-002']).length).slice(0,10);
+      d.name='odds deck';[se,...rev,...oth].forEach((c,i)=>{d.cards[c.id]=i<12?4:2});store.save();window.LT={x:rev[0].id,y:rev[1].id,se:se.id};nav.go('deck',{id:d.id,tab:'stats'});return d.id});await w();
+    const L=await p.evaluate(()=>LT),before=await p.evaluate(id=>JSON.stringify(LIB.byId(id)),id);
+    check(`The only way into Lvl5.5 is the tiny ◇ on deck stats on ${nm}`,(await p.$$('[data-go="lvl55"]')).length===1&&(await t('.dk-door'))==='◇'&&await p.evaluate(id=>{const n=['home','library','search','account','bounty'].filter(s=>{nav.show({name:s,params:{},pops:[]});return document.querySelector('[data-go="lvl55"]')}).length;nav.redraw();return n===0},id));
+    await p.click('.dk-door');await w();
+    check(`Tapping ◇ opens the odds for that deck on ${nm}`,(await scr())==='lvl55'&&(await p.$eval('#lab-deck',x=>x.selectedOptions[0].textContent))==='odds deck'&&(await p.$$('.od-col')).length===8&&(await big())>0);
+    await p.click('.od-pick');await w();
+    check(`Tapping the card opens a pop-up with groups and every card in the deck on ${nm}`,(await pops())==='oddspick'&&(await p.$$('.od-grid [data-odpick]')).length===13&&/×/.test(await t('.fl-row')));
+    await p.click(`[data-odpick="c:${L.x}"]`);await p.waitForTimeout(250);const one=await big();
+    check(`Picking a card goes back to its odds on ${nm}`,(await pops())===''&&(await scr())==='lvl55'&&await p.evaluate(x=>history.state.params.x==='c:'+x,L.x)&&one>0);
+    await p.click('.od-pick >> nth=1');await w();await p.click(`[data-odpick="c:${L.y}"]`);await p.waitForTimeout(250);const two=await big();
+    check(`A second card asks for both together, which is less likely on ${nm}`,two>0&&two<one&&(await p.$$('.od-pick')).length===2,one+'% → '+two+'%');
+    const plain=+(await t('.od-ans small')).match(/\d+/)[0];
+    check(`The deck's searcher is listed and counted, and just drawing is shown beside it on ${nm}`,await p.evaluate(x=>!!document.querySelector(`[data-labflip="${x}"].on`),L.se)&&two>plain&&/looks at 5 · can find/.test(await t('.od-help')),plain+'% → '+two+'%');
+    await p.click(`[data-labflip="${L.se}"]`);await w();
+    check(`Switching the searcher off leaves just the drawing odds on ${nm}`,(await big())===plain&&!(await p.$('.od-ans small')));
+    await p.click(`[data-labflip="${L.se}"]`);await w();
+    const bars=await p.$$eval('.od-col small',a=>a.map(x=>parseInt(x.textContent)));
+    check(`The odds only go up from turn to turn on ${nm}`,bars.every((v,i)=>!i||v>=bars[i-1])&&bars[7]>bars[0],bars.join(' '));
+    await set({turn:7});check(`Tapping a turn shows that turn on ${nm}`,(await big())===bars[7]&&/by your turn 7/.test(await t('.od-ans')));
+    await set({second:1});const sec=await big();check(`Going second sees more cards on ${nm}`,sec>=bars[7]);
+    await set({keep:1});check(`No mulligan lowers the odds on ${nm}`,(await big())<sec);
+    await set({keep:0});await set({math:1});const m=await t('.od-lines');
+    check(`"how we got this" shows the math and ends on the same number on ${nm}`,/50 cards in the deck/.test(m)&&/46\/50 × 45\/49/.test(m)&&/both = 100% −/.test(m)&&/20,000 practice games/.test(m)&&m.includes(`brings it to ${sec}%`),m.slice(-60));
+    await p.reload();await p.waitForTimeout(400);
+    check(`Refresh keeps both cards, the turn and the open math, with the same number on ${nm}`,(await scr())==='lvl55'&&(await big())===sec&&(await p.$$('.od-lines')).length===1);
+    await p.click('.od-help .qs-pic');await p.waitForTimeout(250);check(`A card's picture opens its card window, and back returns to the odds on ${nm}`,(await pops())==='card');await p.goBack();await p.waitForTimeout(250);
+    check(`…with the same number on ${nm}`,(await pops())===''&&(await big())===sec);
+    await p.click('.od-pick >> nth=1');await w();await p.click('[data-odpick=""]');await p.waitForTimeout(250);
+    check(`"no second card" goes back to one card on ${nm}`,await p.evaluate(()=>!history.state.params.y)&&(await t('.od-ask')).includes('+ a second card'));
+    await set({tab:'jobs'});
+    check(`Jobs counts what the cards do and how often the searcher hits on ${nm}`,await p.evaluate(()=>{const r=[...document.querySelectorAll('button.jb-row')].map(x=>[x.querySelector('span').textContent,+x.querySelector('b').textContent]);return r.some(x=>x[0]==='searcher'&&x[1]===4)})&&/can find 8 of your other 49 cards\. it hits 61% of the time/.test(await t('.od-help')),await t('.od-help'));
+    await p.click('button.jb-row:has-text("searcher")');await w();check(`Tapping a job shows its cards on ${nm}`,(await p.$$('.jb-cards [data-labcard]')).length===1);
+    check(`Nothing in Lvl5.5 spills sideways on ${nm}`,await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await p.click('[data-back]');await p.waitForTimeout(250);
+    check(`Back goes to the deck's stats, and the deck hasn't changed on ${nm}`,(await scr())==='deck'&&(await t('.dk-tab.on'))==='stats'&&(await p.evaluate(id=>JSON.stringify(LIB.byId(id)),id))===before);
+    await p.evaluate(()=>{const d=LIB.mkDeck('OP05-002');nav.go('lvl55',{id:d.id})});await w();
+    check(`An empty deck says it needs cards on ${nm}`,/add at least 5 cards/.test(await t('.od-panel')));
+    await p.evaluate(()=>{for(const k of Object.keys(localStorage))if(k.startsWith('skypiedia2.'))localStorage.removeItem(k);sessionStorage.clear();history.replaceState(null,'')});await p.reload();await p.waitForTimeout(400)}
     // ---- more filters: advanced search over the search page and full search (2026-12-28) ----
     {const w=()=>p.waitForTimeout(120),tap=async s=>{await p.click('.pop-layer:last-child '+s);await w()},chip=async x=>{await p.locator('.pop-layer:last-child .lb-pill').filter({hasText:new RegExp('^'+x+'$')}).click();await w()};
     const btn=()=>t('.pop-layer:last-child .fl-foot .accent'),n=async()=>+((await btn()).replace(/,/g,'').match(/\d+/)||[0])[0],bar=()=>p.$$eval('.sc-page .sc-term',a=>a.map(x=>x.textContent.replace('×','').trim()).join('|'));

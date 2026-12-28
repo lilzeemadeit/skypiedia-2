@@ -261,3 +261,14 @@ Last full run 2026-12-28 with own stamps: 71/71 plain, 1,051/1,051 engine, safet
 | Refresh keeps it open; ×, back and "show" all keep the picks; clear leaves the pop-up open | 2026-12-28 | ✓ both |
 
 Last full run 2026-12-28 with more filters: 82/82 plain, 1,051/1,051 engine, safety, 573/573 phone + 573/573 desktop.
+
+### Lvl5.5, the beta lab: odds and jobs (built 2026-12-28 as a first draft for Z to react to)
+| Check (phone + desktop) | Last run | Result |
+|---|---|---|
+| The tiny ◇ on deck stats is the only way in; back returns to stats; nothing here changes a deck | 2026-12-28 | ✓ both |
+| Odds of X, or X and Y together, match counting every possible hand; practice games land within 1.2 points of the exact number | 2026-12-28 | ✓ |
+| Searchers are read from the card text (172 of them), only take what the text says, and wait until you can pay for them | 2026-12-28 | ✓ |
+| Picking cards or groups, each turn, first / second, mulligan, switching searchers off, the math ending on the same number, refresh | 2026-12-28 | ✓ both |
+| Jobs: how many cards do each job, how often each searcher hits, types you share | 2026-12-28 | ✓ both |
+
+Last full run 2026-12-28 with Lvl5.5: 93/93 plain, 1,051/1,051 engine, safety, 594/594 phone + 594/594 desktop.
