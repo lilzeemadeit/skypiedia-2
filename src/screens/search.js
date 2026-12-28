@@ -6,23 +6,31 @@
    Regular search (signed-off mockup "Phone · search (regular)"): what you type can become tags in the bar, linked by a small
    and / or / not you tap to switch. Suggestions sit in one line under the bar; Enter or a tap makes the tag. terms.js reads them. */
 const SC={
+  /* nothing picked, nothing typed */
+  NONE:{q:'',terms:null,cols:null,cmode:null,cost:null,n:0},
   STEP:60,
   p(x){return {all:1,arts:1,...(x||{})}},
   /* the pop-up that card text opens (found.js) starts with one picture per card */
   fp(x){return {all:1,arts:0,...(x||{})}},
   /* the bar: tags with their little words, then the typing */
-  bar(p){return inp=>`<div class="sc-bar">${(p.terms||[]).map((t,i)=>{const n=TERMS.label(t);
-    return `<span class="sc-term">${i||t.op==='not'?`<button class="sc-op" data-scop="${i}" aria-label="${esc(W('opSwitch',W('op'+t.op)))}">${esc(W('op'+t.op))}</button>`:''}<span class="sc-tag"><span>${esc(n)}</span><button data-scoff="${i}" aria-label="${esc(W('trOff',n))}">×</button></span></span>`}).join('')}${inp}</div>
+  tags(ts,op='data-scop',off='data-scoff'){return (ts||[]).map((t,i)=>{const n=TERMS.label(t);
+    return `<span class="sc-term">${i||t.op==='not'?`<button class="sc-op" ${op}="${i}" aria-label="${esc(W('opSwitch',W('op'+t.op)))}">${esc(W('op'+t.op))}</button>`:''}<span class="sc-tag"><span>${esc(n)}</span><button ${off}="${i}" aria-label="${esc(W('trOff',n))}">×</button></span></span>`}).join('')},
+  /* and → or → not → and; the first tag only has "not" to take off */
+  turn(ts,i){return ts.map((t,j)=>j===i?{...t,op:i?TERMS.OPS[(TERMS.OPS.indexOf(t.op)+1)%3]:'and'}:t)},
+  bar(p){return inp=>`<div class="sc-bar">${SC.tags(p.terms)}${inp}</div>
     <div class="sc-sug" id="sc-sug">${SC.sug(p)}</div>`},
   sug(p){return TERMS.suggest(p.q||'',p.terms).map(([t,k])=>`<button data-scadd="${esc(JSON.stringify(t))}"><b>${esc(TERMS.label(t,1))}</b>${k?` <i>${esc(W(k))}</i>`:''}</button>`).join('')},
   /* one entry per picture shown: [card, art key] */
-  tiles(p){const res=QS.run(p,null);return res&&res.flatMap(c=>p.arts?c.ver.map(v=>[c,v[0]]):[[c,c.ver[0][0]]])},
-  tile(p,[c,k]){const n=c.ver.length,own=(PRICES.of(k)||{}).m,low=PRICES.cheapest(c.id);
-    const sub=p.arts?[c.id,own!=null?money(own):'']:[low!=null?W('fromPrice',money(low)):c.id,n>1?W('nArts',n):''];
+  tiles(p){const res=QS.run(p,null);if(!res)return res;const ts=QS.terms(p),vs=c=>QS.vers(ts,c);return res.flatMap(c=>p.arts?vs(c).map(v=>[c,v[0]]):[[c,vs(c)[0][0]]])},
+  tile(p,[c,k]){const n=c.ver.length,own=(PRICES.of(k)||{}).m,low=k===c.ver[0][0]?PRICES.cheapest(c.id):null;
+    const sub=p.arts?[c.id,own!=null?money(own):'']:[low!=null?W('fromPrice',money(low)):k!==c.ver[0][0]&&own!=null?money(own):c.id,n>1?W('nArts',n):''];
     return `<button class="sc-tile" data-scart="${esc(k)}"><span class="ph">${picImg(k)}${statusTag(c)}</span><b>${esc(c.name)}</b><span class="sub">${sub.filter(Boolean).map(x=>`<i>${esc(x)}</i>`).join(' · ')}</span></button>`},
   count(p,ts,plain){if(!ts)return '';const cards=new Set(ts.map(t=>t[0].id)).size;
-    const bits=[W('nCards',cards),p.arts&&ts.length!==cards?W('nArts',ts.length):'',...(p.cols||[]).map(k=>E.CNAME[k].toLowerCase()),(p.cost||[]).length?W('costN',[...p.cost].sort((a,b)=>a-b).map(n=>n===10?'10+':n).join(', ')):'',plain?'':TERMS.says(QS.terms(p))];
+    const bits=[W('nCards',cards),p.arts&&ts.length!==cards?W('nArts',ts.length):'',...SC.colors(p),(p.cost||[]).length?W('costN',[...p.cost].sort((a,b)=>a-b).map(n=>n===10?'10+':n).join(', ')):'',plain?'':TERMS.says(QS.terms(p))];
     return esc(bits.filter(Boolean).join(' · '))+(plain?'':` · <button class="lb-clear" data-scclear>${esc(W('clear'))}</button>`)},
+  /* "red · blue" (any of them), "red + blue" (all of them), "only red + blue" */
+  colors(p){const ns=(p.cols||[]).map(k=>E.CNAME[k].toLowerCase());return ns.length&&p.cmode?[p.cmode==='only'?W('onlyCols',ns.join(' + ')):ns.join(' + ')]:ns},
+  moreLink(){return `<button class="lb-clear sc-mf" data-pop="filters">${esc(W('moreFilters'))} ›</button>`},
   shown(p){return Math.max(SC.STEP,p.n||0)},
   more(p,ts){return ts&&ts.length>SC.shown(p)?`<button class="btn dark" data-scmore>${esc(W('showMore',ts.length-SC.shown(p)))}</button>`:''},
   start(){return `<div class="sc-start"><p class="sub">${esc(W('scStart'))}</p>${[['scName','nami'],['scNumber','OP05-060'],['scType','straw hat crew'],['scEffect','draw 2 cards'],['scMix','rush or blocker']].map(([w,x])=>`<div class="sc-ex"><span class="lb-fh">${esc(W(w))}</span><button data-sctry="${esc(x)}">${esc(x)}</button></div>`).join('')}<p class="sub">${esc(W('scOrTap'))}</p></div>`},
@@ -36,6 +44,7 @@ SCREENS.search=x=>{
   const p=SC.p(x),ts=SC.tiles(p);
   return `<div class="page lb-page sc-page">${topBar(W('search'))}
     <div class="lb-panel sc-panel">${QS.controls(p,p.cols||[],'scPh',SC.bar(p))}
+      ${SC.moreLink()}
       <div class="lb-cnt" id="sc-n" aria-live="polite">${SC.count(p,ts)}</div>
       <div id="sc-res">${SC.body(p,ts)}</div></div></div>`;
 };
@@ -66,11 +75,10 @@ SCREENS.search.refresh=x=>SC.paint(SC.p(x));
     if(d.scart){const lv=(nav.cur().pops||[]).filter(x=>x.name==='card').length;CARDSEQ.set([...new Set(SC.tiles(p).map(t=>t[0].id))],lv);
       return nav.pop('card',{...artParams(d.scart),...(lv?{lv}:{})})}
     if(d.scadd)return add(p,JSON.parse(d.scadd));
-    /* and → or → not → and; the first tag only has "not" to take off */
-    if(d.scop){const i=+d.scop;return nav.update({terms:p.terms.map((t,j)=>j===i?{...t,op:i?TERMS.OPS[(TERMS.OPS.indexOf(t.op)+1)%3]:'and'}:t),n:0})}
-    if(d.scoff){nav.update({terms:p.terms.filter((t,j)=>j!==+d.scoff),n:0});return focus()}
+    if(d.scop)return nav.update({terms:SC.turn(p.terms,+d.scop),n:0});
+    if(d.scoff){nav.update({terms:TERMS.off(p.terms,+d.scoff),n:0});return focus()}
     if(d.sctry)return nav.update({q:d.sctry,n:0});
-    if('scclear' in d){nav.update({q:'',terms:null,cols:null,cost:null,n:0});return focus()}
+    if('scclear' in d){nav.update(SC.NONE);return focus()}
     /* add the next pictures under the ones already there */
     const ts=SC.tiles(p),from=SC.shown(p),n=from+SC.STEP,np={...p,n};nav.quiet({n});
     last('.sc-grid').insertAdjacentHTML('beforeend',ts.slice(from,n).map(t=>SC.tile(np,t)).join(''));

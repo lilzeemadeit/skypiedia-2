@@ -471,4 +471,14 @@ body.has-pop{overflow:hidden}
 .ss-tile{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:13px}.ss-tile .ph{position:relative;width:100%;aspect-ratio:600/838;border-radius:8px;margin-bottom:3px}.ss-tile .ph b{font-size:20px}.ss-tile>b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* your own stamps */
 .st-edit{gap:14px;padding:8px 0}.st-edit .dk-mark{position:relative}.st-edit .dk-mark button{position:absolute;top:-9px;right:-9px;width:26px;height:26px;padding:0;border-radius:50%;background:var(--menu);border:1px solid rgb(var(--i)/.5);color:var(--t);font-size:14px;line-height:1}
+/* more filters */
+.sc-mf{align-self:flex-start;padding:4px 0;font-size:14px}.qs-ctl .sc-mf{flex:none;padding:8px 4px}
+.fl-list{display:flex;flex-direction:column;border-bottom:1px solid rgb(var(--i)/.14)}
+.fl-list .th-h>span:first-child{flex:none}.fl-list .th-h>.sub{flex:1;min-width:0;justify-content:flex-end}.fl-list .sub i{flex:none}.fl-list .th-val{max-width:none;min-width:0;display:block;overflow:hidden;text-overflow:ellipsis;color:var(--accent2);font-weight:600}
+.fl-row{display:flex;flex-wrap:wrap;gap:8px}.fl-lab{font-size:13px;font-weight:600;color:var(--sub);margin:2px 0 -4px}
+.fl-list .lb-pill{height:36px}.fl-no{border:1.5px dashed var(--danger);color:var(--danger);text-decoration:line-through;text-decoration-thickness:1.5px}
+.fl-list .qs-seg{align-self:flex-start;max-width:100%;overflow-x:auto;scrollbar-width:none}.fl-list .qs-seg button{white-space:nowrap;padding:0 11px}
+.fl-list .qs-dots{justify-content:flex-start;gap:12px}.fl-num{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--sub)}.fl-num .qs-num{flex:1;min-width:0}
+.fl-words{display:flex;gap:8px}.fl-words .btn{height:42px;flex:1}.fl-type{align-self:flex-start;background:none;padding:3px 0;color:var(--accent2);font:inherit;font-size:15px;font-weight:600}
+.fl-foot{display:flex;gap:8px}.fl-foot .btn{height:48px}.fl-foot .accent{flex:1}.fl-tags{flex:none}
 .st-link{align-self:flex-start;padding:4px 0;font-size:14px}

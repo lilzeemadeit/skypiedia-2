@@ -39,11 +39,17 @@ const nav={
      reaches it, until the pop-up named in `until` is closed. Kept in sessionStorage so a refresh in between doesn't
      lose it. patch = {popName: params} */
   carry(patch,until){this._carry={patch,until};try{sessionStorage.setItem(CONFIG.keys.carry,JSON.stringify(this._carry))}catch(e){}},
+  /* a pop-up that changes what's under it as you tap (more filters): params for the page or pop-up below, own for itself.
+     What's below is redrawn right away, and carried so × and back land on it too. */
+  under(params,own){const c=this.cur(),pops=[...(c.pops||[])],t=pops.pop(),b=pops[pops.length-1],p={...(b||c).params,...params};
+    const top={...t,params:{...t.params,...own}};if(b)pops[pops.length-1]={...b,params:p};
+    this.carry({[b?b.name:'screen:'+c.name]:p},t.name);
+    const st={...c,...(b?{}:{params:p}),pops:[...pops,top]};history.replaceState(st,'');this.show(st,true)},
   _applyCarry(st){let c=this._carry;if(!c){try{c=JSON.parse(sessionStorage.getItem(CONFIG.keys.carry))}catch(e){}}
     if(!c||!c.patch)return st;
     /* only the nearest one: another card window can sit further down */
     const ps=st.pops||[],last=n=>ps.map(p=>p.name).lastIndexOf(n);
-    const out={...st,pops:ps.map((p,i)=>c.patch[p.name]&&i===last(p.name)?{...p,params:c.patch[p.name]}:p)};
+    const out={...st,params:c.patch['screen:'+st.name]||st.params,pops:ps.map((p,i)=>c.patch[p.name]&&i===last(p.name)?{...p,params:c.patch[p.name]}:p)};
     history.replaceState(out,'');
     if(!(st.pops||[]).some(p=>p.name===c.until)){this._carry=null;try{sessionStorage.removeItem(CONFIG.keys.carry)}catch(e){}}
     return out},

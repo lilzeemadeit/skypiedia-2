@@ -249,3 +249,15 @@ Last full run 2026-12-28 with the bounty board: 71/71 plain, 1,051/1,051 engine,
 | Taking a stamp off your row keeps it on decks that wear it; refresh keeps everything | 2026-12-28 | ✓ both |
 
 Last full run 2026-12-28 with own stamps: 71/71 plain, 1,051/1,051 engine, safety, 548/548 phone + 548/548 desktop.
+
+### More filters, the advanced search (built 2026-12-28 as a first version for Z to trim)
+| Check (phone + desktop) | Last run | Result |
+|---|---|---|
+| "more filters ›" on the search page and in full search: folded groups, one open at a time, "show N cards" pinned and counting as you pick | 2026-12-28 | ✓ both |
+| One tap includes, two leaves out, three takes off; everything picked is a tag in the search bar and the other way round | 2026-12-28 | ✓ both |
+| Words, abilities and "what it does" can look anywhere, in the effect or in the trigger; same cards as Skypiedia 1 | 2026-12-28 | ✓ both |
+| Cost, power from / to, counter, leader life, colors (any / all / only), kind, attribute, rarity, set, banned / rotated out / pair ban | 2026-12-28 | ✓ both |
+| A set or rarity shows only those printings | 2026-12-28 | ✓ both |
+| Refresh keeps it open; ×, back and "show" all keep the picks; clear leaves the pop-up open | 2026-12-28 | ✓ both |
+
+Last full run 2026-12-28 with more filters: 82/82 plain, 1,051/1,051 engine, safety, 573/573 phone + 573/573 desktop.

@@ -13,12 +13,16 @@ const QS={
     const full=!t||p.tab==='full',tags=this.terms(p,t),typed=full&&tags.length>(p.terms||[]).length;
     const q=typed?'':(p.q||'').trim(),nq=E.norm(q),pq=E.pn(q).trim(),ql=q.toLowerCase(),cols=this.cols(p,t),cost=p.cost||[];
     if(!(nq||pq||cols.length&&p.cols||cost.length||tags.length))return null;
-    const ok=c=>(!t||c.cat!=='Leader')&&(p.all||E.legal(c))&&(!cols.length||c.col.split('').some(k=>cols.includes(k)))&&(!cost.length||c.cat!=='Leader'&&cost.includes(Math.min(10,c.cost??-1)))&&(!tags.length||TERMS.pass(tags,c))&&(!t||t.type!=='deck'||LIB.fits(t.leader,c.id));
+    const ok=c=>(!t||c.cat!=='Leader')&&(p.all||E.legal(c))&&(!cols.length||this.colorOk(c,cols,p.cmode))&&(!cost.length||c.cat!=='Leader'&&cost.includes(Math.min(10,c.cost??-1)))&&(!tags.length||TERMS.pass(tags,c))&&(!t||t.type!=='deck'||LIB.fits(t.leader,c.id));
     let res=E.CARDS.filter(c=>ok(c)&&(!(nq||pq)||c.n.includes(nq)||c.an.some(a=>a.includes(nq))||c.id.toLowerCase().includes(ql)||nq.length>2&&c.types.some(x=>E.norm(x).includes(nq))));
     if(res.length<15&&pq.length>2){const seen=new Set(res);res=res.concat(E.CARDS.filter(c=>!seen.has(c)&&ok(c)&&(c.pe+c.pt).includes(' '+pq)).slice(0,full?1e9:30))}
     const s=E.LQSORTS[p.sort]||E.LQSORTS.cost,dir=p.dir===-1?-1:1;
     return res.sort((a,b)=>dir*s[2](a,b));
   },
+  /* a card with any of the colors; or, from more filters: all of them, or only those */
+  colorOk(c,cols,mode){return mode?cols.every(k=>c.col.includes(k))&&(mode!=='only'||c.col.length===cols.length):c.col.split('').some(k=>cols.includes(k))},
+  /* the printings to show: with a set or rarity picked, only those (all of them if none fit) */
+  vers(ts,c){const a=TERMS.vers(ts,c);return a.length?a:c.ver},
   terms(p,t){const own=p.terms||[];return t&&p.tab!=='full'?[]:[...own,...(TERMS.typed(p.q||'',own.length>0)||this.loose(p,own))]},
   /* "red nami", "blocker 4 cost": words that find nothing as one phrase but are each something it knows */
   loose(p,own){const q=(p.q||'').trim();if(!/\s/.test(q)||E.CARDS.some(c=>TERMS.words(q,c)||TERMS.inText(q,c)))return [];return TERMS.read(q,own.length>0)||[]},
@@ -33,9 +37,9 @@ const QS={
     <div class="qs-cost">${[0,1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="${cost.includes(n)?'on':''}" data-qscost="${n}" aria-pressed="${cost.includes(n)}">${n}</button>`).join('')}</div>
     ${this.ctl(p)}`},
   /* full search: power and counter; picking one puts its tag in the bar */
-  nums(p){const of=f=>(p.terms||[]).find(x=>x.k==='num'&&x.f===f&&x.op!=='not'),val=x=>x?(x.m||'')+x.v:'';
-    const sel=(f,w,opts)=>{const v=val(of(f));return `<select class="qs-num" data-qsnum="${f}" aria-label="${esc(W(w))}"><option value="">${esc(W(w))}</option>${opts.map(([k,l])=>`<option value="${k}"${k===v?' selected':''}>${esc(l)}</option>`).join('')}</select>`};
-    return `<div class="qs-ctl">${sel('power','power',[['le2000',W('orLess',2000)],...[3,4,5,6,7,8,9].map(n=>[n+'000',n+'000']),['ge10000',W('orMore',10000)]])}${sel('counter','counter',[['0',W('noCounter')],['1000','1000'],['2000','2000']])}</div>`},
+  nums(p){const of=f=>(p.terms||[]).find(x=>x.k==='num'&&x.f===f&&x.op!=='not'),val=x=>x?(x.m||'')+x.v+(x.v2?'-'+x.v2:''):'';
+    const sel=(f,w,opts)=>{const v=val(of(f));if(v&&!opts.some(o=>o[0]===v))opts=[...opts,[v,TERMS.label(of(f))]];return `<select class="qs-num" data-qsnum="${f}" aria-label="${esc(W(w))}"><option value="">${esc(W(w))}</option>${opts.map(([k,l])=>`<option value="${k}"${k===v?' selected':''}>${esc(l)}</option>`).join('')}</select>`};
+    return `<div class="qs-ctl">${sel('power','power',[['le2000',W('orLess',2000)],...[3,4,5,6,7,8,9].map(n=>[n+'000',n+'000']),['ge10000',W('orMore',10000)]])}${sel('counter','counter',[['0',W('noCounter')],['1000','1000'],['2000','2000']])}${SC.moreLink()}</div>`},
   full(p,t){const res=this.run(p,t);return `${this.controls(p,this.cols(p,t),'scPh',SC.bar(p))}${this.nums(p)}
     <div class="lb-cnt" id="sc-n" aria-live="polite">${this.found(p,res)}</div><div id="qs-res" class="qs-res">${this.results(p,t)}</div>`},
   found(p,res){return res?SC.count({...p,arts:0},res.map(c=>[c])):''},
@@ -43,9 +47,9 @@ const QS={
   results(p,t){
     const res=this.run(p,t);if(!res)return `<p class="sub lib-empty">${esc(W('qsStart'))}</p>`;
     if(!res.length)return `<p class="sub lib-empty">${esc(W('qsNone'))}</p>`;
-    const shown=res.slice(0,60),sub=c=>`${c.id}${c.cost!=null?' · '+W('costN',c.cost):''}`;
-    const one=c=>`<div class="qs-row"><button class="ph qs-pic" data-qscard="${esc(c.id)}" aria-label="${esc(c.name)}"><img loading="lazy" referrerpolicy="no-referrer" src="${cardImg(c.ver[0][0])}" alt="" onerror="${NOIMG}"></button><div class="lib-mid"><b>${esc(c.name)}</b><span class="sub">${esc(sub(c))}</span></div>${this.step(t,c.id,(t.type==='deck'&&t.vers&&t.vers[c.id])||c.ver[0][0])}</div>`;
-    const arts=c=>`<div class="qs-arts"><div class="qs-ah"><b>${esc(c.name)}</b> <span class="sub">${esc(sub(c))} · ${esc(W('arts',c.ver.length))}</span></div><div class="qs-strip">${c.ver.map(v=>{const k=v[0],n=t.type==='deck'?((t.vers&&t.vers[c.id])===k||(!t.vers?.[c.id]&&k===c.ver[0][0])?LIB.count(t,c.id):0):(t.cards[k]||0);
+    const tags=this.terms(p,t),vs=c=>this.vers(tags,c),shown=res.slice(0,60),sub=c=>`${c.id}${c.cost!=null?' · '+W('costN',c.cost):''}`;
+    const one=c=>`<div class="qs-row"><button class="ph qs-pic" data-qscard="${esc(c.id)}" aria-label="${esc(c.name)}"><img loading="lazy" referrerpolicy="no-referrer" src="${cardImg(vs(c)[0][0])}" alt="" onerror="${NOIMG}"></button><div class="lib-mid"><b>${esc(c.name)}</b><span class="sub">${esc(sub(c))}</span></div>${this.step(t,c.id,(t.type==='deck'&&t.vers&&t.vers[c.id])||vs(c)[0][0])}</div>`;
+    const arts=c=>`<div class="qs-arts"><div class="qs-ah"><b>${esc(c.name)}</b> <span class="sub">${esc(sub(c))} · ${esc(W('arts',vs(c).length))}</span></div><div class="qs-strip">${vs(c).map(v=>{const k=v[0],n=t.type==='deck'?((t.vers&&t.vers[c.id])===k||(!t.vers?.[c.id]&&k===c.ver[0][0])?LIB.count(t,c.id):0):(t.cards[k]||0);
       return `<div class="qs-a${n?' on':''}"><button class="ph" data-qsstep="${esc(c.id)}" data-qsart="${esc(k)}" data-d="1" ${t.type!=='deck'||LIB.room(t,c.id)?'':'disabled'} aria-label="${esc(W('oneMore')+' · '+(E.artLabel(k)||W('regular')))}"><img loading="lazy" referrerpolicy="no-referrer" src="${cardImg(k)}" alt="" onerror="${NOIMG}"><span class="qs-n">${n||'+'}</span></button><small>${esc((E.artLabel(k)||W('regular')).toLowerCase())}</small></div>`}).join('')}</div></div>`;
     return shown.map(c=>p.arts?arts(c):one(c)).join('')+(res.length>60?`<p class="sub">${esc(W('qsMore',res.length,60))}</p>`:'');
   },

@@ -12,6 +12,7 @@ Object.assign(WORDS,{
   counterIs:  [n=>`${n} counter`,n=>`${n} counter`],
   orLess:     [x=>`${x} or less`,x=>`${x} or less`],
   orMore:     [x=>`${x} or more`,x=>`${x} or more`],
+  fromTo:     [(a,b)=>`${a} to ${b}`,(a,b)=>`${a} to ${b}`],
   noCounter:  ['no counter','No counter'],
   // add cards: from decks, from lists, paste / import
   fromNoDecks:['no other decks with cards in them yet','No other decks with cards yet'],
@@ -29,7 +30,7 @@ Object.assign(WORDS,{
   scMix:      ['mix','Combine'],
   // what kind of thing a suggestion is
   kColor:['color','Color'], kHas:['ability','Ability'], kCard:['card','Card'], kOur:['what it does','What it does'], kType:['type','Type'],
-  kAttr:['attribute','Attribute'], kStatus:['legality','Legality'], kName:['name','Name'], kText:['in the text','In the text'], kMine:['your tag','Your tag'],
+  kAttr:['attribute','Attribute'], kStatus:['legality','Legality'], kName:['name','Name'], kText:['in the text','In the text'], kMine:['your tag','Your tag'], kSet:['set','Set'], kRar:['rarity','Rarity'],
 });
 /* card words (types, colors, abilities): lower case in the casual style, as printed in the formal one */
 const lc=s=>THEME.cur().word==='formal'?String(s):String(s).toLowerCase();
