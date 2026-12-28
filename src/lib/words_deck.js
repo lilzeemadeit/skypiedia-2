@@ -5,6 +5,7 @@ Object.assign(WORDS,{
   leader:     ['leader','Leader'],
   legalDeck:  ['legal','Legal'],
   lifePower:  [(l,pw)=>`${l} life · ${pw} power`,(l,pw)=>`${l} life · ${pw} power`],
+  nameIt:     ['name it ✎','Name it'],
   abMore:     ['more ⌄','More'],
   abLess:     ['less ⌃','Less'],
   toFix:      [n=>`${n} to fix`,n=>`${n} to fix`],

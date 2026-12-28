@@ -9,10 +9,7 @@ SCREENS.card=p=>{
   const c=E.BY[p.id];if(!c)return `<div class="pop-body"><p>${esc(W('notFound'))}</p></div>`;
   const v=c.ver.some(x=>x[0]===p.v)?p.v:c.ver[0][0];
   PRICES.load();
-  const st=cardStatus(c), L=PRICES.all(c.id), base=PRICES.of(c.ver[0][0]);
-  /* the picked TCGplayer listing; at first, the regular print's listing (or the cheapest if we don't know which is regular) */
-  const pick=L.find(x=>x[0]===+p.t)||(!p.v||p.v===c.ver[0][0]?(base&&L.find(x=>x[0]===base.pid))||L[0]:null);
-  const own=p.t&&pick?pick:null;  /* a listing the user tapped: show TCGplayer's picture of it */
+  const st=cardStatus(c), S=artStrip(c,p), pick=S.pick, own=S.own;
   /* only ever the picked listing's own price, never another art's */
   const price=pick&&pick[2]!=null?money(pick[2]):'—';
   const lead=c.cat==='Leader', nb=CARDSEQ.near(c.id,p.lv);
@@ -20,12 +17,8 @@ SCREENS.card=p=>{
   const stat=(k,val)=>val==null||val===''?'':`<div><b>${esc(W(k))}</b> ${esc(val)}</div>`;
   /* its types and attribute, each one tappable: opens every card with it on top of this one */
   const statLinks=(k,vs)=>vs.length?`<div><b>${esc(W(k))}</b> ${vs.map(([w,ts])=>CTEXT.link(esc(w),ts)).join(' / ')}</div>`:'';
-  const thumb=x=>{const q=PRICES.of(x[0]);return `<button class="cw-th${!own&&x[0]===v?' on':''}" data-art="${esc(x[0])}" aria-label="${esc(E.artLabel(x[0])||W('art'))}"><span class="ph"><img loading="lazy" referrerpolicy="no-referrer" src="${cardImg(x[0])}" alt="" onerror="${NOIMG}"></span><small>${q&&q.m!=null?money(q.m):esc((E.artLabel(x[0])||'').split(' · ')[0]||'—')}</small></button>`};
-  const tthumb=x=>`<button class="cw-th${pick&&x[0]===pick[0]?' on':''}" data-tcg="${x[0]}" aria-label="${esc((E.artName(x[1])||W('regular'))+' · '+(x[3]||''))}"><span class="ph"><img loading="lazy" referrerpolicy="no-referrer" src="${tcgImg(x[0])}" alt="" onerror="${NOIMG}"></span><small>${x[2]!=null?money(x[2]):'—'}</small></button>`;
-  const strip=L.length?`<div class="cw-label">${esc(W('arts',L.length))}</div><div class="cw-thumbs">${L.map(tthumb).join('')}</div>`
-    :c.ver.length>1&&(PRICES.P||PRICES.failed)?`<div class="cw-label">${esc(W('arts',c.ver.length))}</div><div class="cw-thumbs">${c.ver.map(thumb).join('')}</div>`:'';
   return `<div class="pop-head"><div class="pop-title"><div class="cw-name">${esc(c.name)}</div>
-      <div class="sub">${esc([c.id,(c.ver[0][1]||'').replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase(),c.cat.toLowerCase()].filter(Boolean).join(' · '))}</div>${c.cat==='Leader'?`<div class="cw-ctags"><button class="ls-plus cw-ctag" data-go="leader" data-params='${esc(JSON.stringify({id:c.id}))}'>${esc(W('leaderPage'))}</button></div>`:ctagRow(p,c)}</div>
+      <div class="sub">${esc([...new Set([c.id,(c.ver[0][1]||'').replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase(),c.cat.toLowerCase()])].filter(Boolean).join(' · '))}</div>${c.cat==='Leader'?`<div class="cw-ctags"><button class="ls-plus cw-ctag" data-go="leader" data-params='${esc(JSON.stringify({id:c.id}))}'>${esc(W('leaderPage'))}</button></div>`:ctagRow(p,c)}</div>
     <button class="round dark" data-close aria-label="${esc(W('close'))}">${ICON.x}</button></div>
   <div class="pop-body">
     <div class="cw-top">
@@ -36,7 +29,7 @@ SCREENS.card=p=>{
         <button class="cw-price" data-pop="prices" data-id="${esc(c.id)}" id="cw-price"><span class="big">${price}</span><span class="sub">${esc(W(pick&&pick[2]!=null?'allPrices':'noArtPrice'))} ›</span></button>
       </div>
     </div>
-    ${strip}
+    ${S.html}
     ${st?`<div class="cw-warn st-${st.key}">${esc(st.tag)} · ${esc(st.why)}</div>`:''}
     ${c.text?`<div class="cw-text">${CTEXT.html(c.text,1)}</div>`:''}${c.trig?`<div class="cw-text">${CTEXT.html(c.trig,1)}</div>`:''}
     ${inDeck(p,c,own?(E.tcgOwnVer(PRICES.P,c.id,own[0])||c.id+'~t'+own[0]):v)}
@@ -114,10 +107,8 @@ SCREENS.prices.popup=true;
    ‹ › go to the card before / after and stay big; add to deck / add to list sit underneath (Z, 2026-12-11). */
 SCREENS.zoom=p=>{
   const c=E.BY[p.id];if(!c)return '';
-  const img=p.t?`<img id="zoom-img" data-t="${+p.t}" referrerpolicy="no-referrer" src="${tcgBig(+p.t)}" alt="${esc(c.name)}" onerror="${tcgBigErr(+p.t)}">`
-    :`<img id="zoom-img" data-v="${esc(p.v||c.ver[0][0])}" referrerpolicy="no-referrer" src="${cardImg(p.v||c.ver[0][0])}" alt="${esc(c.name)}" onerror="${NOIMG}">`;
   const nb=CARDSEQ.near(c.id,p.lv),art=p.t?(E.tcgOwnVer(PRICES.P,c.id,+p.t)||c.id+'~t'+p.t):(p.v||c.ver[0][0]);
   const side=(k,id)=>id?`<button class="zoom-nav ${k}" data-card="${esc(id)}" aria-label="${esc(W(k==='prev'?'prevCard':'nextCard'))}">${k==='prev'?ICON.back:ICON.back.replace('<svg','<svg style="transform:scaleX(-1)"')}</button>`:'';
-  return `<button class="round dark zoom-x" data-close aria-label="${esc(W('close'))}">${ICON.x}</button>${side('prev',nb.prev)}${side('next',nb.next)}<button class="zoom-body" data-close aria-label="${esc(W('close'))}"><span class="ph">${img}</span></button>${addBtns(c,art,'zoom-acts')}`;
+  return `<button class="round dark zoom-x" data-close aria-label="${esc(W('close'))}">${ICON.x}</button>${side('prev',nb.prev)}${side('next',nb.next)}<button class="zoom-body" data-close aria-label="${esc(W('close'))}"><span class="ph">${bigImg(c,p,'zoom-img')}</span></button>${addBtns(c,art,'zoom-acts')}`;
 };
 SCREENS.zoom.popup=true;

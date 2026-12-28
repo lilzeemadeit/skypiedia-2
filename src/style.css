@@ -84,8 +84,8 @@ body.has-pop{overflow:hidden}
 .cw-nav svg{width:20px;height:20px}
 .cw-nav.prev{left:-14px}.cw-nav.next{right:-14px}
 /* the picture, big */
-.pop-layer[data-pop-name="zoom"]{background:rgba(10,9,14,.88);align-items:stretch}
-.pop-layer[data-pop-name="zoom"] .pop-sheet{background:none;backdrop-filter:none;-webkit-backdrop-filter:none;max-width:none;height:100%;max-height:none;border-radius:0;padding:0;position:relative}
+:is(.pop-layer[data-pop-name="zoom"],.pop-layer[data-pop-name="leadercard"]){background:rgba(10,9,14,.88);align-items:stretch}
+:is(.pop-layer[data-pop-name="zoom"],.pop-layer[data-pop-name="leadercard"]) .pop-sheet{background:none;backdrop-filter:none;-webkit-backdrop-filter:none;max-width:none;height:100%;max-height:none;border-radius:0;padding:0;position:relative}
 .zoom-body{flex:1;display:flex;align-items:center;justify-content:center;background:none;padding:16px;width:100%;height:100%;box-sizing:border-box}
 .zoom-body .ph{width:min(100%,calc((100vh - 32px) * .716));aspect-ratio:600/838;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
 .zoom-body img{width:100%;height:100%;object-fit:contain;display:block}
@@ -93,9 +93,19 @@ body.has-pop{overflow:hidden}
 /* big picture: card before / after and the add buttons */
 .zoom-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:44px;height:88px;border-radius:22px;display:flex;align-items:center;justify-content:center;color:var(--t);background:var(--dark);border:1px solid rgb(var(--i)/.2)}
 .zoom-nav svg{width:24px;height:24px}.zoom-nav.prev{left:8px}.zoom-nav.next{right:8px}
-.pop-layer[data-pop-name="zoom"] .pop-sheet{gap:0}
+:is(.pop-layer[data-pop-name="zoom"],.pop-layer[data-pop-name="leadercard"]) .pop-sheet{gap:0}
 .zoom-body{min-height:0}
 .zoom-acts{display:flex;gap:8px;padding:0 16px 20px;width:100%;max-width:520px;box-sizing:border-box;margin:0 auto}.zoom-acts .btn{flex:1}
+/* a leader's card, very large (pick a leader, and tapping the leader while building): the arts and button always fit under it */
+.pop-layer[data-pop-name="leadercard"]{background:rgba(12,11,17,.95)}
+.pop-layer[data-pop-name="leadercard"] .zoom-body .ph{position:relative}
+.pop-layer[data-pop-name="leadercard"] div.zoom-body{--rest:262px;flex:1 1 auto;height:auto;padding:62px 16px 8px}
+.pop-layer[data-pop-name="leadercard"] div.zoom-body.ask{--rest:352px}
+.pop-layer[data-pop-name="leadercard"] div.zoom-body .ph{width:min(100%,max(150px,calc((100vh - var(--rest)) * .716)));width:min(100%,max(150px,calc((100dvh - var(--rest)) * .716)))}
+.pop-layer[data-pop-name="leadercard"] .cw-label{display:none}
+.pop-layer[data-pop-name="leadercard"] .cw-thumbs{flex:none;padding:4px 16px 12px;justify-content:safe center;color:#fff}
+.pop-layer[data-pop-name="leadercard"] .zoom-nav{top:32%;height:70px}
+.pop-layer[data-pop-name="leadercard"] .pl-ask{margin:0 auto 20px;width:calc(100% - 32px);max-width:488px;box-sizing:border-box;flex:none}
 /* add to deck / add to list pop-up */
 .lib-pic{width:44px;height:62px;border-radius:6px}.lib-pic img{width:100%;height:100%;object-fit:cover;display:block}
 .lib-tabs{display:flex;gap:8px}.lib-tabs .chip{flex:1;justify-content:center}
@@ -285,6 +295,7 @@ body.has-pop{overflow:hidden}
 .pl-tile{display:flex;flex-direction:column;gap:2px;background:none;padding:0;color:var(--t);text-align:left;min-width:0}
 .pl-tile b{font-size:13px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pl-tile .sub{font-size:11.5px}
 .pl-pic{position:relative;width:100%;aspect-ratio:600/838;border-radius:10px}.pl-pic img{width:100%;height:100%;object-fit:cover;display:block}
+.pl-life{display:flex;align-items:center}.pl-life .dk-dot{margin-right:3px}.pl-life .dk-dot:last-of-type{margin-right:6px}
 .pl-tile.off .pl-pic{opacity:.55}
 .pl-ask{gap:8px;padding:12px}
 
@@ -297,7 +308,13 @@ body.has-pop{overflow:hidden}
 .kw{display:inline-block;font-weight:700;font-size:.86em;padding:0 6px;border-radius:5px;line-height:1.5;color:#fff}
 .kw-act{background:#3d6fb8}.kw-turn{background:#b8457a}.kw-trig{background:#d8b437;color:#2a2000}.kw-don{background:#222;border:1px solid #888}.kw-other{background:rgb(var(--i)/.22);color:var(--t)}
 .ty{font-weight:700}
-/* deck page leader line + folding ability (Z, 2026-12-12) */
+/* the leader on top while building: photo with its effect beside it, folding to a small line (Z, 2026-12-12 and 12-28) */
+.dk-lead-h{display:flex;gap:12px;align-items:flex-start}.dk-lcol{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
+.dk-lead-h .dk-lpic{width:96px;height:134px;border-radius:9px}.dk-lead-h:not(.fold) .dk-ldr{flex-wrap:wrap;row-gap:1px}.dk-lead-h:not(.fold) .dk-lstat{flex-basis:100%}
+.dk-lead-h.fold .dk-lpic{width:48px;height:67px;border-radius:6px}.dk-lead-h.fold .dk-lcol{gap:5px}.dk-lead-h.fold .dk-ldr{gap:6px}.dk-lead-h.fold .dk-link,.dk-lead-h.fold .dk-lname{font-size:15px}.dk-lead-h.fold .dk-lstat{font-size:12.5px}
+.dk-lname{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.dk-lead-h .dk-ab{font-size:13.5px;line-height:1.42;padding:8px 11px}
+.dk-title{flex:1;min-width:0}.dk-title h1{line-height:1.15}.dk-nameit{background:none;padding:2px 0 0;color:var(--t);font:inherit;font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .dk-ldr{display:flex;align-items:center;gap:8px;font-size:15px;min-width:0}
 .dk-lpic{width:30px;height:42px;border-radius:5px;overflow:hidden;flex:none;padding:0;background:rgba(255,255,255,.2);box-shadow:0 1px 4px rgba(0,0,0,.25)}.dk-lpic img{width:100%;height:100%;object-fit:cover;display:block}
 .dk-dots{display:flex;gap:3px;flex:none}.dk-dots i{width:12px;height:12px;border-radius:50%;border:1.5px solid rgb(var(--i)/.85)}
@@ -414,7 +431,7 @@ body.has-pop{overflow:hidden}
 .dark,.pill,.sheet,.chip,.cw-text,.cw-nav,.zoom-nav,.lib-menu,.qs-cost button,.qs-seg,.qs-num,#qs-sort,.qs-row,.qs-arts,.ls-menu,.ls-pop,.lb-plus,.cn-go,.lb-panel,.lb-arch{--t:var(--g-t);--i:var(--g-i);--o:var(--g-o);--sub:var(--g-s);--accent2:var(--g-a);color:var(--t)}
 .accent,.chip.on,.qs-cost button.on,.qs-seg button.on,.qs-n,.dk-star.on,.pk-pick.on .pk-box,.dk-mark.on,.lb-pill.on,.lb-new,.cv-card b,.sc-tag{--t:var(--a-t);--i:var(--a-i);--o:var(--a-o);--sub:var(--a-s);--accent2:var(--a-t);color:var(--t)}
 .dk-img{--t:#1d1b22;--i:29 27 34;--sub:#6e6a75}
-.pop-layer[data-pop-name="zoom"]{--t:#fff;--i:255 255 255}
+:is(.pop-layer[data-pop-name="zoom"],.pop-layer[data-pop-name="leadercard"]){--t:#fff;--i:255 255 255}
 /* pop-up look "photo": your background shows in pop-ups too */
 [data-look="photo"] .pop-sheet{background:linear-gradient(var(--sheet),var(--sheet)),var(--photo) var(--pos,50% 50%)/cover}
 /* account + themes */

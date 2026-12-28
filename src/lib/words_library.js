@@ -100,9 +100,6 @@ Object.assign(WORDS,{
   noMatch:    ['nothing matches','No matches'],
   // create new + pick a leader
   cnDeck:     ['deck','Deck'],
-  cnDeckSub:  ['pick a leader and build','Choose a leader and build'],
-  cnDeckPh:   ['name it (or leave it blank)','Name (optional)'],
-  cnDeckHint: ['blank = named for you, like “zoro v2 12/9”','Leave blank to name it automatically, e.g. “Zoro v2 12/9”'],
   pickLeader: ['pick a leader','Choose a leader'],
   cnList:     ['list','List'],
   cnListSub:  ['name it anything, add your own tags','Any name, your own tags'],
@@ -126,6 +123,7 @@ Object.assign(WORDS,{
   noLeaders:  ['no leaders match','No leaders match'],
   notLegalAsk:[(n,w)=>`${n} is ${w.toLowerCase()}, so it isn't legal in standard play. build anyway?`,(n,w)=>`${n} is ${w.toLowerCase()} and not legal in Standard. Build anyway?`],
   pickAnother:['pick another','Choose another'],
+  buildThis:  ['build this deck','Build this deck'],
   buildAnyway:['build anyway','Build anyway'],
   plHint:     ['rotated-out leaders show greyed with their tag. tap one and it asks first.','Rotated-out leaders are greyed out; you will be asked before building.'],
 });

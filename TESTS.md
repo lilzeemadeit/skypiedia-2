@@ -185,7 +185,8 @@ Opens over any screen; for now reachable with an address ending `#card=OP05-119`
 | Cover picture (Z, 2026-12-12; decks only since 2026-12-28): deck ⋯ › cover picture opens the picker over the page; 1 card swaps, 4 cards fills numbered spots with see-through ones left; reset; refresh keeps it open; done / × close it | 2026-12-13 | ✓ both |
 | List page ☆: one tap makes it a favorite ★ (no picker), refresh keeps it, tap again takes it off; list ⋯ has add to my bounty board and no cover picture | 2026-12-13 | ✓ both |
 | Card window: tapping a leader tag opens that leader page on its cards tab; a leader's card window has "leader page ›"; back returns to the card window each time | 2026-12-11 | ✓ both |
-| Deck page leader line (Z, 2026-12-12): picture, dots, name, life · power; ability folded to one line ("more ⌄" / "less ⌃", remembered after refresh); card text keywords styled ([On Play] blue, [Once Per Turn] pink, [Trigger] yellow, {types} bold, no code). Count-only problems show a red "49 / 50 !" with no big warning; real problems (colors, banned…) still show "⚠ N to fix" listing only those. Decks have no "+ tag" | 2026-12-12 | ✓ both |
+| Leader on top of the deck page (Z, 2026-12-12 and 12-28): photo, name, dots, life · power, and its effect written out beside it; "less ⌃" folds it to a small line, remembered after refresh; tapping the photo or the leader tile shows just the card, very large (refresh keeps it; × or a tap goes back); the name opens its card window | 2026-12-28 | ✓ both |
+| Card text keywords styled ([On Play] blue, [Once Per Turn] pink, [Trigger] yellow, {types} bold, no code). Count-only problems show a red "49 / 50 !" with no big warning; real problems (colors, banned…) still show "⚠ N to fix" listing only those. Decks have no "+ tag" | 2026-12-12 | ✓ both |
 
 ### A leader's page + card tags (built 2026-12-11 from the signed-off mockups, waiting on Z's sign-off)
 | Check (phone + desktop) | Last run | Result |
@@ -203,11 +204,14 @@ Opens over any screen; for now reachable with an address ending `#card=OP05-119`
 ### Create new + pick a leader (built 2026-12-11 from the signed-off mockups, waiting on Z's sign-off)
 | Check (phone + desktop) | Last run | Result |
 |---|---|---|
-| create new pops up over home (and over the library from + new): deck open first, list, bounty board; typed name survives refresh | 2026-12-11 | ✓ both |
-| pick a leader: legal leaders only, newest set first; typing narrows and keeps the keyboard up; colors; life; all leaders adds rotated-out ones greyed with their tag; refresh keeps filters | 2026-12-11 | ✓ both |
+| create new pops up over home (and over the library from + new): deck, list, bounty board; no name to fill in; deck goes straight to the leaders | 2026-12-28 | ✓ both |
+| pick a leader: legal leaders only, newest release first, each release under its heading, color dots + life on each; typing narrows and keeps the keyboard up, with rotated-out ones greyed after the legal ones; pair-ban leaders count as legal; colors; life; all leaders; refresh keeps filters | 2026-12-28 | ✓ both |
 | pick a leader: sort by most / least life with a heading for each life, block ▾ next to life ▾; block 1 turns on all leaders and legal leaders lets go of it; refresh keeps both | 2026-12-28 | ✓ both |
-| A rotated-out leader asks "build anyway?" first ("pick another" just closes it) | 2026-12-11 | ✓ both |
-| Picking a leader makes the deck with your name and opens it; back → pick a leader → home with create new still open | 2026-12-11 | ✓ both |
+| A rotated-out leader asks "build anyway?" on its big card, always in view however far you scrolled; "pick another" goes back to the same spot | 2026-12-28 | ✓ both |
+| Tapping a leader makes nothing: just its card, very large, its other arts with prices and "build this deck", all fitting on screen; ‹ › and arrow keys follow the list; × returns to the same spot; refresh keeps the leader and the art | 2026-12-28 | ✓ both |
+| "build this deck" makes one self-named deck with the art you picked; back returns to the card; building again opens the same empty deck, not a second one; "name it ✎" opens the name box and goes away once named | 2026-12-28 | ✓ both |
+| Add cards on a deck: the leader stays on top, folded small; more ⌄ writes out the effect; its picture shows the big card and × returns to add cards at the same spot | 2026-12-28 | ✓ both |
+| Back from the new deck → its leader's card → pick a leader → home with create new still open | 2026-12-28 | ✓ both |
 | list: name it, make it (Enter too) opens the list; back returns to create new; bounty board says coming soon; × closes | 2026-12-11 | ✓ both |
 | A leader's card window "build a deck" makes the deck and opens it; back returns to the card window | 2026-12-11 | ✓ both |
 
@@ -291,6 +295,7 @@ The checks use a stand-in for Google and the database. The real Google page and 
 
 Last full run 2026-12-28 with Google sign-in: 109/109 plain, 1,051/1,051 engine, safety, 623/623 phone + 623/623 desktop.
 Last full run 2026-12-28 with the block number filter and life sort: 114/114 plain, 1,051/1,051 engine, safety, 632/632 phone + 632/632 desktop.
+Last full run 2026-12-28 with the big leader card: 114/114 plain, 1,051/1,051 engine, safety, 650/650 phone + 650/650 desktop.
 
 ## New cards arrive by themselves (2026-12-28)
 | Check | Last run | Result |

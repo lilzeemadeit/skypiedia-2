@@ -63,7 +63,7 @@ SCREENS.addcards=p=>{
     <div id="qs-res" class="qs-res">${QS.results(p,t)}</div><p class="sub">${esc(W('qsHint'))}</p>`;
   return `<div class="pop-head"><div class="pop-title"><div class="cw-name">${esc(W('addCardsTo',t.name))}</div><div class="sub" id="qs-count">${esc(QS.count(t))}</div></div><button class="round dark" data-close aria-label="${esc(W('close'))}">${ICON.x}</button></div>
   <div class="qs-tabs">${tabs.map(([k,w])=>`<button class="chip${tab===k?' on':''}" data-qsset='${esc(JSON.stringify({tab:k}))}'>${esc(W(w))}</button>`).join('')}</div>
-  <div class="pop-body">${tab==='quick'?quick:tab==='full'?QS.full(p,t):tab==='paste'?FROM.paste(p,t):FROM.html(p,t,tab)}</div>
+  <div class="pop-body">${t.type==='deck'?LHEAD.html(t,'add'):''}${tab==='quick'?quick:tab==='full'?QS.full(p,t):tab==='paste'?FROM.paste(p,t):FROM.html(p,t,tab)}</div>
   <div class="lib-foot"><button class="btn accent" data-close>${esc(W('done'))}</button></div>`;
 };
 SCREENS.addcards.popup=true;

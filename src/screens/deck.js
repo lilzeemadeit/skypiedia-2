@@ -33,7 +33,7 @@ const DK={
 SCREENS.deck=p=>{
   const d=LIB.byId(p.id);
   if(!d||d.type!=='deck'||!E.BY[d.leader])return `<div class="page">${topBar(W('deckGone'))}</div>`;
-  const ld=E.BY[d.leader],n=LIB.size(d),iss=E.deckCheck(d),real=n!==50?iss.slice(1):iss,abOpen=!!(store.get().ui||{}).abOpen,tab=['stats','hand'].includes(p.tab)?p.tab:'cards',grid=p.view!=='rows',menu=p.menu;
+  const ld=E.BY[d.leader],n=LIB.size(d),iss=E.deckCheck(d),real=n!==50?iss.slice(1):iss,tab=['stats','hand'].includes(p.tab)?p.tab:'cards',grid=p.view!=='rows',menu=p.menu;
   const pic=(k,cls,extra='')=>`<img loading="lazy" referrerpolicy="no-referrer" src="${cardImg(k)}" alt="" onerror="${NOIMG}"${extra}>`;
   const mi=(k,w,extra='')=>`<button class="ls-mi" data-dkmenu="${k}"${extra}>${esc(W(w))}</button>`;
   const menuBox=!menu?'':menu==='rename'?`<div class="ls-menu sheet"><input class="lib-input" id="dk-name" value="${esc(d.name)}" autocomplete="off"><div class="lib-foot"><button class="btn dark" data-dkmenu="close">${esc(W('back'))}</button><button class="btn accent" data-dkmenu="rename-save">${esc(W('save'))}</button></div></div>`
@@ -49,8 +49,8 @@ SCREENS.deck=p=>{
     const used=[...new Set(hls.map(x=>x.h.c))].sort((a,b)=>a-b),plain=E.deckCards(d).filter(x=>!HL.of(d,x.c.id)).reduce((a,x)=>a+x.n,0);
     const tile=({c,n})=>`<button class="ph ls-tile${glow(c.id)?' dk-glow':''}"${glow(c.id)} data-dkcard="${esc(c.id)}" aria-label="${esc(c.name)}">${pic(DK.art(d,c.id))}${statusTag(c)}<span class="dk-n">×${n}</span></button>`;
     const row=({c,n})=>`<div class="lib-row dark lib-card ls-row${glow(c.id)?' dk-stripe':''}"${glow(c.id)}><span class="dk-bar" style="background:${E.HEX[c.col[0]]}"></span><button class="ph ls-pic" data-dkcard="${esc(c.id)}" aria-label="${esc(c.name)}">${pic(DK.art(d,c.id))}</button><div class="lib-mid"><b>${esc(c.name)}</b><span class="sub">${esc([c.id,c.cat.toLowerCase(),c.cost!=null?W('costN',c.cost):''].filter(Boolean).join(' · '))}</span></div>${stepper(c.id,n)}</div>`;
-    const lead=`<button class="ph ls-tile" data-dkcard="${esc(ld.id)}" aria-label="${esc(ld.name)}">${pic(DK.art(d,ld.id))}<span class="dk-n dk-lead">${esc(W('leader'))}</span></button>`;
-    const leadRow=`<div class="lib-row dark lib-card ls-row"><span class="dk-bar" style="background:${E.HEX[ld.col[0]]}"></span><button class="ph ls-pic" data-dkcard="${esc(ld.id)}" aria-label="${esc(ld.name)}">${pic(DK.art(d,ld.id))}</button><div class="lib-mid"><b>${esc(ld.name)}</b><span class="sub">${esc(ld.id)} · ${esc(W('leader'))}</span></div></div>`;
+    const lead=`<button class="ph ls-tile" data-lhbig="${esc(d.id)}" aria-label="${esc(ld.name)}">${pic(DK.art(d,ld.id))}<span class="dk-n dk-lead">${esc(W('leader'))}</span></button>`;
+    const leadRow=`<div class="lib-row dark lib-card ls-row"><span class="dk-bar" style="background:${E.HEX[ld.col[0]]}"></span><button class="ph ls-pic" data-lhbig="${esc(d.id)}" aria-label="${esc(ld.name)}">${pic(DK.art(d,ld.id))}</button><div class="lib-mid"><b>${esc(ld.name)}</b><span class="sub">${esc(ld.id)} · ${esc(W('leader'))}</span></div></div>`;
     body=`<div class="dk-bar-row"><button class="chip${grid?' on':''}" data-dkview="grid" aria-label="${esc(W('gridView'))}">▦</button><button class="chip${grid?'':' on'}" data-dkview="rows" aria-label="${esc(W('rowView'))}">☰</button><button class="chip${p.show||filt?' on':''}" data-dkshow="${p.show?0:1}" aria-expanded="${!!p.show}">${esc(W('showOnly'))} ${p.show?'▴':'▾'}</button><button class="chip" data-pop="packages" data-id="${esc(d.id)}">${esc(W('plusPackages'))}</button></div>
       ${hls.length?`<div class="dk-hlbar dark"><b>${esc(W('highlights'))}</b><button class="dk-link dk-clear" data-pop="hlclear" data-id="${esc(d.id)}">${esc(W('clearHl'))} ›</button><button class="dk-switch${hon?' on':''}" data-dkhl role="switch" aria-checked="${hon}" aria-label="${esc(W('highlights'))}"><i></i></button></div>
         ${hon?`<div class="dk-chips">${used.map(k=>`<button class="chip${p.fh!=null&&+p.fh===k?' on':''}" data-dkfh="${k}" aria-label="${esc(W('onlyColor'))}"><i class="dk-dot" style="background:${HL.COLORS[k]}"></i>${hls.filter(x=>x.h.c===k).reduce((a,x)=>a+x.n,0)}</button>`).join('')}<button class="chip${p.fh==='none'?' on':''}" data-dkfh="none">${esc(W('noHlN',plain))}</button></div>`:''}`:''}
@@ -79,13 +79,12 @@ SCREENS.deck=p=>{
       <div class="lib-foot"><button class="btn dark" data-dkhand="new">${esc(W('drawAgain'))}</button><button class="btn dark" data-dkhand="mull" ${p.mull?'disabled':''}>${esc(W(p.mull?'mulliganUsed':'mulligan'))}</button></div>
       <p class="sub">${esc(W('mulliganHint'))}</p>`;
   }
-  return `<div class="page dk-page"><div class="top"><button class="round dark" data-back aria-label="${esc(W('back'))}">${ICON.back}</button><h1>${esc(d.name)}</h1>
+  return `<div class="page dk-page"><div class="top"><button class="round dark" data-back aria-label="${esc(W('back'))}">${ICON.back}</button><div class="dk-title"><h1>${esc(d.name)}</h1>${LIB.autoNamed(d)&&menu!=='rename'?`<button class="dk-nameit" data-dkmenu="rename">${esc(W('nameIt'))}</button>`:''}</div>
       <button class="round dark dk-star${d.mark?' on':''}" data-dkstar aria-expanded="${!!p.marking}" aria-label="${esc(W('pickMark'))}">${esc(d.mark||'☆')}</button>
       <button class="round dark ls-more" data-dkmenu="${menu?'close':'open'}" aria-label="${esc(W('menu'))}" aria-expanded="${!!menu}">⋯</button></div>
     ${menuBox}
     ${p.marking==2?`<div class="ls-menu sheet dk-marks"><b>${esc(W('stampEdit'))}</b><p class="sub">${esc(W('stampEditHint',STAMPS.MAX-1))}</p><div class="dk-chips st-edit">${STAMPS.all().map(m=>`<span class="round dark dk-mark">${esc(m)}${m==='★'?'':`<button data-dkstamp="${esc(m)}" aria-label="${esc(W('stampOff',m))}">×</button>`}</span>`).join('')}</div>${STAMPS.all().length<STAMPS.MAX?`<div class="lib-new"><input class="lib-input" id="dk-stamp" placeholder="${esc(W('stampPh'))}" autocomplete="off" aria-label="${esc(W('stampPh'))}"><button class="btn accent" data-dkstampadd>${esc(W('stampAdd'))}</button></div>`:''}${p.sm?`<p class="sub" role="status">${esc(W(p.sm))}</p>`:''}<div class="lib-foot"><button class="btn dark" data-dkstamps="1">${esc(W('done'))}</button></div></div>`:p.marking?`<div class="ls-menu sheet dk-marks"><b>${esc(W('pickMark'))}</b><p class="sub">${esc(W('markHint'))}</p><div class="dk-chips">${STAMPS.row(d.mark).map(m=>`<button class="round dark dk-mark${d.mark===m?' on':''}" data-dkmark="${esc(m)}" aria-pressed="${d.mark===m}">${esc(m)}</button>`).join('')}<button class="chip${d.mark?'':' on'}" data-dkmark="">${esc(W('noMark'))}</button></div><button class="dk-link st-link" data-dkstamps="2">${esc(W('stampEdit'))}</button></div>`:''}
-    <div class="dk-ldr"><button class="dk-lpic" data-dkcard="${esc(ld.id)}" aria-label="${esc(ld.name)}">${pic(DK.art(d,ld.id))}</button><span class="dk-dots">${[...ld.col].map(c=>`<i style="background:${E.HEX[c]}"></i>`).join('')}</span><button class="dk-link" data-dkcard="${esc(ld.id)}">${esc(ld.name)}</button><span class="dk-lstat">· ${esc(W('lifePower',ld.cost,ld.power))}</span></div>
-    ${ld.text?`<button class="dk-ab${abOpen?'':' fold'}" data-dkab aria-expanded="${abOpen}"><span class="t">${CTEXT.html(ld.text)}</span> <b class="more">${esc(W(abOpen?'abLess':'abMore'))}</b></button>`:''}
+    ${LHEAD.html(d,'deck')}
     <div class="dk-status"><span class="dk-count${n!==50?' off':''}"${n!==50?` title="${esc(iss[0]||'')}"`:''}>${n} / 50${n!==50?' !':''}</span>${real.length?`<button class="dk-warn" data-dkchk aria-expanded="${!!p.chk}">⚠ ${esc(W('toFix',real.length))} ${p.chk?'▴':'▾'}</button>`:n===50?`<span class="dk-legal">${esc(W('legalDeck'))} ✓</span>`:''}${d.done?`<span class="dk-done-pill">${esc(W('completed'))} ✓</span>`:''}${d.archived?`<span class="dk-done-pill">${esc(W('archived'))}</span>`:''}
 </div>
     ${real.length&&p.chk?`<div class="dk-issues">${real.map(x=>`<div>${esc(x)}</div>`).join('')}</div>`:''}
@@ -104,7 +103,7 @@ SCREENS.deck=p=>{
     if(e.key==='Enter'&&e.target.id==='dk-name'){e.preventDefault();document.querySelector('[data-dkmenu="rename-save"]').click()}});
   document.addEventListener('click',e=>{
     const p=cur(),d=D();if(!p||!d)return;
-    const b=e.target.closest('[data-dkmenu],[data-dkview],[data-dktab],[data-dktag],[data-dkuntag],[data-tagid],[data-tagcolor],[data-tagnew],[data-dkstep],[data-dkcard],[data-dkstar],[data-dkab],[data-dkmark],[data-dkstamps],[data-dkstamp],[data-dkstampadd],[data-dkchk],[data-dkshow],[data-dkfc],[data-dkft],[data-dkfclear],[data-dkcurve],[data-dkhand],[data-dkhl],[data-dkfh]');if(!b)return;e.preventDefault();
+    const b=e.target.closest('[data-dkmenu],[data-dkview],[data-dktab],[data-dktag],[data-dkuntag],[data-tagid],[data-tagcolor],[data-tagnew],[data-dkstep],[data-dkcard],[data-dkstar],[data-dkmark],[data-dkstamps],[data-dkstamp],[data-dkstampadd],[data-dkchk],[data-dkshow],[data-dkfc],[data-dkft],[data-dkfclear],[data-dkcurve],[data-dkhand],[data-dkhl],[data-dkfh]');if(!b)return;e.preventDefault();
     const a=b.dataset,save=()=>{d.ts=Date.now();store.save()};
     if(a.dkview)return nav.update({view:a.dkview});
     if(a.dktab)return nav.update({tab:a.dktab,hand:a.dktab!=='cards'&&!(p.hand||[]).length&&LIB.size(d)>=5?DK.hand(d):p.hand,mull:p.mull,menu:null});
@@ -115,7 +114,6 @@ SCREENS.deck=p=>{
     if('tagnew' in a){const q=(document.getElementById('dk-tagq')||{}).value||'';if(!q.trim())return;const t=LIB.mkTag(q,LIB.TAGCOLORS[TAGPICK.color]);d.tags=[...(d.tags||[]),t.id];TAGPICK.color=(TAGPICK.color+1)%LIB.TAGCOLORS.length;save();return nav.update({tq:'',tagging:0})}
     if(a.dkstep){LIB.step(d,a.dkstep,DK.art(d,a.dkstep),+a.d);return nav.redraw()}
     if(a.dkcard)return DK.open(d,a.dkcard);
-    if('dkab' in a){const s=store.get();s.ui={...(s.ui||{}),abOpen:!(s.ui||{}).abOpen};store.save();return nav.redraw()}
     if('dkstar' in a)return nav.update({marking:p.marking?0:1,menu:null});
     if(a.dkstamps)return nav.update({marking:+a.dkstamps,sm:null});
     if(a.dkstamp){STAMPS.off(a.dkstamp);return nav.update({sm:null})}
@@ -133,7 +131,7 @@ SCREENS.deck=p=>{
     const m=a.dkmenu;
     if(m==='open')return nav.update({menu:'deck'});
     if(m==='close')return nav.update({menu:null});
-    if(m==='rename')return nav.update({menu:'rename'});
+    if(m==='rename'){nav.update({menu:'rename'});const i=document.getElementById('dk-name');if(i){i.focus();i.select()}return}
     if(m==='rename-save'){const v=(document.getElementById('dk-name')||{}).value||'';if(v.trim()){d.name=v.trim();save()}return nav.update({menu:null})}
     if(m==='arch'){d.archived=!d.archived;save();return nav.update({menu:null})}
     if(m==='done'){d.done=!d.done;save();return nav.update({menu:null})}
