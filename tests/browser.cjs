@@ -1373,6 +1373,78 @@ await p.click('.ls-more');await p.click('[data-dkmenu="dup"]');await p.waitForTi
     await p.goBack();await p.waitForTimeout(200);
     check(`…and back returns to that card window on ${nm}`,(await pops())==='card');
     await p.evaluate(()=>localStorage.removeItem('skypiedia2.v1'));
+    // ---- Google sign-in + syncing (2026-12-28), against a stand-in for Google and the database ----
+    {const H={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'},DB={states:{},photos:{}},LOG={asked:[],down:false,badSecret:false,exp:3600},who={A:{id:'aaaa',email:'a@test.invalid',user_metadata:{full_name:'Nico Robin'}},B:{id:'bbbb',email:'b@test.invalid',user_metadata:{full_name:'Sanji'}}};let as='A';
+      const fake=async(c,url)=>{await c.route('**/*.supabase.co/**',async r=>{const q=r.request(),u=new URL(q.url()),m=q.method(),j=(o,s=200)=>r.fulfill({status:s,headers:H,contentType:'application/json',body:s===204?'':JSON.stringify(o)});
+          if(m==='OPTIONS')return r.fulfill({status:204,headers:H});if(LOG.down)return r.abort();const body=q.postData()?JSON.parse(q.postData()):null,tok=(q.headers().authorization||'').replace('Bearer ','');
+          if(u.pathname.endsWith('/authorize')){LOG.asked.push(u.searchParams);LOG.ch=u.searchParams.get('code_challenge');return r.fulfill({status:200,contentType:'text/html',body:'<title>pretend google</title>'})}
+          if(u.pathname.endsWith('/token')){if(LOG.badSecret)return j({error:'bad'},400);if(u.searchParams.get('grant_type')==='pkce'&&require('crypto').createHash('sha256').update(body.code_verifier).digest('base64url')!==LOG.ch)return j({error:'verifier'},400);
+            const w=body.auth_code||body.refresh_token.slice(2);return j({access_token:'t-'+w,refresh_token:'r-'+w,expires_in:LOG.exp,user:who[w]})}
+          if(u.pathname.endsWith('/logout'))return j(null,204);
+          const me=(who[tok.slice(2)]||{}).id,id=(u.searchParams.get('user_id')||'').replace('eq.','');if(!me)return u.pathname.includes('/rest/')?j({},401):r.abort();
+          if(u.pathname.endsWith('/states')){let row=DB.states[me];if(m==='GET')return j(row&&id===me?[row]:[]);if(LOG.sneak){const f=LOG.sneak;LOG.sneak=null;f(row);row=DB.states[me]}
+            if(m==='POST'){if(row)return j({},409);DB.states[me]={data:body.data,v:1};return j([{v:1}],201)}if(row.v!==+u.searchParams.get('v').slice(3))return j([]);DB.states[me]={data:body.data,v:body.v};return j([{v:body.v}])}
+          if(u.pathname.endsWith('/photos')){const k=me+(u.searchParams.get('theme')||'').replace('eq.','');if(m==='GET')return j(DB.photos[k]?[DB.photos[k]]:[]);if(m==='DELETE'){delete DB.photos[k];return j(null,204)}DB.photos[me+body.theme]=body;return r.fulfill({status:201,headers:H,body:''})}
+          return r.abort()})};
+      const dev=async()=>{const c=await b.newContext({viewport:{width:w,height:h}}),g=await c.newPage();g.setDefaultTimeout(8000);g.on('pageerror',e=>errs.push('sync: '+e.message));await c.addInitScript(fs.readFileSync(path.join(__dirname,'readable.js'),'utf8'));await fake(c);await g.goto(FILE());await g.waitForTimeout(250);return g};
+      const enter=async(g,x='A')=>{as=x;await g.evaluate(()=>nav.go('account'));await g.click('[data-acdo="in"]');await g.waitForURL(/authorize/);await g.goto(FILE()+'?code='+x);await g.waitForTimeout(500)},sync=async g=>{await g.evaluate(()=>SYNC.run());await g.waitForTimeout(120)};
+      const mk=(g,n)=>g.evaluate(n=>{const d=LIB.mkDeck('OP01-001');d.name=n;d.cards['OP01-016']=4;store.save();return d.id},n),names=g=>g.evaluate(()=>LIB.decks(true).map(d=>d.name).sort().join()),tx=async(g,s)=>((await g.textContent(s))||'').trim();
+      const P1=await dev(),P2=await dev();await mk(P1,'phone deck');await P1.evaluate(()=>nav.go('account'));
+      check(`Signed out, your account has a "continue with Google" button on ${nm}`,/continue with Google/.test(await tx(P1,'.ac-g'))&&/on this device/.test(await tx(P1,'.ac-card')));
+      await enter(P1);const q0=LOG.asked[0];
+      check(`The button goes to Google through the skypiedia project, asks which account, and comes back to this same address on ${nm}`,q0.get('provider')==='google'&&q0.get('prompt')==='select_account'&&FILE().startsWith(q0.get('redirect_to'))&&q0.get('code_challenge_method')==='s256');
+      check(`Coming back from Google signs you in on your account page, with your name and "synced just now", and a clean address on ${nm}`,/Nico/.test(await tx(P1,'.ac-nm'))&&(await tx(P1,'#ac-sync'))==='synced just now'&&!/code=/.test(P1.url()));
+      check(`Decks you made before signing in are kept and saved to your account on ${nm}`,(await names(P1))==='phone deck'&&DB.states.aaaa.data.lists[0].name==='phone deck');
+      await P1.click('.top [data-back]');await P1.waitForTimeout(200);
+      check(`After signing in, back goes home (not to Google), and the name pill has your name on ${nm}`,(await P1.getAttribute('#app','data-screen'))==='home'&&(await tx(P1,'#namepill'))==='Nico');
+      await P1.reload();await P1.waitForTimeout(400);
+      check(`Refresh keeps you signed in on ${nm}`,(await tx(P1,'#namepill'))==='Nico');
+      await mk(P2,'computer deck');await enter(P2);await sync(P1);
+      check(`Signing in on a second device puts both devices' decks on both on ${nm}`,(await names(P2))==='computer deck,phone deck'&&(await names(P1))==='computer deck,phone deck');
+      await P1.evaluate(()=>{const d=LIB.decks().find(d=>d.name==='phone deck');LIB.step(d,'OP01-017','OP01-017',1)});await P2.evaluate(()=>{const d=LIB.decks().find(d=>d.name==='phone deck');LIB.step(d,'OP01-016','OP01-016',-1)});await sync(P1);await sync(P2);await sync(P1);
+      const cards=g=>g.evaluate(()=>{const c=LIB.decks().find(d=>d.name==='phone deck').cards;return c['OP01-016']+','+c['OP01-017']});
+      check(`Changing the same deck on both devices keeps both changes on ${nm}`,(await cards(P1))==='3,1'&&(await cards(P2))==='3,1',(await cards(P1))+' / '+(await cards(P2)));
+      const v0=DB.states.aaaa.v;await mk(P1,'by itself');await P1.waitForTimeout(2600);
+      check(`Changes save to your account by themselves a moment later on ${nm}`,DB.states.aaaa.v===v0+1&&DB.states.aaaa.data.lists.some(l=>l.name==='by itself'));
+      await sync(P2);await P2.evaluate(()=>{const d=LIB.decks().find(d=>d.name==='by itself');nav.go('deck',{id:d.id})});await P1.evaluate(()=>LIB.remove(LIB.decks().find(d=>d.name==='computer deck')));await sync(P1);await sync(P2);
+      check(`A deck deleted on one device goes away on the other, which stays on the page it was on, on ${nm}`,(await names(P2))==='by itself,phone deck'&&(await P2.getAttribute('#app','data-screen'))==='deck');
+      LOG.sneak=row=>{const d=JSON.parse(JSON.stringify(row.data));d.lists.push({...d.lists[0],id:'dsneak',name:'third device'});DB.states.aaaa={data:d,v:row.v+1}};await mk(P1,'same moment');await sync(P1);await P1.waitForTimeout(150);
+      check(`If another device saves at the very same moment, both saves are kept on ${nm}`,['third device','same moment'].every(n=>DB.states.aaaa.data.lists.some(l=>l.name===n))&&/third device/.test(await names(P1)));
+      LOG.down=true;await mk(P1,'no signal');await P1.evaluate(()=>nav.go('account'));await sync(P1);const off=/not synced yet/.test(await tx(P1,'#ac-sync'));await P1.click('[data-acdo="out"]');await P1.waitForTimeout(250);
+      check(`With no internet it says "not synced yet", keeps your decks, and signing out won't offer to take them off on ${nm}`,off&&/no signal/.test(await names(P1))&&!(await P1.$('[data-acdo="take"]'))&&/haven't reached your account/.test(await tx(P1,'.ac-ask')));
+      await P1.click('[data-acdo="stay"]');LOG.down=false;await P1.evaluate(()=>dispatchEvent(new Event('online')));await P1.waitForTimeout(300);
+      check(`When the internet comes back it saves by itself on ${nm}`,DB.states.aaaa.data.lists.some(l=>l.name==='no signal')&&(await tx(P1,'#ac-sync'))==='synced just now');
+      await P1.click('[data-acdo="name"]');await P1.fill('#ac-name','Zee');await P1.press('#ac-name','Enter');await P1.waitForTimeout(100);await sync(P1);await sync(P2);
+      check(`Tapping your name changes it, on your other devices too, on ${nm}`,(await tx(P1,'.ac-nm'))==='Zee'&&await P2.evaluate(()=>AUTH.name())==='Zee');
+      await P1.evaluate(()=>{const c=document.createElement('canvas');c.width=c.height=40;const t=THEME.copy(THEME.cur(),'mine');PHOTO.keep(t.id,c.toDataURL('image/jpeg'));THEME.edit({photo:11,tone:['#222222','#333333','#444444','#555555','#666666']})});await sync(P1);await sync(P1);await sync(P2);await P2.waitForTimeout(200);
+      check(`Your own theme and its photo show up on your other device on ${nm}`,await P2.evaluate(()=>THEME.cur().name==='mine'&&/^data:image\/jpeg/.test(THEME.photo(THEME.cur()))));
+      await P1.evaluate(()=>{const c=document.createElement('canvas');c.width=c.height=60;PHOTO.keep(THEME.cur().id,c.toDataURL('image/jpeg'));THEME.edit({photo:12})});await P1.evaluate(()=>SYNC.once());await sync(P2);const early=Object.values(DB.photos)[0].stamp;await sync(P1);await sync(P2);await P2.waitForTimeout(200);
+      check(`A newer photo replaces the older one on both, never the other way around, on ${nm}`,early===11&&Object.values(DB.photos)[0].stamp===12&&await P1.evaluate(()=>THEME.photo(THEME.cur()))===await P2.evaluate(()=>THEME.photo(THEME.cur())));
+      // signing out, and somebody else on the same device
+      await sync(P1);await P1.evaluate(()=>nav.go('account'));await P1.click('[data-acdo="out"]');await P1.waitForTimeout(300);
+      check(`Signing out asks whether to keep a copy on this device on ${nm}`,/keep a copy on this device too\?/.test(await tx(P1,'.ac-ask'))&&!!(await P1.$('[data-acdo="keep"]'))&&!!(await P1.$('[data-acdo="stay"]'))&&await P1.evaluate(()=>AUTH.on()));
+      const all1=await names(P1);await P1.click('[data-acdo="keep"]');await P1.waitForTimeout(150);
+      check(`"keep a copy" signs out and leaves every deck here on ${nm}`,!(await P1.evaluate(()=>AUTH.on()))&&(await names(P1))===all1&&!!(await P1.$('.ac-g')));
+      const before=JSON.stringify(DB.states.aaaa.data);await enter(P1,'B');
+      check(`Somebody else signing in here is asked before any of the first person's decks are added on ${nm}`,/came from another account/.test(await tx(P1,'.ac-ask'))&&!DB.states.bbbb);
+      await P1.click('[data-acdo="not"]');await P1.waitForTimeout(300);
+      check(`"just use this account's" puts the others aside, kept on the device, and leaves the first account alone on ${nm}`,(await names(P1))===''&&(DB.states.bbbb.data.lists||[]).length===0&&JSON.stringify(DB.states.aaaa.data)===before&&await P1.evaluate(()=>/phone deck/.test(localStorage.getItem('skypiedia2.before'))));
+      await sync(P2);await P2.evaluate(()=>nav.go('account'));await P2.click('[data-acdo="out"]');await P2.waitForTimeout(300);await P2.click('[data-acdo="take"]');await P2.waitForTimeout(150);const gone=await names(P2),left=await P2.evaluate(()=>Object.keys(localStorage).join());await enter(P2);
+      check(`"take them off" clears this device, and signing in again brings every deck back on ${nm}`,gone===''&&!/photo|synced|auth/.test(left)&&(await names(P2))===all1,left);
+      await P2.evaluate(()=>localStorage.removeItem('skypiedia2.v1'));await P2.reload();await P2.waitForTimeout(500);
+      check(`If a browser loses its saved decks, your account brings them back and is never emptied by it on ${nm}`,(await names(P2))===all1&&DB.states.aaaa.data.lists.length>4);
+      // things going wrong
+      await P2.evaluate(()=>{const a=AUTH.cur();a.until=0;localStorage.setItem('skypiedia2.auth',JSON.stringify(a))});await sync(P2);
+      check(`Staying signed in renews itself on ${nm}`,await P2.evaluate(()=>AUTH.cur().until>Date.now()&&SYNC.state==='ok'));
+      LOG.badSecret=true;await P2.evaluate(()=>{const a=AUTH.cur();a.until=0;localStorage.setItem('skypiedia2.auth',JSON.stringify(a));nav.go('account')});await sync(P2);
+      check(`If Google signs you out, it says so and every deck stays here on ${nm}`,/you were signed out/.test(await tx(P2,'#ac-msg'))&&(await names(P2))===all1);
+      await enter(P2);const bad=/that sign in didn't work/.test(await tx(P2,'#ac-msg'));LOG.badSecret=false;await P2.goto(FILE()+'?error=access_denied&error_description=x');await P2.waitForTimeout(300);
+      check(`A sign in that fails or is cancelled says so in plain words, with the button right there, on ${nm}`,bad&&/you didn't finish signing in/.test(await tx(P2,'#ac-msg'))&&await P2.isEnabled('.ac-g')&&!/error/.test(P2.url()));
+      check(`Signing in only ever saves skypiedia2.* keys on ${nm}`,await P1.evaluate(()=>Object.keys(localStorage).every(k=>k.startsWith('skypiedia2.')))&&await P2.evaluate(()=>Object.keys(localStorage).every(k=>k.startsWith('skypiedia2.'))));
+      await enter(P2);const sr=await P2.evaluate(()=>{const out=[];for(const wd of ['casual','formal'])for(const t of THEME.READY){store.get().themes={cur:t.id,mine:[]};THEME.apply();W.word=wd;for(const s of ['out','in','nm']){const o=SYNC.other;SYNC.other=()=>s==='in';nav.show({name:'account',params:{out:s==='out'?1:0,nm:s==='nm'?1:0},pops:[]});SYNC.other=o;out.push(...READABLE().map(x=>t.name+' '+s+' '+x));if(document.documentElement.scrollWidth>innerWidth)out.push('wide '+t.name+s)}}return out}).catch(e=>['error '+e.message]);
+      check(`The sign-in card is easy to read in every ready-made theme and never spills off the side on ${nm}`,sr.length===0,sr.slice(0,4).join(' | '));
+      await P1.context().close();await P2.context().close();
+      check(`Nothing breaks behind the scenes while signing in and syncing on ${nm}`,!errs.some(x=>x.startsWith('sync: ')),errs.filter(x=>x.startsWith('sync: ')).join(' | '))}
     // ---- newer version on the site ----
     let loads=0;p.on('load',()=>loads++);
     await p.goto(FILE()+'#card=OP05-119');await p.waitForTimeout(500);

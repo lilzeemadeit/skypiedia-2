@@ -3,7 +3,7 @@
 SCREENS.home=()=>{
   const s=store.get();
   const decks=LIB.decks().length, lists=LIB.lists().length;
-  const who=(s.profile&&s.profile.name)||W('signIn');
+  const who=AUTH.name()||W('signIn');
   return `<div class="home">
   <div class="home-top"><h1 class="home-title">${esc(THEME.title())}</h1><button class="pill" data-go="account" id="namepill">${esc(who)}</button></div>
   <div class="grow1"></div>

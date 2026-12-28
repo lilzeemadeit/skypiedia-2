@@ -170,6 +170,26 @@ check('Every screen file registers itself in SCREENS', () => { const bad = src.f
   check('"If your Leader has the {…} type" only counts when the deck\'s leader has it', () => { const t = '[On Play] If your Leader has the {Navy} type, draw 1 card.', c = { cat: 'Character', text: t }, navy = E.CARDS.find(x => x.cat === 'Leader' && x.types.includes('Navy')), not = E.CARDS.find(x => x.cat === 'Leader' && !x.types.includes('Navy')); return FIND.of(c, navy).length === 1 && FIND.of(c, not).length === 0; });
 }
 
+// ---- signing in + syncing (2026-12-28) ----
+{
+  const M = new Function(read('src/lib/merge.js') + '; return MERGE;')(), cp = x => JSON.parse(JSON.stringify(x));
+  const deck = (id, cards, more) => ({ id, type: 'deck', name: id, leader: 'OP01-001', cards, vers: {}, ts: 1, ...more }), base = { lists: [deck('a', { X: 4, Y: 2 }), deck('b', { X: 1 })], tags: [{ id: 't1', name: 'fun' }], stamps: ['★', '🔥'] };
+  const two = (f, g, b = base) => { const m = cp(b), t = cp(b); f(m); g(t); return M.three(b, m, t, 'mine'); };
+  check('A deck made on the phone and another made on the computer are both there after syncing', () => { const r = two(m => m.lists.push(deck('p', { Z: 1 })), t => t.lists.push(deck('c', { Z: 2 }))); return r.lists.map(l => l.id).sort().join() === 'a,b,c,p'; });
+  check('Changing different cards of one deck on two devices keeps both changes', () => { const r = two(m => { m.lists[0].cards.X = 3; m.lists[0].ts = 5; }, t => { t.lists[0].cards.Z = 4; delete t.lists[0].cards.Y; t.lists[0].ts = 9; }); return M.same(r.lists[0].cards, { X: 3, Z: 4 }); });
+  check('Changing the same card on two devices keeps the later change, whichever side it was on', () => { const go = (x, y) => two(m => { m.lists[0].cards.X = 1; m.lists[0].ts = x; }, t => { t.lists[0].cards.X = 2; t.lists[0].ts = y; }).lists[0]; return go(5, 9).cards.X === 2 && go(9, 5).cards.X === 1 && go(5, 9).ts === 9; });
+  check('A deck deleted on one device goes away on the other, but not if you changed it there meanwhile', () => { const del = x => { x.lists.splice(0, 1); }; const r = two(del, () => {}), s2 = two(() => {}, del), k = two(del, t => { t.lists[0].cards.Z = 1; }); return r.lists.length === 1 && s2.lists.length === 1 && k.lists.length === 2 && k.lists.some(l => l.cards.Z === 1); });
+  check('Signing in on a device that already has decks adds them to the account\'s, and loses none', () => { const m = { lists: [deck('m', { X: 1 })], themes: { cur: 'sky', mine: [] } }, t = { lists: [deck('t', { X: 2 })], themes: { cur: 'paper', mine: [] } }, r = M.three({}, m, t, 'theirs'); return r.lists.length === 2 && r.themes.cur === 'paper'; });
+  check('Stamps and tags taken off or added on two devices come out right', () => { const r = two(m => { m.stamps = ['★', '🔥', '🐟']; m.tags = []; }, t => { t.stamps = ['★', '⚓']; t.tags.push({ id: 't2', name: 'new' }); }); return r.stamps.join('') === '★🐟⚓' && r.tags.map(x => x.id).join() === 't2'; });
+  check('A theme\'s colors stay a set: 7 highlight colors never turn into more or fewer', () => { const b = { themes: { mine: [{ id: 't1', hl: ['1', '2', '3', '4', '5', '6', '7'], bg: ['a', 'b', 'c'] }] } }, r = two(m => { m.themes.mine[0].hl[0] = '9'; }, t => { t.themes.mine[0].hl[6] = '8'; t.themes.mine[0].bg = ['x', 'y', 'z']; }, b).themes.mine[0]; return r.hl.length === 7 && r.hl[0] === '9' && r.bg.join('') === 'xyz'; });
+  check('In 3,000 made-up mix-ups between two devices, no card, deck or list that anyone added is ever lost, and both devices end up the same', () => { let s = 7; const R = n => (s = s * 16807 % 2147483647) % n, bad = [];
+    for (let i = 0; i < 3000; i++) { const b = { lists: Array.from({ length: R(4) }, (_, k) => deck('d' + k, Object.fromEntries(Array.from({ length: R(4) }, (_, j) => ['C' + j, 1 + R(4)])))) }, sides = ['m', 't'].map(w => { const x = cp(b), added = []; for (let q = R(4); q >= 0; q--) { const k = R(3), l = x.lists[R(x.lists.length || 1)]; if (k === 0) { const id = w + i + q; x.lists.push(deck(id, { N: 1 })); added.push([id, 'N']); } else if (l && k === 1) { l.cards[w + q] = 1; l.ts = 2 + R(50); added.push([l.id, w + q]); } else if (l) { x.lists.splice(x.lists.indexOf(l), 1); for (let z = added.length; z--;) if (added[z][0] === l.id) added.splice(z, 1); } } return { x, added }; });
+      const r = M.three(b, sides[0].x, sides[1].x, 'mine'); for (const sd of sides) for (const [id, c] of sd.added) { const l = r.lists.find(x => x.id === id); if (!l || !l.cards[c]) bad.push(i); }
+      const live = cp(sides[1].x); M.into(live, r); if (!M.same(live, r) || !M.same(M.three(sides[1].x, live, r, 'mine'), r)) bad.push('same ' + i); }
+    return [bad.length === 0, bad.slice(0, 5).join(', ') || '3,000 tried']; });
+  check('What arrives from your account goes into the deck you have open, not into a copy of it', () => { const live = cp(base), open = live.lists[0]; M.into(live, two(() => {}, t => { t.lists[0].name = 'renamed'; t.lists.reverse(); })); return open.name === 'renamed' && live.lists.includes(open); });
+}
+
 const pass = results.filter(r => r.ok).length;
 for (const r of results) console.log(`${r.ok ? '✓' : '✗'} ${r.name}${r.note ? '  (' + r.note + ')' : ''}`);
 console.log(`\n${pass} of ${results.length} checks pass`);

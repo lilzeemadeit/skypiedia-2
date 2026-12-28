@@ -9,6 +9,9 @@ const CONFIG={
   keys:{
     state:'skypiedia2.v1',        // decks, lists, collection, settings
     auth:'skypiedia2.auth',       // sign-in session
+    authv:'skypiedia2.auth.v',    // the secret half of a sign-in that's on its way
+    synced:'skypiedia2.synced',   // how things were when this device and your account last matched
+    before:'skypiedia2.before',   // another account's decks that were put aside, never deleted
     defTheme:'skypiedia2.deftheme',
     photo:'skypiedia2.photo.',    // + a theme's id: that theme's background photo
     prices:'skypiedia2.prices',

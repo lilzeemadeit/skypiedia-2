@@ -1,0 +1,63 @@
+/* Saving to your account and back (needs a sign-in, auth.js). Everything in store except which boxes you left open (ui) is
+   one row in the "states" table; theme photos are in "photos". Each save counts up (v), and a save only goes through if
+   nobody saved in between; if someone did, both sets of changes are put together (merge.js) and saved again.
+   CONFIG.keys.synced keeps how things were when this device and the account last matched: {user, v, data, photos}.
+   Happens a moment after each change, when the app opens, when you come back to it, and when the internet comes back. */
+const SYNC={
+  state:'',at:0,_t:0,_on:false,_more:false,
+  copy(x){return JSON.parse(JSON.stringify(x))},
+  mine(){const {ui,...d}=store.get();return SYNC.copy(d)},
+  base(){let b=null;try{if(localStorage.getItem(CONFIG.keys.state)!==null)b=JSON.parse(localStorage.getItem(CONFIG.keys.synced))}catch(e){}return b},
+  /* the decks here came from somebody else's account: ask before mixing them (account page) */
+  other(){const b=SYNC.base();return AUTH.on()&&!!b&&b.user!==AUTH.uid()},
+  keep(b){try{localStorage.setItem(CONFIG.keys.synced,JSON.stringify(b))}catch(e){localStorage.removeItem(CONFIG.keys.synced)}},
+  say(s){SYNC.state=s;if(s==='ok')SYNC.at=Date.now();const el=document.getElementById('ac-sync');if(el)el.textContent=SYNC.words()},
+  words(){return W(SYNC.state==='ok'?'syOk':SYNC.state==='off'?'syOff':'syNow')},
+  async db(path,o={}){const k=await AUTH.token();if(!k)throw new Error('signed out');
+    const r=await fetch(`${CONFIG.supabaseUrl}/rest/v1/${path}`,{method:o.method||'GET',headers:{apikey:CONFIG.supabaseKey,Authorization:'Bearer '+k,...(o.body?{'Content-Type':'application/json',Prefer:o.prefer||'return=representation'}:{})},body:o.body&&JSON.stringify(o.body)});
+    if(r.status===409)return null;if(!r.ok)throw new Error('db '+r.status);return r.status===204||r.status===201&&o.prefer?[]:r.json()},
+  soon(){if(!AUTH.on()||SYNC.other())return;clearTimeout(SYNC._t);SYNC._t=setTimeout(SYNC.run,2000);SYNC._wait=true},
+  async run(){
+    clearTimeout(SYNC._t);SYNC._wait=false;if(!AUTH.on()||SYNC.other())return;if(SYNC._on){SYNC._more=true;return}
+    SYNC._on=true;SYNC.say('now');
+    try{await SYNC.once();SYNC.say('ok');await SYNC.photos().catch(()=>{})}catch(e){SYNC.say('off');if(!AUTH.on())nav.redraw()}
+    SYNC._on=false;if(SYNC._more){SYNC._more=false;SYNC.soon()}},
+  async once(){
+    const uid=AUTH.uid(),me='user_id=eq.'+uid;
+    for(let i=0;i<6;i++){
+      const b=SYNC.base(),mine=SYNC.mine(),[top]=await SYNC.db(`states?select=v&${me}`);
+      const row=!top?null:b&&b.v===top.v?{v:b.v,data:b.data}:(await SYNC.db(`states?select=v,data&${me}`))[0];
+      const all=row?MERGE.three(b?b.data:{},mine,row.data,b?'mine':'theirs'):mine;let v=row?row.v:0;
+      if(!row||!MERGE.same(all,row.data)){
+        const saved=await (row?SYNC.db(`states?${me}&v=eq.${v}&select=v`,{method:'PATCH',body:{data:all,v:v+1}}):SYNC.db('states?select=v',{method:'POST',body:{user_id:uid,data:all,v:1}}));
+        if(!saved||!saved.length)continue;v++}
+      if(AUTH.uid()!==uid)return;
+      /* you may have changed something while that was on its way: that stays, and goes up next */
+      const now=SYNC.mine(),next=MERGE.three(mine,now,all,'mine'),photos={...(b&&b.photos)},had=((now.themes||{}).mine||[]);
+      /* a theme's photo that was picked on another device: fetch it, never send this device's old one (-1) */
+      ((next.themes||{}).mine||[]).forEach(t=>{const o=had.find(x=>x.id===t.id);if(t.photo&&(!o||o.photo!==t.photo))photos[t.id]=-1});
+      SYNC.keep({user:uid,v,data:all,photos});
+      if(!MERGE.same(now,next))SYNC.put(next);if(!MERGE.same(next,all))SYNC._more=true;
+      return}
+    throw new Error('busy')},
+  /* what came from the account shows right away, but never while you're typing */
+  put(d){const s=store.get(),ui=s.ui;MERGE.into(s,ui?{...SYNC.copy(d),ui}:SYNC.copy(d));store.write();THEME.apply();
+    const typing=()=>/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
+    if(!typing())return nav.redraw();document.addEventListener('focusout',()=>setTimeout(()=>{if(!typing())nav.redraw()},50),{once:true})},
+  /* theme photos: up when you pick one here, down when it was picked on another device */
+  async photos(){
+    const b=SYNC.base();if(!b)return;const uid=b.user,me='user_id=eq.'+uid,done={...b.photos},ts=THEME.mine().filter(t=>t.photo);let got=0;
+    for(const t of ts){if(done[t.id]===t.photo)continue;const here=THEME.photo(t),[c]=await SYNC.db(`photos?select=stamp&${me}&theme=eq.${t.id}`);
+      if(c&&c.stamp===t.photo){const [r]=await SYNC.db(`photos?select=data&${me}&theme=eq.${t.id}`);if(r&&PHOTO.keep(t.id,r.data)){done[t.id]=t.photo;got=1}}
+      else if(here&&done[t.id]!==-1){await SYNC.db('photos?on_conflict=user_id,theme',{method:'POST',prefer:'resolution=merge-duplicates,return=minimal',body:{user_id:uid,theme:t.id,stamp:t.photo,data:here}});done[t.id]=t.photo}}
+    for(const id of Object.keys(done))if(!ts.some(t=>t.id===id)){await SYNC.db(`photos?${me}&theme=eq.${id}`,{method:'DELETE',body:{},prefer:'return=minimal'});delete done[id]}
+    const n=SYNC.base();if(n&&n.user===uid)SYNC.keep({...n,photos:done});if(got)THEME.apply()},
+  /* decks from another account are here. mix: add them to this one. else: put them aside (kept, never deleted) and open this account's */
+  settle(mix){if(!mix){localStorage.setItem(CONFIG.keys.before,localStorage.getItem(CONFIG.keys.state)||'{}');MERGE.into(store.get(),{});store.write()}
+    localStorage.removeItem(CONFIG.keys.synced);THEME.apply();SYNC.run()},
+  /* everything here is also in the account */
+  safe(){const b=SYNC.base();return !!b&&b.user===AUTH.uid()&&MERGE.same(b.data,SYNC.mine())&&THEME.mine().every(t=>!t.photo||(b.photos||{})[t.id]===t.photo)},
+  /* signed out and "take them off this device": only ever after safe() */
+  empty(){THEME.mine().forEach(t=>localStorage.removeItem(CONFIG.keys.photo+t.id));MERGE.into(store.get(),{});localStorage.removeItem(CONFIG.keys.state);localStorage.removeItem(CONFIG.keys.synced);THEME.apply()},
+  start(){SYNC.run();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'||SYNC._wait)SYNC.run()});addEventListener('online',()=>SYNC.run())},
+};

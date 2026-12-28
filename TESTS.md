@@ -225,7 +225,7 @@ Opens over any screen; for now reachable with an address ending `#card=OP05-119`
 | Any accent color (216 tried) stays readable on every ready-made theme | 2026-12-28 | ✓ plain checks |
 
 Last full run 2026-12-28 with themes: 66/66 plain, 1,051/1,051 engine, safety, 514/514 phone + 514/514 desktop.
-Still to come with sign in: your name, syncing, picking the site's default theme and publishing themes for everyone.
+Still to come: picking the site's default theme and publishing themes for everyone.
 
 ### Your bounty board + store mode (built 2026-12-28 from the signed-off mockups, on the recommended answers to Z's open questions, waiting on Z's sign-off)
 | Check (phone + desktop) | Last run | Result |
@@ -273,6 +273,21 @@ Last full run 2026-12-28 with more filters: 82/82 plain, 1,051/1,051 engine, saf
 | Jobs: how many cards do each job, how often each searcher hits, types you share | 2026-12-28 | ✓ both |
 
 Last full run 2026-12-28 with the live price link and the 0-power fix in Lvl5.5: 100/100 plain, 1,051/1,051 engine, safety, 595/595 phone + 595/595 desktop.
+
+### Google sign-in + syncing (built 2026-12-28 from the signed-off account mockup, waiting on Z's sign-off)
+The checks use a stand-in for Google and the database. The real Google page and a real sign-in are checked by hand.
+| Check (phone + desktop) | Last run | Result |
+|---|---|---|
+| "continue with Google" goes to Google and comes back to the same address, signed in, address cleaned; back goes home; refresh stays signed in | 2026-12-28 | ✓ both |
+| Decks made before signing in are kept; two devices end up with everything from both; changes to the same deck on both are both kept | 2026-12-28 | ✓ both |
+| A save from another device at the same moment is never overwritten; a deck deleted on one goes away on the other without moving you | 2026-12-28 | ✓ both |
+| No internet: says so, keeps everything, saves when it's back; expired, failed or cancelled sign in says so and loses nothing | 2026-12-28 | ✓ both |
+| Own name, own theme and its photo follow you; the newer photo always wins | 2026-12-28 | ✓ both |
+| Sign out asks: keep a copy / take them off / stay signed in; not offered to take off anything that isn't saved yet | 2026-12-28 | ✓ both |
+| Somebody else signing in on the same device is asked first; the first person's account is untouched | 2026-12-28 | ✓ both |
+| Database: each person can only read and change their own rows, an out-of-date save is refused, signed-out visitors see nothing | by hand, two made-up people, undone after | ✓ |
+
+Last full run 2026-12-28 with Google sign-in: 109/109 plain, 1,051/1,051 engine, safety, 623/623 phone + 623/623 desktop.
 
 ## New cards arrive by themselves (2026-12-28)
 | Check | Last run | Result |

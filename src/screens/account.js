@@ -1,6 +1,6 @@
 /* Your account: who you are, and your themes. Signed-off mockup: "your account" board (Z, 2026-12-09).
    Tap a theme to use it. Each line under "edit" opens right there, so you see every change on the page as you make it.
-   Changing a ready-made theme makes your own copy first. Sign in, sync and the admin part come with sign in. */
+   Changing a ready-made theme makes your own copy first. The top card (sign in, name, sign out) is in lib/acme.js. */
 const ACCENTS=['#e296dc','#e8607a','#f0904a','#f2c14e','#5fbf7a','#3cc8b4','#5b9cf0','#a77cf0'];
 SCREENS.account=p=>{
   const t=THEME.cur(),open=p.open,msg=p.msg?`<p class="th-tip" id="th-msg" role="status">${esc(W(p.msg,THEME.MAX))}</p>`:'';
@@ -19,7 +19,7 @@ SCREENS.account=p=>{
     ${f?`<p class="th-tip" id="th-fix">${esc(W('thHlSame'))} ${dot(t.hl[f.a])}${dot(t.hl[f.b])} ${f.to?`${dot(f.to)}<button data-thhlfix="${f.b}" data-v="${f.to}">${esc(W('thUse'))}</button>`:''}</p>`:''}
     ${t.hl.join()===HLSET.join()?'':`<p class="th-tip"><button data-thhlback>${esc(W('thHlBack'))}</button></p>`}`};
   return `<div class="page">${topBar(W('account'))}
-  <div class="card dark ac-me">${ICON.user}<span><b>${esc(W('acHere'))}</b><span class="sub">${esc(W('acHereSub'))}</span></span></div>
+  ${ACME(p)}
   <div class="th-label">${esc(W('thTitle'))}</div>
   <div class="th-grid">${THEME.all().map(tile).join('')}<button class="th-tile" data-thnew><span class="th-pic dark">+</span><span>${esc(W('thMake'))}</span></button></div>
   <div class="card dark th-edit"><h2>${esc(W('thEdit',THEME.name(t)))}</h2>
