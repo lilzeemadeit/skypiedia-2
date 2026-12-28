@@ -4,7 +4,7 @@ Run every check after each change: `sh tests/run-all.sh` (build, plain checks, e
 The checks themselves live in `tests/checks.mjs` and `tests/browser.cjs`; this file is the human-readable record.
 
 ## Latest full run
-2026-12-28 (home + quick search): ALL CHECKS PASS — 56/56 plain checks, 1,051/1,051 engine-vs-v1, safety, 828/828 browser (414 phone + 414 desktop, run side by side).
+2026-12-28 (regular search + tappable card text): ALL CHECKS PASS — 56/56 plain checks, 1,051/1,051 engine-vs-v1, safety, 914/914 browser (457 phone + 457 desktop, run side by side).
 
 Re-run every line after each change. Sizes: **phone 390×844**, **desktop 1440×900**.
 Mark each run with the date. A screen is "finished" only after Z signs it off.
@@ -133,10 +133,21 @@ Opens over any screen; for now reachable with an address ending `#card=OP05-119`
 | clear ›: groups with counts and cards one by one; clear N / clear all take only the color off (every card stays); pop-up stays open | 2026-12-11 | ✓ both |
 | A card taken down to 0 drops its highlight | 2026-12-11 | ✓ both |
 
+### Regular search + tappable card text (built 2026-12-28, waiting on Z's OK)
+| Check (phone + desktop) | Last run | Result |
+|---|---|---|
+| Suggestions in one line under the bar as you type: colors, abilities, kinds of card, what it does (our own tags), types, attributes, legality, names, cost / power, words in the text; a tag added to src/lib/ourtags.js shows up by itself | 2026-12-28 | ✓ both |
+| A tap or Enter makes a tag; Enter never changes what was found; the cursor stays in the bar; backspace or × takes a tag off; clear takes all off; refresh keeps them | 2026-12-28 | ✓ both |
+| The little word between tags switches and → or → not when tapped; "or" ties neighbours together first, "not" leaves cards out; the line under the filters says it in plain words | 2026-12-28 | ✓ both |
+| Typing it all works too, with exactly the right cards: rush or blocker not trigger · red nami · blocker cost 4 or less · 7000 power or more · banned · draw 2 cards and trash 1 | 2026-12-28 | ✓ both |
+| Tags work with the colors, cost, legal / all and arts; a cost never counts a leader's life | 2026-12-28 | ✓ both |
+| In the card window and on a leader's page, types, names, abilities and descriptions in the text are tappable; the text itself never changes; every tappable word finds at least one card | 2026-12-28 | ✓ both |
+| Tapping one opens every card it covers on top of the card; a card opened there stacks on top; ‹ › follow those results and the first card keeps its own order; back and × go one step at a time; refresh keeps them all open | 2026-12-28 | ✓ both |
+
 ### Search page: home + quick search (built 2026-12-28, waiting on Z's OK)
 | Check (phone + desktop) | Last run | Result |
 |---|---|---|
-| "search cards" opens search with the cursor in the bar; before you search it lists name · number · type · effect with an example each; tapping one finds every match | 2026-12-28 | ✓ both |
+| "search cards" opens search with the cursor in the bar; before you search it lists name · number · type · effect · mix with an example each; tapping one finds every match | 2026-12-28 | ✓ both |
 | Starts on all cards and all arts; 6 colors, cost 0 to 10, legal / all, 1 art / all arts, sort + direction (same parts as the add cards pop-up); leaders show up too | 2026-12-28 | ✓ both |
 | Results change as you type and the keyboard stays up; the line counts every card and art and names the colors and cost picked; clear puts the cursor back in the bar | 2026-12-28 | ✓ both |
 | All arts: card number + that picture's price; 1 art: lowest price + number of arts; never a broken price | 2026-12-28 | ✓ both |

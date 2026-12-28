@@ -41,7 +41,9 @@ const nav={
   carry(patch,until){this._carry={patch,until};try{sessionStorage.setItem(CONFIG.keys.carry,JSON.stringify(this._carry))}catch(e){}},
   _applyCarry(st){let c=this._carry;if(!c){try{c=JSON.parse(sessionStorage.getItem(CONFIG.keys.carry))}catch(e){}}
     if(!c||!c.patch)return st;
-    const out={...st,pops:(st.pops||[]).map(p=>c.patch[p.name]?{...p,params:c.patch[p.name]}:p)};
+    /* only the nearest one: another card window can sit further down */
+    const ps=st.pops||[],last=n=>ps.map(p=>p.name).lastIndexOf(n);
+    const out={...st,pops:ps.map((p,i)=>c.patch[p.name]&&i===last(p.name)?{...p,params:c.patch[p.name]}:p)};
     history.replaceState(out,'');
     if(!(st.pops||[]).some(p=>p.name===c.until)){this._carry=null;try{sessionStorage.removeItem(CONFIG.keys.carry)}catch(e){}}
     return out},

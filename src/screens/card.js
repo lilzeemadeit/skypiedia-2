@@ -15,9 +15,11 @@ SCREENS.card=p=>{
   const own=p.t&&pick?pick:null;  /* a listing the user tapped: show TCGplayer's picture of it */
   /* only ever the picked listing's own price, never another art's */
   const price=pick&&pick[2]!=null?money(pick[2]):'—';
-  const lead=c.cat==='Leader', nb=CARDSEQ.near(c.id);
+  const lead=c.cat==='Leader', nb=CARDSEQ.near(c.id,p.lv);
   const side=(k,id)=>id?`<button class="cw-nav ${k}" data-card="${esc(id)}" aria-label="${esc(W(k==='prev'?'prevCard':'nextCard'))}">${k==='prev'?ICON.back:ICON.back.replace('<svg','<svg style="transform:scaleX(-1)"')}</button>`:'';
   const stat=(k,val)=>val==null||val===''?'':`<div><b>${esc(W(k))}</b> ${esc(val)}</div>`;
+  /* its types and attribute, each one tappable: opens every card with it on top of this one */
+  const statLinks=(k,vs)=>vs.length?`<div><b>${esc(W(k))}</b> ${vs.map(([w,ts])=>CTEXT.link(esc(w),ts)).join(' / ')}</div>`:'';
   const thumb=x=>{const q=PRICES.of(x[0]);return `<button class="cw-th${!own&&x[0]===v?' on':''}" data-art="${esc(x[0])}" aria-label="${esc(E.artLabel(x[0])||W('art'))}"><span class="ph"><img loading="lazy" referrerpolicy="no-referrer" src="${cardImg(x[0])}" alt="" onerror="${NOIMG}"></span><small>${q&&q.m!=null?money(q.m):esc((E.artLabel(x[0])||'').split(' · ')[0]||'—')}</small></button>`};
   const tthumb=x=>`<button class="cw-th${pick&&x[0]===pick[0]?' on':''}" data-tcg="${x[0]}" aria-label="${esc((E.artName(x[1])||W('regular'))+' · '+(x[3]||''))}"><span class="ph"><img loading="lazy" referrerpolicy="no-referrer" src="${tcgImg(x[0])}" alt="" onerror="${NOIMG}"></span><small>${x[2]!=null?money(x[2]):'—'}</small></button>`;
   const strip=L.length?`<div class="cw-label">${esc(W('arts',L.length))}</div><div class="cw-thumbs">${L.map(tthumb).join('')}</div>`
@@ -27,16 +29,16 @@ SCREENS.card=p=>{
     <button class="round dark" data-close aria-label="${esc(W('close'))}">${ICON.x}</button></div>
   <div class="pop-body">
     <div class="cw-top">
-      ${side('prev',nb.prev)}${side('next',nb.next)}<button class="cw-art${cwHl(p,c)?' dk-glow':''}"${cwHl(p,c)} data-pop="zoom" data-params="${esc(JSON.stringify(own?{id:c.id,t:own[0]}:{id:c.id,v}))}" aria-label="${esc(W('seeBig'))}">${own?`<img id="cw-img" data-t="${own[0]}" referrerpolicy="no-referrer" src="${tcgBig(own[0])}" alt="" onerror="${tcgBigErr(own[0])}">`:`<img id="cw-img" data-v="${esc(v)}" referrerpolicy="no-referrer" src="${cardImg(v)}" alt="" onerror="${NOIMG}">`}${st?`<span class="stag st-${st.key}">${esc(st.tag)}</span>`:''}</button>
+      ${side('prev',nb.prev)}${side('next',nb.next)}<button class="cw-art${cwHl(p,c)?' dk-glow':''}"${cwHl(p,c)} data-pop="zoom" data-params="${esc(JSON.stringify({id:c.id,...(own?{t:own[0]}:{v}),...(p.lv?{lv:p.lv}:{})}))}" aria-label="${esc(W('seeBig'))}">${own?`<img id="cw-img" data-t="${own[0]}" referrerpolicy="no-referrer" src="${tcgBig(own[0])}" alt="" onerror="${tcgBigErr(own[0])}">`:`<img id="cw-img" data-v="${esc(v)}" referrerpolicy="no-referrer" src="${cardImg(v)}" alt="" onerror="${NOIMG}">`}${st?`<span class="stag st-${st.key}">${esc(st.tag)}</span>`:''}</button>
       <div class="cw-stats">
         ${lead?stat('life',c.cost):stat('cost',c.cost)}${stat('power',c.power)}${lead?'':stat('counter',c.counter==null?'—':c.counter)}
-        ${stat('color',E.colorNames(c).toLowerCase().replace(/ · /g,' / '))}${stat('type',c.types.join(' / '))}${stat('attribute',(c.attrs||[]).join(' / ').toLowerCase())}
+        ${stat('color',E.colorNames(c).toLowerCase().replace(/ · /g,' / '))}${statLinks('type',c.types.map(v=>[v,[{k:'type',v}]]))}${statLinks('attribute',(c.attrs||[]).map(v=>[v.toLowerCase(),[{k:'attr',v}]]))}
         <button class="cw-price" data-pop="prices" data-id="${esc(c.id)}" id="cw-price"><span class="big">${price}</span><span class="sub">${esc(W(pick&&pick[2]!=null?'allPrices':'noArtPrice'))} ›</span></button>
       </div>
     </div>
     ${strip}
     ${st?`<div class="cw-warn st-${st.key}">${esc(st.tag)} · ${esc(st.why)}</div>`:''}
-    ${c.text?`<div class="cw-text">${CTEXT.html(c.text)}</div>`:''}${c.trig?`<div class="cw-text">${CTEXT.html(c.trig)}</div>`:''}
+    ${c.text?`<div class="cw-text">${CTEXT.html(c.text,1)}</div>`:''}${c.trig?`<div class="cw-text">${CTEXT.html(c.trig,1)}</div>`:''}
     ${inDeck(p,c,own?(E.tcgOwnVer(PRICES.P,c.id,own[0])||c.id+'~t'+own[0]):v)}
     ${addBtns(c,own?(E.tcgOwnVer(PRICES.P,c.id,own[0])||c.id+'~t'+own[0]):v,'cw-acts')}
   </div>`;
@@ -83,12 +85,13 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-buildwith]
    From the big picture it moves the big picture and the card window underneath together, so closing it lands on that card. */
 const cardGo=id=>{if(!id||!E.BY[id])return;const s=nav.cur(),pops=s.pops||[];
   /* from a deck, the card window stays "in this deck" and shows the deck's art for the next card */
-  const cw=pops.find(p=>p.name==='card'),dk=cw&&cw.params.deck&&LIB.byId(cw.params.deck),cp=dk?{...artParams(DK.art(dk,id)),deck:dk.id}:{id};
-  if(pops.some(p=>p.name==='zoom'))nav.carry({card:cp},'zoom');
-  nav.replace({...s,pops:pops.map(p=>p.name==='card'?{...p,params:cp}:p.name==='zoom'?{...p,params:{id}}:p)})};
+  const at=n=>pops.map(p=>p.name).lastIndexOf(n),ci=at('card'),zi=at('zoom'),cw=pops[ci],lv=cw&&cw.params.lv?{lv:cw.params.lv}:{};
+  const dk=cw&&cw.params.deck&&LIB.byId(cw.params.deck),cp=dk?{...artParams(DK.art(dk,id)),deck:dk.id}:{id,...lv};
+  if(zi>=0)nav.carry({card:cp},'zoom');
+  nav.replace({...s,pops:pops.map((p,i)=>i===ci?{...p,params:cp}:i===zi?{...p,params:{id,...lv}}:p)})};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-card]');if(!t)return;e.preventDefault();cardGo(t.dataset.card)});
 addEventListener('keydown',e=>{const c=nav.cur(),top=(c.pops||[]).slice(-1)[0];if(!top||(top.name!=='card'&&top.name!=='zoom')||e.target.closest&&e.target.closest('input,textarea,select'))return;
-  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const nb=CARDSEQ.near(top.params.id);cardGo(e.key==='ArrowLeft'?nb.prev:nb.next)}});
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const nb=CARDSEQ.near(top.params.id,top.params.lv);cardGo(e.key==='ArrowLeft'?nb.prev:nb.next)}});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-art],[data-tcg]');if(!t)return;e.preventDefault();nav.update(t.dataset.tcg?{t:+t.dataset.tcg,v:null}:{v:t.dataset.art,t:null})});
 
 /* All versions & prices: every TCGplayer listing, cheapest first, each with its TCGplayer link. */
@@ -113,7 +116,7 @@ SCREENS.zoom=p=>{
   const c=E.BY[p.id];if(!c)return '';
   const img=p.t?`<img id="zoom-img" data-t="${+p.t}" referrerpolicy="no-referrer" src="${tcgBig(+p.t)}" alt="${esc(c.name)}" onerror="${tcgBigErr(+p.t)}">`
     :`<img id="zoom-img" data-v="${esc(p.v||c.ver[0][0])}" referrerpolicy="no-referrer" src="${cardImg(p.v||c.ver[0][0])}" alt="${esc(c.name)}" onerror="${NOIMG}">`;
-  const nb=CARDSEQ.near(c.id),art=p.t?(E.tcgOwnVer(PRICES.P,c.id,+p.t)||c.id+'~t'+p.t):(p.v||c.ver[0][0]);
+  const nb=CARDSEQ.near(c.id,p.lv),art=p.t?(E.tcgOwnVer(PRICES.P,c.id,+p.t)||c.id+'~t'+p.t):(p.v||c.ver[0][0]);
   const side=(k,id)=>id?`<button class="zoom-nav ${k}" data-card="${esc(id)}" aria-label="${esc(W(k==='prev'?'prevCard':'nextCard'))}">${k==='prev'?ICON.back:ICON.back.replace('<svg','<svg style="transform:scaleX(-1)"')}</button>`:'';
   return `<button class="round dark zoom-x" data-close aria-label="${esc(W('close'))}">${ICON.x}</button>${side('prev',nb.prev)}${side('next',nb.next)}<button class="zoom-body" data-close aria-label="${esc(W('close'))}"><span class="ph">${img}</span></button>${addBtns(c,art,'zoom-acts')}`;
 };

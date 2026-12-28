@@ -8,23 +8,29 @@ const QS={
   target(p){return LIB.byId(p.id)},
   cols(p,t){return p.cols||(t&&t.type==='deck'?E.BY[t.leader].col.split(''):[])},
   run(p,t){
-    const q=(p.q||'').trim(),nq=E.norm(q),pq=E.pn(q).trim(),ql=q.toLowerCase(),cols=this.cols(p,t),cost=p.cost||[];
-    if(!(nq||pq||cols.length&&p.cols||cost.length))return null;
-    const ok=c=>(!t||c.cat!=='Leader')&&(p.all||E.legal(c))&&(!cols.length||c.col.split('').some(k=>cols.includes(k)))&&(!cost.length||cost.includes(Math.min(10,c.cost??-1)))&&(!t||t.type!=='deck'||LIB.fits(t.leader,c.id));
+    /* tags in the bar, and typing that reads as tags ("rush or blocker"), belong to the search page (terms.js) */
+    const tags=this.terms(p,t),typed=tags.length>(p.terms||[]).length;
+    const q=typed?'':(p.q||'').trim(),nq=E.norm(q),pq=E.pn(q).trim(),ql=q.toLowerCase(),cols=this.cols(p,t),cost=p.cost||[];
+    if(!(nq||pq||cols.length&&p.cols||cost.length||tags.length))return null;
+    const ok=c=>(!t||c.cat!=='Leader')&&(p.all||E.legal(c))&&(!cols.length||c.col.split('').some(k=>cols.includes(k)))&&(!cost.length||c.cat!=='Leader'&&cost.includes(Math.min(10,c.cost??-1)))&&(!tags.length||TERMS.pass(tags,c))&&(!t||t.type!=='deck'||LIB.fits(t.leader,c.id));
     let res=E.CARDS.filter(c=>ok(c)&&(!(nq||pq)||c.n.includes(nq)||c.an.some(a=>a.includes(nq))||c.id.toLowerCase().includes(ql)||nq.length>2&&c.types.some(x=>E.norm(x).includes(nq))));
     if(res.length<15&&pq.length>2){const seen=new Set(res);res=res.concat(E.CARDS.filter(c=>!seen.has(c)&&ok(c)&&(c.pe+c.pt).includes(' '+pq)).slice(0,t?30:1e9))}
     const s=E.LQSORTS[p.sort]||E.LQSORTS.cost,dir=p.dir===-1?-1:1;
     return res.sort((a,b)=>dir*s[2](a,b));
   },
+  terms(p,t){const own=p.terms||[];return t?own:[...own,...(TERMS.typed(p.q||'',own.length>0)||this.loose(p,own))]},
+  /* "red nami", "blocker 4 cost": words that find nothing as one phrase but are each something it knows */
+  loose(p,own){const q=(p.q||'').trim();if(!/\s/.test(q)||E.CARDS.some(c=>TERMS.words(q,c)||TERMS.inText(q,c)))return [];return TERMS.read(q,own.length>0)||[]},
   /* the search bar, colors, cost, legal / all, 1 art / all arts and sort: the same on this pop-up and on the search page */
-  controls(p,cols,ph){const cost=p.cost||[];
-    const seg=(k,a,b)=>`<span class="qs-seg"><button class="${p[k]?'':'on'}" data-qsset='${esc(JSON.stringify({[k]:0}))}'>${esc(W(a))}</button><button class="${p[k]?'on':''}" data-qsset='${esc(JSON.stringify({[k]:1}))}'>${esc(W(b))}</button></span>`;
-    return `<input class="lib-input" id="qs-q" value="${esc(p.q||'')}" placeholder="${esc(W(ph))}" autocomplete="off" autocapitalize="off" enterkeyhint="search">
-    <div class="qs-dots">${'RYGBPK'.split('').map(k=>`<button class="qs-dot${cols.includes(k)?' on':''}" style="--c:${E.HEX[k]}" data-qscol="${k}" aria-label="${esc(E.CNAME[k])}" aria-pressed="${cols.includes(k)}">${cols.includes(k)?'✓':''}</button>`).join('')}</div>
-    <div class="qs-cost">${[0,1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="${cost.includes(n)?'on':''}" data-qscost="${n}" aria-pressed="${cost.includes(n)}">${n}</button>`).join('')}</div>
-    <div class="qs-ctl">${seg('all','legal','allCards')}${seg('arts','oneArt','allArts')}
+  ctl(p){const seg=(k,a,b)=>`<span class="qs-seg"><button class="${p[k]?'':'on'}" data-qsset='${esc(JSON.stringify({[k]:0}))}'>${esc(W(a))}</button><button class="${p[k]?'on':''}" data-qsset='${esc(JSON.stringify({[k]:1}))}'>${esc(W(b))}</button></span>`;
+    return `<div class="qs-ctl">${seg('all','legal','allCards')}${seg('arts','oneArt','allArts')}
       <select id="qs-sort" aria-label="${esc(W('sortBy'))}">${[['cost','sCost'],['color','sColor'],['name','sName'],['newest','sNewest']].map(([k,w])=>`<option value="${k}"${(p.sort||'cost')===k?' selected':''}>${esc(W(w))}</option>`).join('')}</select>
       <button class="qs-dir dark" data-qsset='${esc(JSON.stringify({dir:p.dir===-1?1:-1}))}' aria-label="${esc(E.lqDirLabel(p.sort||'cost',p.dir===-1?-1:1))}">${p.dir===-1?'↓':'↑'}</button></div>`},
+  controls(p,cols,ph,bar){const cost=p.cost||[],inp=`<input class="lib-input" id="qs-q" value="${esc(p.q||'')}" placeholder="${esc(W(ph))}" autocomplete="off" autocapitalize="off" enterkeyhint="search">`;
+    return `${bar?bar(inp):inp}
+    <div class="qs-dots">${'RYGBPK'.split('').map(k=>`<button class="qs-dot${cols.includes(k)?' on':''}" style="--c:${E.HEX[k]}" data-qscol="${k}" aria-label="${esc(E.CNAME[k])}" aria-pressed="${cols.includes(k)}">${cols.includes(k)?'✓':''}</button>`).join('')}</div>
+    <div class="qs-cost">${[0,1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="${cost.includes(n)?'on':''}" data-qscost="${n}" aria-pressed="${cost.includes(n)}">${n}</button>`).join('')}</div>
+    ${this.ctl(p)}`},
   step(t,cid,art){return `<span class="lib-step"><button class="dark" data-qsstep="${esc(cid)}" data-qsart="${esc(art)}" data-d="-1" ${LIB.count(t,cid)?'':'disabled'} aria-label="${esc(W('oneLess'))}">−</button><b>${LIB.count(t,cid)}</b><button class="accent" data-qsstep="${esc(cid)}" data-qsart="${esc(art)}" data-d="1" ${t.type!=='deck'||LIB.room(t,cid)?'':'disabled'} aria-label="${esc(W('oneMore'))}">+</button></span>`},
   results(p,t){
     const res=this.run(p,t);if(!res)return `<p class="sub lib-empty">${esc(W('qsStart'))}</p>`;
@@ -51,7 +57,7 @@ SCREENS.addcards=p=>{
 SCREENS.addcards.popup=true;
 
 (()=>{
-  const top=()=>{const s=nav.cur(),t=(s.pops||[]).slice(-1)[0];if(t)return t.name==='addcards'?t.params:null;return s.name==='search'?SC.p(s.params):null};
+  const top=()=>{const s=nav.cur(),t=(s.pops||[]).slice(-1)[0];if(t)return t.name==='addcards'?t.params:t.name==='found'?SC.fp(t.params):null;return s.name==='search'?SC.p(s.params):null};
   const paint=p=>{if(!p.id)return SC.paint(p);const t=QS.target(p),r=document.getElementById('qs-res'),n=document.getElementById('qs-count');if(t&&r)r.innerHTML=QS.results(p,t);if(t&&n)n.textContent=QS.count(t)};
   const toggle=(a,v)=>a.includes(v)?a.filter(x=>x!==v):[...a,v];
   document.addEventListener('click',e=>{
