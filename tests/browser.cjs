@@ -300,7 +300,7 @@ const results=[];const check=(name,ok,note)=>results.push({name,ok:!!ok,note});
     check(`Back from the card window returns to the list on ${nm}`,(await scr())==='list'&&(await pops())==='');
     await p.click('.ls-more');await p.waitForTimeout(150);
     const mitems=await p.$$eval('.ls-mi',a=>a.map(x=>x.textContent.trim()));
-    check(`⋯ shows rename · tags · pin · cover picture · add to my bounty board · export / share · make a copy · move to archive · delete on ${nm}`,mitems.join(',')==='rename,tags,pin,cover picture,add to my bounty board,export / share,make a copy,move to archive,delete',mitems.join(','));
+    check(`⋯ shows rename · tags · pin · add to my bounty board · export / share · make a copy · move to archive · delete on ${nm}`,mitems.join(',')==='rename,tags,pin,add to my bounty board,export / share,make a copy,move to archive,delete',mitems.join(','));
     await p.click('[data-lsmenu="rename"]');await p.waitForTimeout(150);await p.fill('#ls-name','rev army');await p.keyboard.press('Enter');await p.waitForTimeout(200);
     await p.reload();await p.waitForTimeout(500);
     check(`Rename changes the list's name (refresh keeps it) on ${nm}`,(await t('.top h1'))==='rev army');
@@ -742,23 +742,13 @@ await p.click('.ls-more');await p.click('[data-dkmenu="dup"]');await p.waitForTi
     await p.click('.lb-bottom .lb-new');await p.waitForTimeout(150);
     check(`"+ new" opens create new over the library on ${nm}`,(await pops())==='create'&&(await scr())==='library');
     await p.goBack();await p.waitForTimeout(150);
-    // cover picture (Z, 2026-12-12): ⋯ › cover picture on a list, 1 or 4 cards
+    // lists are gallery style: covers are for decks only (Z, 2026-12-28)
+    await p.evaluate(id=>{const l=LIB.byId(id);l.coverN=4;l.covers=Object.keys(l.cards);store.save();nav.redraw()},lbx.a);await p.waitForTimeout(150);
+    check(`A list row never shows a cover box, only its card pictures, even with a cover saved from before on ${nm}`,await p.evaluate(()=>[...document.querySelectorAll('.lb-lrow')].every(r=>!r.querySelector('.lb-dcov,.cv-quad')&&!!r.querySelector('.lb-thumbs'))));
     await p.evaluate(id=>nav.go('list',{id}),lbx.a);await p.waitForTimeout(200);
-    await p.click('.ls-more');await p.click('[data-lsmenu="cover"]');await p.waitForTimeout(200);
-    check(`List ⋯ › cover picture opens the cover picker over the list on ${nm}`,(await pops())==='cover'&&(await scr())==='list'&&(await p.$$('.cv-card')).length===2&&/1 card/.test(await t('.cv-seg .on')));
-    await p.click('.cv-card:nth-child(2)');await p.waitForTimeout(150);
-    check(`With 1, tapping a card makes it the cover ("1 of 1 picked") on ${nm}`,await p.evaluate(id=>LIB.byId(id).covers.join(),lbx.a)==='OP01-016'&&/1 of 1 picked/.test(await t('.cv-foot')));
-    await p.click('[data-cvn="4"]');await p.waitForTimeout(150);
-    check(`Switching to 4 keeps that card in spot 1 and shows 3 see-through spots on ${nm}`,(await p.$$('.cv-prev .cv-ghost')).length===3&&(await p.$$('.cv-prev .ph')).length===1&&/1 of 4 picked/.test(await t('.cv-foot')));
-    await p.click('.cv-card:nth-child(1)');await p.waitForTimeout(150);
-    check(`Tapping another card fills the next spot, numbered 2 on ${nm}`,(await p.$$('.cv-prev .cv-ghost')).length===2&&(await t('.cv-card:nth-child(1) b'))==='2');
-    await p.reload();await p.waitForTimeout(400);
-    check(`Refresh keeps the picker open with both picks on ${nm}`,(await pops())==='cover'&&/2 of 4 picked/.test(await t('.cv-foot')));
-    await p.click('.cv-foot [data-close]');await p.waitForTimeout(150);
-    check(`done closes the picker, back on the list on ${nm}`,(await pops())===''&&(await scr())==='list');
+    await p.click('.ls-more');await p.waitForTimeout(150);
+    check(`A list's ⋯ has no cover picture (covers are for decks) on ${nm}`,!(await p.$('[data-lsmenu="cover"]'))&&!/cover picture/.test(await t('.ls-menu')));
     await p.goBack();await p.waitForTimeout(250);
-    check(`Your library shows the list's quad cover (2 cards + 2 see-through spots) in its row on ${nm}`,(await scr())==='library'&&await p.evaluate(id=>{const r=[...document.querySelectorAll('.lb-lopen')].find(x=>x.dataset.params.includes(id));const q=r&&r.querySelector('.cv-quad');return !!q&&q.querySelectorAll('.ph').length===2&&q.querySelectorAll('.cv-ghost').length===2},lbx.a));
-    check(`A list with no cover picked shows no cover box, only its card pictures on ${nm}`,await p.evaluate(id=>{const r=[...document.querySelectorAll('.lb-lopen')].find(x=>x.dataset.params.includes(id));return !!r&&!r.querySelector('.lb-dcov')&&!!r.querySelector('.lb-thumbs')},lbx.b));
     await p.evaluate(()=>localStorage.removeItem('skypiedia2.v1'));
     // ---- a leader's page + card tags (2026-12-11) ----
     await p.evaluate(()=>{localStorage.removeItem('skypiedia2.v1');sessionStorage.removeItem('skypiedia2.nav');history.replaceState(null,'')});

@@ -7,8 +7,8 @@
      When anything is on: "filter · N" plus "N of M · clear"
    - decks: one row per leader (color dots, name → leader page, "N decks ⌄" opens the builds), builds as rows with
      their cover, N/50 · when · completed ✓ and stamp. Decks have no tags (Z): stamps only
-   - lists: rows with the name (📌 when pinned), N cards + tags as colored outlines, small card pictures (and the
-     cover, once one is picked); ⋯ pins,
+   - lists: rows with the name (📌 when pinned), N cards + tags as colored outlines, small card pictures, gallery style
+     (covers are for decks only, Z 2026-12-28); ⋯ pins,
      archives or deletes (asks first)
    - search finds names, tags and the cards inside, and says why something matched
    - bottom: "+ new" (create new) and "archive · N", which opens the archive as its own page (back comes back)
@@ -53,7 +53,7 @@ const LB={
         return `<div class="lb-lead"><span class="lb-dots">${[...L.col].map(c=>`<i style="background:${E.HEX[c]}"></i>`).join('')}</span><button class="lb-lname" data-go="leader" data-params='${esc(JSON.stringify({id:lid}))}'>${esc(L.name)}</button><button class="lb-count" data-lbopen="${esc(lid)}" aria-expanded="${isOpen}">${esc(W('nDecks',arr.length))} <span class="lb-chev">${isOpen?'⌄':'›'}</span></button></div>
           ${isOpen?`<div class="lb-builds">${arr.map(deck).join('')}</div>`:''}`}).join('');
     }
-    const list=l=>`<div class="lb-lrow${sel.includes(l.id)?' on':''}"><button class="lb-lopen" ${open(l)}>${tick(l)}${(l.covers||[]).length?COVER.html(l,'lb-dcov'):''}<span class="lb-mid"><b>${esc(l.name)}${l.pinned&&!l.archived?' <span class="lb-pin">📌</span>':''}${l.mark?` <span class="lb-stamp">${esc(l.mark)}</span>`:''}</b>
+    const list=l=>`<div class="lb-lrow${sel.includes(l.id)?' on':''}"><button class="lb-lopen" ${open(l)}>${tick(l)}<span class="lb-mid"><b>${esc(l.name)}${l.pinned&&!l.archived?' <span class="lb-pin">📌</span>':''}${l.mark?` <span class="lb-stamp">${esc(l.mark)}</span>`:''}</b>
         <span class="lb-meta">${esc(W('nCards',LIB.size(l)))}${(l.tags||[]).map(id=>LIB.tag(id)).filter(Boolean).map(LB.oTag).join('')}</span>${why(l)}${LB.thumbs(l)}</span></button>
       ${ed?'':`<button class="lb-dots3" data-lbrow="${esc(l.id)}" aria-label="${esc(W('menu'))}" aria-expanded="${p.row===l.id}">⋯</button>`}</div>
       ${p.row===l.id?`<div class="ls-menu sheet">${p.rowdel===l.id?`<b>${esc(W('delAsk',l.name))}</b><p class="sub">${esc(W('delWhy'))}</p><div class="lib-foot"><button class="btn accent" data-lbrm="keep">${esc(W('keepIt'))}</button><button class="btn dark ls-danger" data-lbrm="del-yes">${esc(W('yesDelete'))}</button></div>`

@@ -4,7 +4,7 @@ Run every check after each change: `sh tests/run-all.sh` (build, plain checks, e
 The checks themselves live in `tests/checks.mjs` and `tests/browser.cjs`; this file is the human-readable record.
 
 ## Latest full run
-2026-12-13 (library round 3 + cover picture): ALL CHECKS PASS — 56/56 plain checks, 1,051/1,051 engine-vs-v1, safety, 754/754 browser (phone + desktop).
+2026-12-28 (lists gallery style, covers for decks only): ALL CHECKS PASS — 56/56 plain checks, 1,051/1,051 engine-vs-v1, safety, 742/742 browser (phone + desktop).
 
 Re-run every line after each change. Sizes: **phone 390×844**, **desktop 1440×900**.
 Mark each run with the date. A screen is "finished" only after Z signs it off.
@@ -145,12 +145,12 @@ Opens over any screen; for now reachable with an address ending `#card=OP05-119`
 | Tapping a leader's name opens its page | 2026-12-13 | ✓ both |
 | Deck ⋯ › move to archive (stays on the page); archived decks leave the library and add-to-deck; "archive · N" opens the archive page, edit › restore brings it back, back returns to the library | 2026-12-13 | ✓ both |
 | edit: tapping picks instead of opening; delete asks first ("keep them" / "yes, delete" removes only the picked) | 2026-12-13 | ✓ both |
-| Lists: pinned first (📌) then newest; card count, tags as colored outlines, small card pictures, the stamp; a picked cover shows in the row, no cover box otherwise | 2026-12-13 | ✓ both |
+| Lists: pinned first (📌) then newest; card count, tags as colored outlines, small card pictures, the stamp; gallery style: never a cover box, even with one saved from before (Z, 2026-12-28) | 2026-12-13 | ✓ both |
 | Lists: WANTED in the western font says the bounty board is coming soon; show every list · packages (leader/color tags, archived not counted) · not tagged | 2026-12-13 | ✓ both |
 | Lists: stamp + tag start on "and" (both), "or" = either, refresh keeps it; clear in the panel; 10 most used tags then "see all ›" (wraps, refresh keeps), "less" back to 10; A–Z / Z–A with pinned on top | 2026-12-13 | ✓ both |
 | List ⋯: pin, move to archive, delete asks first; archived lists show on the archive page; tapping a list opens it and back returns to the lists tab | 2026-12-13 | ✓ both |
-| Cover picture (Z, 2026-12-12): deck and list ⋯ › cover picture opens the picker over the page; 1 card swaps, 4 cards fills numbered spots with see-through ones left; reset; refresh keeps it open; done / × close it | 2026-12-13 | ✓ both |
-| List page ☆ picks a stamp; list ⋯ has cover picture and add to my bounty board | 2026-12-13 | ✓ both |
+| Cover picture (Z, 2026-12-12; decks only since 2026-12-28): deck ⋯ › cover picture opens the picker over the page; 1 card swaps, 4 cards fills numbered spots with see-through ones left; reset; refresh keeps it open; done / × close it | 2026-12-13 | ✓ both |
+| List page ☆ picks a stamp; list ⋯ has add to my bounty board and no cover picture | 2026-12-13 | ✓ both |
 | Card window: tapping a leader tag opens that leader page on its cards tab; a leader's card window has "leader page ›"; back returns to the card window each time | 2026-12-11 | ✓ both |
 | Deck page leader line (Z, 2026-12-12): picture, dots, name, life · power; ability folded to one line ("more ⌄" / "less ⌃", remembered after refresh); card text keywords styled ([On Play] blue, [Once Per Turn] pink, [Trigger] yellow, {types} bold, no code). Count-only problems show a red "49 / 50 !" with no big warning; real problems (colors, banned…) still show "⚠ N to fix" listing only those. Decks have no "+ tag" | 2026-12-12 | ✓ both |
 
