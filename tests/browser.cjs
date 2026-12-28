@@ -697,7 +697,7 @@ await p.click('.ls-more');await p.click('[data-dkmenu="dup"]');await p.waitForTi
     await p.click('.lb-tools [data-lbfilter]');await p.waitForTimeout(150);
     const lrows=await p.$$eval('.lb-fpanel .lb-fh',a=>a.map(x=>x.textContent));
     check(`On lists, filter ▾ has only sort · show · colors · tags (no stamps, Z 2026-12-28) on ${nm}`,lrows.join()==='sort,show,colors,tags',lrows.join());
-    check(`show offers every list · ★ favorites · packages · not tagged on ${nm}`,(await p.$$eval('[data-lbshow]',a=>a.map(x=>x.textContent))).join()==='every list,★ favorites,packages,not tagged');
+    check(`show offers just every list · ★ favorites (Z, 2026-12-28) on ${nm}`,(await p.$$eval('[data-lbshow]',a=>a.map(x=>x.textContent))).join()==='every list,★ favorites');
     check(`Lists have no stamp buttons and no and / or switch on ${nm}`,!(await p.$('[data-lbst]'))&&!(await p.$('.lb-andor')));
     await p.click('[data-lblt="t1"]');await p.waitForTimeout(150);
     check(`A tag shows only lists with that tag on ${nm}`,(await p.$$eval('.lb-lrow b',a=>a.map(x=>x.textContent.replace(/[📌★]/gu,'').trim()))).join()==='want list');
@@ -756,10 +756,12 @@ await p.click('.ls-more');await p.click('[data-dkmenu="dup"]');await p.waitForTi
     check(`The archive page shows archived lists on ${nm}`,(await t('.top h1'))==='archive'&&/leaders i want to build/.test(await t('#lb-body'))&&/old stuff/.test(await t('#lb-body'))&&/lists/.test(await t('.lb-tab.on')));
     await p.goBack();await p.waitForTimeout(200);
     await p.evaluate(id=>{const l=LIB.byId(id);l.tags=['t2','C:R'];store.save()},lbx.b);
-    await p.click('.lb-tools [data-lbfilter]');await p.click('[data-lbshow="pkg"]');await p.waitForTimeout(150);
-    check(`"packages" shows only lists tagged with a leader or a color ("1 of 2 lists", archived not counted) on ${nm}`,(await p.$$eval('.lb-lrow b',a=>a.map(x=>x.textContent.replace(/[📌★]/gu,'').trim()))).join()==='combo ideas'&&(await t('#lb-fn'))==='1 of 2 lists');
-    await p.click('[data-lbshow="untag"]');await p.waitForTimeout(150);
-    check(`"not tagged" shows only lists with no tags on ${nm}`,(await p.$$('.lb-lrow')).length===0&&/nothing matches/.test(await t('#lb-body')));
+    await p.click('.lb-tools [data-lbfilter]');await p.waitForTimeout(150);
+    check(`A list tagged with a color shows that color tag in the tags row (#red) on ${nm}`,(await t('[data-lblt="C:R"]'))==='#red');
+    await p.click('[data-lblt="C:R"]');await p.waitForTimeout(150);
+    check(`Tapping it finds that package ("1 of 2 lists", archived not counted) on ${nm}`,(await p.$$eval('.lb-lrow b',a=>a.map(x=>x.textContent.replace(/[📌★]/gu,'').trim()))).join()==='combo ideas'&&(await t('#lb-fn'))==='1 of 2 lists');
+    await p.click('[data-lbshow="fav"]');await p.click('[data-lblt="t1"]');await p.waitForTimeout(150);
+    check(`When nothing fits, the page says so and offers clear on ${nm}`,(await p.$$('.lb-lrow')).length===0&&/nothing matches/.test(await t('#lb-body')));
     await p.click('.lb-ffoot [data-lbclear]');await p.click('.lb-ffoot [data-lbfilter]');await p.waitForTimeout(100);
     await p.click('[data-lbwanted]');await p.waitForTimeout(150);
     check(`WANTED says your bounty board is coming soon on ${nm}`,/bounty board is coming soon/.test(await t('#lb-body'))&&(await scr())==='library');

@@ -2,7 +2,7 @@
    - one glass panel: tabs with counts (decks N · lists N); under them a search button and ONE "filter ▾"
      (the lists tab also has WANTED, the way into your bounty board, coming with store mode)
    - filter ▾ opens a light panel of one-line rows you swipe sideways: sort (newest · oldest · A–Z · Z–A),
-     show (decks: all · working on · completed ✓ / lists: every list · ★ favorites · packages · not tagged), then stamps
+     show (decks: all · working on · completed ✓ / lists: every list · ★ favorites; Z 2026-12-28, packages are found by leader / color tags and the colors row), then stamps
      on decks or tags on lists (most used first, "see all ›"). Lists also get colors: tap 1 or more, then "other colors:
      show too / hide" decides about lists that also hold colors you didn't pick (Z, 2026-12-28). Lists have no stamps, just a one-tap ★ favorite (Z, 2026-12-28).
      When anything is on: "filter · N" plus "N of M · clear"
@@ -35,7 +35,7 @@ const LB={
   pool(tab,arch){return tab==='lists'?LIB.lists(true).filter(l=>!!l.archived===!!arch):LIB.decks(true).filter(d=>!!d.archived===!!arch)},
   items(p){const tab=p.tab==='lists'?'lists':'decks',q=E.norm(p.q||'');
     return LB.pool(tab,p.arch).filter(x=>(tab==='decks'?(p.show!=='working'||!x.done)&&(p.show!=='done'||x.done)
-      :LB.colOk(p,x)&&(p.show!=='fav'||LB.isFav(x))&&(p.show!=='pkg'||LB.isPkg(x))&&(p.show!=='untag'||!(x.tags||[]).length))&&LB.mt(p,x,tab==='lists')&&LB.why(x,q)!==null).sort(LB.sorter(p.sort))},
+      :LB.colOk(p,x)&&(p.show!=='fav'||LB.isFav(x)))&&LB.mt(p,x,tab==='lists')&&LB.why(x,q)!==null).sort(LB.sorter(p.sort))},
   filters(p){return (p.show?1:0)+(p.st&&p.tab!=='lists'?1:0)+(p.lt&&p.tab==='lists'?1:0)+((p.lc||[]).length&&p.tab==='lists'?1:0)+(p.sort&&p.sort!=='new'?1:0)},
   on(p){return LB.filters(p)>0||!!(p.q||'').trim()},
   groups(ds,sort){const m={};ds.forEach(d=>(m[d.leader]=m[d.leader]||[]).push(d));const g=Object.entries(m),nm=x=>E.BY[x[0]].name;
@@ -74,7 +74,7 @@ const LB={
     const shown=p.tagsAll?tags:tags.slice(0,10);
     return `<div class="lb-fpanel">
       ${row('fSort',[['new','sNewest'],['old','sOldest'],['az','sAZ'],['za','sZA']].map(([v,w])=>pill('data-lbsort',v,esc(W(w)),(p.sort||'new')===v)).join(''))}
-      ${row('fShow',(tab==='decks'?[['','all'],['working','workingOn'],['done','completedTick']]:[['','everyList'],['fav','favorites'],['pkg','packages'],['untag','notTagged']]).map(([v,w])=>pill('data-lbshow',v,esc(W(w)),(p.show||'')===v)).join(''))}
+      ${row('fShow',(tab==='decks'?[['','all'],['working','workingOn'],['done','completedTick']]:[['','everyList'],['fav','favorites']]).map(([v,w])=>pill('data-lbshow',v,esc(W(w)),(p.show||'')===v)).join(''))}
       ${tab==='lists'?row('fColors','RGBPKY'.split('').map(k=>{const on=(p.lc||[]).includes(k);return `<button class="lb-cdot${on?' on':''}" data-lblc="${k}" aria-pressed="${on}" aria-label="${esc(E.CNAME[k].toLowerCase())}" style="--cc:${E.HEX[k]}"></button>`}).join('')):''}
       ${tab==='lists'&&(p.lc||[]).length?row('fOther',[['','otherShow'],['1','otherHide']].map(([v,w])=>pill('data-lblco',v,esc(W(w)),!!p.lco===!!v)).join('')):''}
       ${stamps.length?row('fStamps',stamps.map(m=>pill('data-lbst',m,esc(m),p.st===m)).join('')):''}

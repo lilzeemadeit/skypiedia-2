@@ -4,7 +4,7 @@ Run every check after each change: `sh tests/run-all.sh` (build, plain checks, e
 The checks themselves live in `tests/checks.mjs` and `tests/browser.cjs`; this file is the human-readable record.
 
 ## Latest full run
-2026-12-28 (lists colors filter): ALL CHECKS PASS — 56/56 plain checks, 1,051/1,051 engine-vs-v1, safety, 768/768 browser (phone + desktop).
+2026-12-28 (lists show row: every list · ★ favorites): ALL CHECKS PASS — 56/56 plain checks, 1,051/1,051 engine-vs-v1, safety, 770/770 browser (phone + desktop).
 
 Re-run every line after each change. Sizes: **phone 390×844**, **desktop 1440×900**.
 Mark each run with the date. A screen is "finished" only after Z signs it off.
@@ -146,7 +146,7 @@ Opens over any screen; for now reachable with an address ending `#card=OP05-119`
 | Deck ⋯ › move to archive (stays on the page); archived decks leave the library and add-to-deck; "archive · N" opens the archive page, edit › restore brings it back, back returns to the library | 2026-12-13 | ✓ both |
 | edit: tapping picks instead of opening; delete asks first ("keep them" / "yes, delete" removes only the picked) | 2026-12-13 | ✓ both |
 | Lists: pinned first (📌) then newest; card count, tags as colored outlines, small card pictures, ★ when a favorite (a stamp saved before counts as one); gallery style: never a cover box, even with one saved from before (Z, 2026-12-28) | 2026-12-13 | ✓ both |
-| Lists: WANTED in the western font says the bounty board is coming soon; show every list · ★ favorites · packages (leader/color tags, archived not counted) · not tagged | 2026-12-13 | ✓ both |
+| Lists: WANTED in the western font says the bounty board is coming soon; show just every list · ★ favorites (Z, 2026-12-28); a leader / color tag in the tags row finds a package (archived not counted); "nothing matches" when nothing fits | 2026-12-13 | ✓ both |
 | Lists filter (Z, 2026-12-28): only sort · show · colors · tags, no stamps and no and / or; ★ favorites shows favorite lists, favorites + a tag shows lists that are both, refresh keeps it; clear in the panel; 10 most used tags then "see all ›" (wraps, refresh keeps), "less" back to 10; A–Z / Z–A with pinned on top | 2026-12-13 | ✓ both |
 | Lists colors (Z, 2026-12-28): 6 color dots; pick 1 or more and lists holding any of them show ("filter · 1"); "other colors: show too / hide" appears once one is picked, hide leaves out lists that also hold other colors; refresh keeps it; tapping again or clear takes them off | 2026-12-28 | ✓ both |
 | List ⋯: pin, move to archive, delete asks first; archived lists show on the archive page; tapping a list opens it and back returns to the lists tab | 2026-12-13 | ✓ both |
