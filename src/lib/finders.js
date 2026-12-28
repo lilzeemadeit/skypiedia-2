@@ -5,7 +5,7 @@
 const FIND={
   CIRCLED:'➀➁➂➃➄➅➆➇➈➉',
   /* one description, "green {Navy} or {Dressrosa} type Character card with a cost of 2 or more other than [Smoker]", as a test on a card */
-  part(s){
+  part(s){ /* the card data leaves a character's power empty when it's 0 */
     const not=[...s.matchAll(/other than ((?:\[[^\]]+\](?:,? (?:or|and) |, )?)+)/g)].flatMap(m=>[...m[1].matchAll(/\[([^\]]+)\]/g)].map(x=>E.norm(x[1]))),t=s.replace(/other than (?:\[[^\]]+\](?:,? (?:or|and) |, )?)+/g,'');
     const trig=/with a \[Trigger\]/.test(t);
     const names=[...t.matchAll(/\[((?!Trigger\])[^\]]+)\]/g)].map(m=>E.norm(m[1])),types=[...t.matchAll(/\{([^}]+)\}/g)].map(m=>E.norm(m[1])),incl=[...t.matchAll(/type including ["“]([^"”]+)["”]/g)].map(m=>E.norm(m[1])),attr=[...t.matchAll(/<([^>]+)>/g)].map(m=>m[1]);
@@ -13,7 +13,7 @@ const FIND={
     const num=(rx,v)=>{const m=t.match(rx);if(!m)return true;if(v==null)return false;const a=+m[1];return m[3]?v>=a&&v<=+m[3]:/less/.test(m[2]||'')?v<=a:/more/.test(m[2]||'')?v>=a:v===a};
     return c=>(!trig||c.has.includes('Trigger'))&&(!names.length||names.some(n=>c.n===n||c.an.includes(n)))&&!not.some(n=>c.n===n||c.an.includes(n))&&(!types.length||c.types.some(x=>types.includes(E.norm(x))))&&(!incl.length||c.types.some(x=>incl.some(i=>E.norm(x).includes(i))))
       &&(!attr.length||c.attrs.some(a=>attr.includes(a)))&&(!cats.length||cats.includes(c.cat))&&(!cols.length||[...c.col].some(k=>cols.includes(k)))
-      &&num(/cost of (\d+)(?: to (\d+))?( or (?:less|more))?/.test(t)?/cost of (\d+)( or (?:less|more))?(?: to (\d+))?/:/$^/,c.cost)&&num(/(\d{4,5})(?: base)? power( or (?:less|more))?/,c.power)},
+      &&num(/cost of (\d+)(?: to (\d+))?( or (?:less|more))?/.test(t)?/cost of (\d+)( or (?:less|more))?(?: to (\d+))?/:/$^/,c.cost)&&num(/(\d{4,5})(?: base)? power( or (?:less|more))?/,c.power??(c.cat==='Character'?0:null))},
   /* "[Nami] or {Navy} type card": any one of the parts. "{A} or {B} type" is one part */
   fit(s){s=s.replace(/\} or \{/g,'}/{').replace(/\}, \{/g,'}/{').replace(/ or (less|more)/g,' or~$1').replace(/(other than \[[^\]]+\]) or (?=\[)/g,'$1 and ');
     const ps=s.split(/,? or (?:up to \d+ )?|, (?=\[)/).map(x=>FIND.part(x.replace(/or~/g,'or ')));return c=>ps.some(f=>f(c))},

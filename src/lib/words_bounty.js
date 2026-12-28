@@ -51,6 +51,7 @@ Object.assign(WORDS,{
   stHave:     ['got it ✓','Found ✓'],
   stAbout:    [(m,no)=>`about ${m}${no?` + ${no} with no price`:''}`,(m,no)=>`About ${m}${no?` + ${no} with no price`:''}`],
   stAsOf:     [d=>`TCGplayer prices from ${d}`,d=>`TCGplayer prices as of ${d}`],
+  stLive:     ['live price','Live price'],
   stNoPrices: ['prices didn\'t load. everything else works.','Prices could not be loaded.'],
   stLooking:  ['looking for','Looking for'],
 });

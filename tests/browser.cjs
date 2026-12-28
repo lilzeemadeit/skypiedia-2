@@ -176,6 +176,8 @@ const results=[];const check=(name,ok,note)=>results.push({name,ok:!!ok,note});
     // store mode
     await p.click('[data-go="store"]');await wait(500);
     check(`Store mode shows how many are still needed, about what they cost and the date of the prices on ${nm}`,(await scr())==='store'&&/17 still needed/.test(await t('.bb-sum'))&&/about \$\d/.test(await t('.bb-sum'))&&/TCGplayer prices from \w+ \d/.test(await t('.st-page')));
+    const live=await p.$$eval('.st-tile',a=>a.map(x=>{const l=x.querySelector('.st-live');return l&&l.textContent.trim()==='live price ↗'&&l.target==='_blank'&&/^https:\/\/www\.tcgplayer\.com\/(product\/\d+$|search\/)/.test(l.href)}));
+    check(`Every card in store mode has a "live price" link that opens its TCGplayer page on ${nm}`,live.length>2&&live.every(Boolean),live.join());
     const g=`[data-stgot="1"][data-art="${ids.cs[0]}"]`,u=`[data-stgot="-1"][data-art="${ids.cs[0]}"]`;await p.click(g);await wait();await p.click(g);await wait();await p.click(u);await wait();
     check(`"got one" and "− undo" count down and up, with how many you own on ${nm}`,(await bb()).got===1&&/16 still needed/.test(await t('.bb-sum'))&&/need 3 · 4\/7 owned/.test(await txt('.st-grid')),await txt('.st-grid'));
     await p.reload();await wait(500);

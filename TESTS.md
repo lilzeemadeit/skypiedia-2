@@ -237,6 +237,7 @@ Still to come with sign in: your name, syncing, picking the site's default theme
 | Taking a deck or list off, taking found cards off and clearing (asks first) can all be undone | 2026-12-28 | ✓ both |
 | Quick add, import, WANTED on top of any card's add to list, a deck's or list's ⋯ menu; adding a deck again keeps what you have | 2026-12-28 | ✓ both |
 | Store mode: still needed, about what it costs, date of the prices, got one / undo, sets, refresh loses nothing | 2026-12-28 | ✓ both |
+| Every card in store mode has a "live price ↗" link to its TCGplayer page (Z, 2026-12-28: once-a-day prices + live link) | 2026-12-28 | ✓ both |
 | Show the shop: only what's still needed, nothing to tap by accident; done asks before taking cards off | 2026-12-28 | ✓ both |
 | Readable in all six themes; nothing spills off the side, casual or formal | 2026-12-28 | ✓ both |
 
@@ -271,7 +272,7 @@ Last full run 2026-12-28 with more filters: 82/82 plain, 1,051/1,051 engine, saf
 | Picking cards or groups, each turn, first / second, mulligan, switching searchers off, the math ending on the same number, refresh | 2026-12-28 | ✓ both |
 | Jobs: how many cards do each job, how often each searcher hits, types you share | 2026-12-28 | ✓ both |
 
-Last full run 2026-12-28 with Lvl5.5: 93/93 plain, 1,051/1,051 engine, safety, 594/594 phone + 594/594 desktop.
+Last full run 2026-12-28 with the live price link and the 0-power fix in Lvl5.5: 94/94 plain, 1,051/1,051 engine, safety, 595/595 phone + 595/595 desktop.
 
 ## New cards arrive by themselves (2026-12-28)
 | Check | Last run | Result |

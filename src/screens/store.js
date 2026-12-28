@@ -1,5 +1,6 @@
 /* Store mode: your bounty board while you're at the shop. From the signed-off "shop mode" mockup:
-   - how many are still needed, about what they cost (today's TCGplayer prices with their date; newest ones are fetched when it opens)
+   - how many are still needed, about what they cost (once-a-day TCGplayer prices with their date; the newest are fetched when it opens)
+   - "live price ↗" on every card opens its TCGplayer page (Z, 2026-12-28: TCGplayer lets no new apps read live prices)
    - one chip per set, big pictures two across: need · owned · price, "got one" and "− undo". Every tap saves at once.
    - "show the shop": a full screen of only what you still need with big counts, to hand to the seller.
    - done (or back) goes to your board, which asks before taking what you got off it. */
@@ -11,7 +12,8 @@ SCREENS.store=p=>{
   const tile=r=>{const q=PRICES.of(r.art),own=r.of-r.need+r.got,mine=BB.parts(r.art).every(x=>x[0]==='bounty');
     return `<div class="st-tile${r.left?'':' got'}"><button class="ph st-pic" data-stcard="${esc(r.art)}" aria-label="${esc(r.c.name)}">${picImg(r.art)}${r.left?`<b>×${r.left}</b>`:''}</button>
       <span><b>${esc(r.left?W('stNeedN',r.left):W('stHave'))}</b>${mine?'':` <span class="sub">· ${esc(W('stOwned',own,r.of))}</span>`}</span>
-      <span class="sub st-id">${esc(r.c.id)}${q?` · <a href="${tcgUrl(q.pid)}" target="_blank" rel="noopener">${q.m!=null?money(q.m):'TCGplayer'} ↗</a>`:''}</span>
+      <span class="sub st-id">${esc(r.c.id)}${q&&q.m!=null?` · <b>${money(q.m)}</b>`:''}</span>
+      <a class="st-live" href="${esc(q?tcgUrl(q.pid):tcgSearchUrl(r.c))}" target="_blank" rel="noopener">${esc(W('stLive'))} ↗</a>
       <div class="st-btns"><button class="btn dark" data-stgot="-1" data-art="${esc(r.art)}" ${r.got?'':'disabled'}>${esc(W('stUndo'))}</button>${r.left?`<button class="btn accent" data-stgot="1" data-art="${esc(r.art)}">${esc(W('stGot'))}</button>`:''}</div></div>`};
   return `<div class="page st-page"><div class="top"><button class="round dark" data-back aria-label="${esc(W('back'))}">${ICON.back}</button><h1>${esc(W('storeMode'))}</h1><button class="chip" data-stdone>${esc(W('done'))}</button></div>
     ${!all.length?`<p class="sub lib-empty">${esc(W('bbEmpty'))}</p>`:`<div class="card accent bb-sum"><span class="bb-tot"><b>${esc(n?W('stNeed',n):W('bbAllGot'))}</b>${n?`<span class="sub">${esc([W('stSets',sets),PRICES.P?W('stAbout',money(co.sum),co.no):''].filter(Boolean).join(' · '))}</span>`:''}</span>${n?`<button class="btn dark" data-go="showshop">${esc(W('stShow'))}</button>`:''}</div>
