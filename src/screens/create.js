@@ -1,7 +1,7 @@
 /* Create new: a pop-up over wherever you opened it (home, your library). Signed-off mockup "create new" (Z, 2026-12-09).
    - deck: name it (or leave it blank: named for you, like "Zoro v2 12/9"), then pick a leader › (pick a leader screen)
    - list: name it anything, then it opens so you can add cards and tags
-   - buy list: from your decks and lists, for shopping (comes with buy lists / shop mode)
+   - bounty board: opens it
    Back from what you make comes back here, so you never lose your place. */
 SCREENS.create=p=>{
   const box=(k,title,sub,inner='')=>`<div class="cn-opt ${p.open===k||(!p.open&&k==='deck')?'accent on':'dark'}">${p.open===k||(!p.open&&k==='deck')?`<b class="cn-t">${esc(W(title))}</b>${inner}`:`<button class="cn-head" data-cnopen="${k}"><b class="cn-t">${esc(W(title))}</b><span class="sub">${esc(W(sub))}</span></button>`}</div>`;
@@ -9,7 +9,7 @@ SCREENS.create=p=>{
   <div class="pop-body cn-body">
     ${box('deck','cnDeck','cnDeckSub',`<input class="lib-input cn-in" id="cn-deck" value="${esc(p.dname||'')}" placeholder="${esc(W('cnDeckPh'))}" autocomplete="off"><span class="cn-hint">${esc(W('cnDeckHint'))}</span><button class="btn dark cn-go" data-cnpick>${esc(W('pickLeader'))} ›</button>`)}
     ${box('list','cnList','cnListSub',`<input class="lib-input cn-in" id="cn-list" value="${esc(p.lname||'')}" placeholder="${esc(W('cnListPh'))}" autocomplete="off"><button class="btn dark cn-go" data-cnlist>${esc(W('cnMakeList'))} ›</button>`)}
-    ${box('buy','cnBuy','cnBuySub',`<span class="cn-hint">${esc(W('buySoon'))}</span>`)}
+    ${box('buy','cnBuy','cnBuySub',`<span class="cn-hint">${esc(W('cnBuyHint'))}</span><button class="btn dark cn-go" data-go="bounty">${esc(W('cnBuyGo'))} ›</button>`)}
   </div>`;
 };
 SCREENS.create.popup=true;

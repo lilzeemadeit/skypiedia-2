@@ -54,7 +54,7 @@ const QS={
 SCREENS.addcards=p=>{
   const t=QS.target(p);if(!t)return `<div class="pop-head"><div class="pop-title"><div class="cw-name">${esc(W('listGone'))}</div></div><button class="round dark" data-close aria-label="${esc(W('close'))}">${ICON.x}</button></div>`;
   const tab=p.tab||'quick';
-  const tabs=[['quick','quickSearch'],['full','fullSearch'],['decks','fromDecks'],['lists','fromLists'],['paste','pasteImport']];
+  const tabs=[['quick','quickSearch'],['full','fullSearch'],['decks','fromDecks'],['lists','fromLists'],['paste','pasteImport']].filter(x=>t.id!=='bounty'||x[0]!=='decks'&&x[0]!=='lists');
   const quick=`${QS.controls(p,QS.cols(p,t),'qsPh')}
     <div id="qs-res" class="qs-res">${QS.results(p,t)}</div><p class="sub">${esc(W('qsHint'))}</p>`;
   return `<div class="pop-head"><div class="pop-title"><div class="cw-name">${esc(W('addCardsTo',t.name))}</div><div class="sub" id="qs-count">${esc(QS.count(t))}</div></div><button class="round dark" data-close aria-label="${esc(W('close'))}">${ICON.x}</button></div>

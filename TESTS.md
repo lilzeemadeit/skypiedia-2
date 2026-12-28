@@ -226,3 +226,18 @@ Opens over any screen; for now reachable with an address ending `#card=OP05-119`
 
 Last full run 2026-12-28 with themes: 66/66 plain, 1,051/1,051 engine, safety, 514/514 phone + 514/514 desktop.
 Still to come with sign in: your name, syncing, picking the site's default theme and publishing themes for everyone.
+
+### Your bounty board + store mode (built 2026-12-28 from the signed-off mockups, on the recommended answers to Z's open questions, waiting on Z's sign-off)
+| Check (phone + desktop) | Last run | Result |
+|---|---|---|
+| WANTED (lists tab) and create new both open the board; back returns to where you were | 2026-12-28 | ✓ both |
+| From decks / lists: tick (newest, ★ first, a–z), everything goes on at full count, then lower or "have it"; decks and lists never change; "cards i have" list | 2026-12-28 | ✓ both |
+| "luffy 3 + luffy 4", two different Yamatos get their colors, cards you add yourself show as extra | 2026-12-28 | ✓ both |
+| Sort by set, cost, color, name; tap a name to change each deck's count; picture opens the card window and back keeps your place | 2026-12-28 | ✓ both |
+| Taking a deck or list off, taking found cards off and clearing (asks first) can all be undone | 2026-12-28 | ✓ both |
+| Quick add, import, WANTED on top of any card's add to list, a deck's or list's ⋯ menu; adding a deck again keeps what you have | 2026-12-28 | ✓ both |
+| Store mode: still needed, about what it costs, date of the prices, got one / undo, sets, refresh loses nothing | 2026-12-28 | ✓ both |
+| Show the shop: only what's still needed, nothing to tap by accident; done asks before taking cards off | 2026-12-28 | ✓ both |
+| Readable in all six themes; nothing spills off the side, casual or formal | 2026-12-28 | ✓ both |
+
+Last full run 2026-12-28 with the bounty board: 71/71 plain, 1,051/1,051 engine, safety, 544/544 phone + 544/544 desktop.

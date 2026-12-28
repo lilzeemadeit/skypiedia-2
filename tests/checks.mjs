@@ -113,6 +113,17 @@ check('Every screen file registers itself in SCREENS', () => { const bad = src.f
   check('Deleting your theme goes back to the ready-made one it came from', () => { const { THEME: T } = mkTheme(); T.use('sunset'); T.edit({ look: 'solid' }); T.remove(T.cur().id); return T.cur().id === 'sunset' && T.mine().length === 0; });
 }
 
+// ---- bounty board ----
+{
+  const board = decks => { const s = {}, all = decks; const LIB = { byId: id => all.find(l => l.id === id), lists: () => [], tags: () => [] }; return new Function('store', 'E', 'LIB', 'DK', 'W', 'PRICES', read('src/lib/bounty.js') + '; return BB;')({ get: () => s, save() {} }, E, LIB, { art: (d, id) => id }, k => k, { of: () => ({ m: 2 }) }); };
+  const two = E.CARDS.filter(c => c.cat === 'Leader' && c.name === 'Yamato').slice(0, 2), A = { id: 'a', type: 'deck', name: 'A', leader: two[0].id, cards: { 'OP01-016': 4, 'OP01-025': 2 } }, B = { id: 'b', type: 'deck', name: 'B', leader: two[1].id, cards: { 'OP01-016': 3 } };
+  check('A bounty board adds up what every deck needs, leaders too', () => { const b = board([A, B]); b.put(['a', 'b']); return [b.left() === 11, b.left() + ' cards']; });
+  check('Putting a deck on the bounty board again keeps what you said you have', () => { const a = JSON.parse(JSON.stringify(A)), b = board([a]); b.put(['a']); b.set('a', 'OP01-016', 1); a.cards['OP01-025'] = 4; b.put(['a']); const r = b.rows().map(x => x.art + x.need).join(); return [r.includes('OP01-0161') && r.includes('OP01-0254'), r]; });
+  check('Cards you got in the store never take more off the board than you got', () => { const b = board([A, B]); b.put(['a', 'b']); for (let i = 0; i < 5; i++) b.pick('OP01-016', 1); b.finish(); const r = b.rows().find(x => x.art === 'OP01-016'); return [r.need === 2 && r.got === 0 && b.left() === 6, r.need + ' left']; });
+  check('You can\'t get more copies than the board needs, or fewer than none', () => { const b = board([B]); b.put(['b']); for (let i = 0; i < 9; i++) b.pick('OP01-016', 1); const hi = b.gotN(); for (let i = 0; i < 9; i++) b.pick('OP01-016', -1); return hi === 3 && b.gotN() === 0; });
+  check('Leaders get their short name on the board: luffy, ace, chopper, newgate, law', () => { const b = board([]); const r = ['Monkey.D.Luffy', 'Portgas.D.Ace', 'Tony Tony.Chopper', 'Edward.Newgate', 'Trafalgar Law'].map(b.first).join(); return [r === 'luffy,ace,chopper,newgate,law', r]; });
+}
+
 const pass = results.filter(r => r.ok).length;
 for (const r of results) console.log(`${r.ok ? '✓' : '✗'} ${r.name}${r.note ? '  (' + r.note + ')' : ''}`);
 console.log(`\n${pass} of ${results.length} checks pass`);

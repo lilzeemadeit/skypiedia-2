@@ -27,6 +27,8 @@ const PRICES={P:null,loading:null,failed:false,
   load(){if(this.P||this.loading)return this.loading;
     this.loading=fetch(CONFIG.pricesUrl,{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{this.P=j;this.show()}).catch(()=>{this.failed=true;this.show()});
     return this.loading},
+  /* look for newer prices (store mode does when it opens); the ones already here stay if that fails */
+  fresh(){if(!this.P)return this.load();return fetch(CONFIG.pricesUrl,{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.asOf!==this.P.asOf){this.P=j;this.show()}}).catch(()=>{})},
   /* a screen that can refresh just its prices (search, while you type) does that; the rest redraw */
   show(){const s=nav.cur(),d=SCREENS[s.name];if(d&&d.refresh&&!(s.pops||[]).length)d.refresh(s.params);else nav.redraw()},
   of(k){return this.P?E.priceOf(this.P,k):null},

@@ -1,6 +1,6 @@
 /* Your Library: the home base for decks and lists. Round 3 (Z, 2026-12-13), after Z's notes on 12/12:
    - one glass panel: tabs with counts (decks N · lists N); under them a search button and ONE "filter ▾"
-     (the lists tab also has WANTED, the way into your bounty board, coming with store mode)
+     (the lists tab also has WANTED, the way into your bounty board)
    - filter ▾ opens a light panel of one-line rows you swipe sideways: sort (newest · oldest · A–Z · Z–A),
      show (decks: all · working on · completed ✓ / lists: every list · ★ favorites; Z 2026-12-28, packages are found by leader / color tags and the colors row), then stamps
      on decks or tags on lists (most used first, "see all ›"). Lists also get colors: tap 1 or more and every
@@ -45,7 +45,6 @@ const LB={
   /* the rows part, redrawn on its own while you type so the keyboard stays up */
   body(p){
     const tab=p.tab==='lists'?'lists':'decks',ed=p.edit,sel=p.sel||[],xs=LB.items(p),q=E.norm(p.q||'');
-    if(tab==='lists'&&p.wanted)return `<p class="sub lib-empty">${esc(W('buySoon'))}</p>`;
     if(!xs.length)return `<p class="sub lib-empty">${esc(W(p.arch?'nothingArchived':LB.pool(tab,0).length?'nothingMatches':tab==='decks'?'noDecksYet':'noListsYet'))}</p>`;
     const tick=x=>ed?`<span class="pk-box">${sel.includes(x.id)?'✓':''}</span>`:'';
     const open=x=>ed?`data-lbsel="${esc(x.id)}"`:`data-go="${x.type}" data-params='${esc(JSON.stringify({id:x.id}))}'`;
@@ -91,8 +90,8 @@ SCREENS.library=p=>{
       <button class="chip${ed?' on':''}" data-lbedit="${ed?0:1}">${esc(W('edit'))}</button></div>
     <div class="lb-panel">
       <div class="lb-tabs"><button class="lb-tab${tab==='decks'?' on':''}" data-lbtab="decks">${esc(W('tabDecks'))}<small>${p.arch?LB.pool('decks',1).length:nD}</small></button><button class="lb-tab${tab==='lists'?' on':''}" data-lbtab="lists">${esc(W('tabLists'))}<small>${p.arch?LB.pool('lists',1).length:nL}</small></button></div>
-      <div class="lb-tools">${tools}${p.qOpen||p.q?'':`<button class="lb-tool${p.fOpen?' open':''}${nf?' lit':''}" data-lbfilter aria-expanded="${!!p.fOpen}">${esc(W('filter'))}${nf?' · '+nf:''} ${p.fOpen?'▴':'▾'}</button>`}${tab==='lists'&&!p.arch&&!p.qOpen&&!p.q?`<button class="lb-wanted${p.wanted?' on':''}" data-lbwanted aria-pressed="${!!p.wanted}">${esc(W('wanted'))}</button>`:''}</div>
-      ${p.fOpen&&!p.wanted?LB.panel(p):''}
+      <div class="lb-tools">${tools}${p.qOpen||p.q?'':`<button class="lb-tool${p.fOpen?' open':''}${nf?' lit':''}" data-lbfilter aria-expanded="${!!p.fOpen}">${esc(W('filter'))}${nf?' · '+nf:''} ${p.fOpen?'▴':'▾'}</button>`}${tab==='lists'&&!p.arch&&!p.qOpen&&!p.q?`<button class="lb-wanted" data-go="bounty">${esc(W('wanted'))}</button>`:''}</div>
+      ${p.fOpen?LB.panel(p):''}
       ${!p.fOpen&&LB.on(p)?`<div class="lb-qline">${LB.countLine(p)}</div>`:''}
       <div id="lb-body">${LB.body(p)}</div>
     </div>
@@ -106,9 +105,9 @@ SCREENS.library=p=>{
     document.getElementById('lb-body').innerHTML=LB.body(np);let ql=document.querySelector('.lb-qline');if(!ql){ql=document.createElement('div');ql.className='lb-qline';document.getElementById('lb-body').before(ql)}ql.innerHTML=LB.countLine(np)});
   document.addEventListener('click',e=>{
     const p=cur();if(!p)return;
-    const b=e.target.closest('[data-lbtab],[data-lbedit],[data-lbsel],[data-lbact],[data-lbopen],[data-lbq],[data-lbfilter],[data-lbclear],[data-lbsort],[data-lbshow],[data-lbst],[data-lblt],[data-lblc],[data-lbtagsall],[data-lbwanted],[data-lbrow],[data-lbrm]');if(!b)return;e.preventDefault();
+    const b=e.target.closest('[data-lbtab],[data-lbedit],[data-lbsel],[data-lbact],[data-lbopen],[data-lbq],[data-lbfilter],[data-lbclear],[data-lbsort],[data-lbshow],[data-lbst],[data-lblt],[data-lblc],[data-lbtagsall],[data-lbrow],[data-lbrm]');if(!b)return;e.preventDefault();
     const a=b.dataset,tog=(arr,v)=>arr.includes(v)?arr.filter(x=>x!==v):[...arr,v];
-    if(a.lbtab)return nav.update({tab:a.lbtab,sel:[],delask:0,row:null,show:null,st:null,lt:null,lc:null,fOpen:0,wanted:0});
+    if(a.lbtab)return nav.update({tab:a.lbtab,sel:[],delask:0,row:null,show:null,st:null,lt:null,lc:null,fOpen:0});
     if(a.lbedit)return nav.update({edit:a.lbedit==='1'?1:0,sel:[],delask:0,row:null});
     if(a.lbsel)return nav.update({sel:tog(p.sel||[],a.lbsel),delask:0});
     if(a.lbact){const items=(p.sel||[]).map(id=>LIB.byId(id)).filter(Boolean);
@@ -118,7 +117,7 @@ SCREENS.library=p=>{
       if(a.lbact==='del-yes'){items.forEach(l=>LIB.remove(l));return nav.update({sel:[],delask:0})}}
     if(a.lbopen){const gs=LB.groups(LB.items(p),p.sort).map(x=>x[0]),open=p.open||(gs[0]?[gs[0]]:[]);return nav.update({open:tog(open,a.lbopen)})}
     if(a.lbq){if(a.lbq==='1'){nav.update({qOpen:1,fOpen:0});const i=document.getElementById('lb-q');if(i)i.focus();return}return nav.update({qOpen:0,q:''})}
-    if('lbfilter' in a)return nav.update({fOpen:p.fOpen?0:1,wanted:0});
+    if('lbfilter' in a)return nav.update({fOpen:p.fOpen?0:1});
     if('lbclear' in a)return nav.update({show:null,st:null,lt:null,lc:null,sort:null,q:'',qOpen:0});
     if(a.lbsort)return nav.update({sort:a.lbsort==='new'?null:a.lbsort});
     if('lbshow' in a)return nav.update({show:a.lbshow||null,sel:[]});
@@ -126,7 +125,6 @@ SCREENS.library=p=>{
     if(a.lblt)return nav.update({lt:p.lt===a.lblt?null:a.lblt,row:null});
     if(a.lblc)return nav.update({lc:tog(p.lc||[],a.lblc)});
     if('lbtagsall' in a)return nav.update({tagsAll:p.tagsAll?0:1});
-    if('lbwanted' in a)return nav.update({wanted:p.wanted?0:1,fOpen:0});
     if(a.lbrow)return nav.update({row:p.row===a.lbrow?null:a.lbrow,rowdel:null});
     if(a.lbrm){const l=LIB.byId(p.row);if(!l)return nav.update({row:null});
       if(a.lbrm==='pin'){l.pinned=!l.pinned;store.save();return nav.update({row:null})}

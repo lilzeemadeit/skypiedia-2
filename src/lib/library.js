@@ -13,7 +13,8 @@ const LIB={
   isFav(l){return !!(l.fav||l.mark)},
   setFav(l,on){if(on)l.fav=true;else{delete l.fav;delete l.mark}},
   lists(arch){return this.all().filter(l=>l.type==='list'&&(arch||!l.archived))},
-  byId(id){return this.all().find(l=>l.id===id)},
+  /* 'bounty' = the cards you added to your bounty board yourself (bounty.js) */
+  byId(id){return id==='bounty'?BB.me():this.all().find(l=>l.id===id)},
   tags(){return store.get().tags||[]},
   /* a tag id is one you made ('t…', with the color you picked), a leader ('L:OP09-001', in its first color) or a color ('C:Y') */
   tag(id){id=String(id);if(id.startsWith('L:')){const c=E.BY[id.slice(2)];return c?{id,name:c.name,color:E.HEX[c.col[0]],leader:c.id}:null}

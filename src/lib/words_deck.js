@@ -58,7 +58,6 @@ Object.assign(WORDS,{
   cvEmpty:    ['no cards yet. add some and pick a cover.','No cards yet.'],
   mCopyDeck:  ['copy deck list','Copy deck list'],
   mBuyMissing:['put what i\'m missing on my bounty board','Add missing cards to bounty board'],
-  mBuySoon:   ['comes with your bounty board (soon)','Arrives with the bounty board'],
   delDeckWhy: ['this takes the deck away for good. your lists don\'t change.','This removes the deck permanently. Lists are not affected.'],
   inThisDeck: ['in this deck','In this deck'],
   importTitle:['import a deck list','Import a deck list'],

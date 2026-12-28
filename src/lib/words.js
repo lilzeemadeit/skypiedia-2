@@ -73,7 +73,7 @@ const WORDS={
   show:       ['show','Show'],
   allLists:   ['all lists','All lists'],
   tagsNote:   ['your tags, in the colors you gave them on the lists page','Your tags, in the colors you chose'],
-  listArtNote:['lists save this exact art, so buy lists and prices know which one you want.','Lists save this exact art, so buy lists and prices know which one you want.'],
+  listArtNote:['lists save this exact art, so your bounty board and prices know which one you want.','Lists save this exact art, so your bounty board and prices know which one you want.'],
   oneMore:    ['add one','Add one'],
   oneLess:    ['take one out','Remove one'],
   // add cards pop-up (quick search, like Skypiedia 1)
@@ -132,7 +132,6 @@ const WORDS={
   mPin:       ['pin','Pin'],
   mUnpin:     ['unpin','Unpin'],
   mShop:      ['add to my bounty board','Add to bounty board'],
-  mShopSoon:  ['comes with your bounty board (soon)','Arrives with the bounty board'],
   mExport:    ['export / share','Export / share'],
   mCopied:    ['copied! paste it anywhere','Copied to clipboard'],
   mDup:       ['make a copy','Duplicate'],

@@ -128,11 +128,81 @@ const results=[];const check=(name,ok,note)=>results.push({name,ok:!!ok,note});
     check(`…and changing a ready-made theme then says why it can't copy, right where you tapped, on ${nm}`,/you have 5 themes/.test(await t('.th-in #th-msg'))&&(await th()).id==='paper'&&(await th()).accent!=='#5b9cf0');
     // every ready-made theme, on every screen
     hard=await p.evaluate(()=>{const s=store.get();s.themes={cur:'sky',mine:[]};const red=E.CARDS.filter(c=>c.cat!=='Leader'&&c.col==='R'&&E.legal(c)).slice(20,32),a=LIB.mkDeck('OP09-001'),l=LIB.mkList('combos');red.forEach((x,i)=>{a.cards[x.id]=4;if(i<4)HL.set(a,x.id,i,'rush')});red.slice(0,5).forEach(x=>{l.cards[x.id]=2});const id=red[0].id,out=[];
-      const V=[['home'],['account',{open:'accent'}],['library'],['library',{tab:'lists',filt:1}],['deck',{id:a.id}],['deck',{id:a.id,menu:'open'}],['list',{id:l.id}],['list',{id:l.id,menu:'open'}],['search'],['search',{terms:[{k:'has',v:'Blocker',op:'and'},{k:'has',v:'Rush',op:'or'}]}],['leader',{id:'OP09-001'}],['pickleader'],['home',{},'create'],['home',{},'card',{id:'OP09-001'}],['home',{},'card',{id}],['home',{},'prices',{id}],['home',{},'addto',{id}],['deck',{id:a.id},'addcards',{id:a.id}],['deck',{id:a.id},'addcards',{id:a.id,tab:'full'}],['deck',{id:a.id},'addcards',{id:a.id,tab:'paste'}],['deck',{id:a.id},'packages',{id:a.id}],['deck',{id:a.id},'cover',{id:a.id}]];
+      const V=[['home'],['account',{open:'accent'}],['library'],['library',{tab:'lists',filt:1}],['deck',{id:a.id}],['deck',{id:a.id,menu:'open'}],['list',{id:l.id}],['list',{id:l.id,menu:'open'}],['search'],['search',{terms:[{k:'has',v:'Blocker',op:'and'},{k:'has',v:'Rush',op:'or'}]}],['leader',{id:'OP09-001'}],['pickleader'],['home',{},'create'],['home',{},'card',{id:'OP09-001'}],['home',{},'card',{id}],['home',{},'prices',{id}],['home',{},'addto',{id}],['deck',{id:a.id},'addcards',{id:a.id}],['deck',{id:a.id},'addcards',{id:a.id,tab:'full'}],['deck',{id:a.id},'addcards',{id:a.id,tab:'paste'}],['deck',{id:a.id},'packages',{id:a.id}],['deck',{id:a.id},'cover',{id:a.id}],['bounty',{src:1,open:red[0].id}],['bounty',{menu:'clear'}],['bounty',{},'bountyadd',{pick:[a.id]}],['bounty',{},'bountyadd',{ids:[a.id,l.id]}],['store'],['showshop']];BB.put([a.id,l.id]);BB.pick(red[0].id,1);
       for(const t of THEME.READY){THEME.use(t.id);for(const [n,q,pn,pp] of V){nav.show({name:n,params:q||{},pops:pn?[{name:pn,params:pp||{}}]:[]});out.push(...READABLE().map(x=>t.name+' '+n+' '+(pn||'')+': '+x))}}return out});
-    check(`Every word is easy to read in all six ready-made themes, on 22 screens and pop-ups, on ${nm}`,hard.length===0,hard.slice(0,5).join(' | '));
+    check(`Every word is easy to read in all six ready-made themes, on 28 screens and pop-ups, on ${nm}`,hard.length===0,hard.slice(0,5).join(' | '));
     await fresh();const over2=await p.evaluate(()=>{const bad=[];for(const w of ['casual','formal'])for(const o of ['name','photo','home','accent','hl','look','word']){THEME.edit({word:w,title:{k:'own',v:'a fairly long title for home'}});nav.show({name:'account',params:{open:o},pops:[]});if(document.documentElement.scrollWidth>innerWidth)bad.push(w+' '+o)}return bad});
     check(`Nothing on your account spills off the side, whichever line is open, casual or formal, on ${nm}`,over2.length===0,over2.join(', '));
+    await p.evaluate(()=>{for(const k of Object.keys(localStorage))if(k.startsWith('skypiedia2.'))localStorage.removeItem(k)})}
+    // ---- bounty board + store mode (2026-12-28) ----
+    {const bb=()=>p.evaluate(()=>({left:BB.left(),got:BB.gotN(),rows:BB.rows().map(r=>[r.art,r.need,r.of,r.got])})),wait=ms=>p.waitForTimeout(ms||120),txt=async s=>(await t(s)).replace(/\s+/g,' ');
+    await p.evaluate(()=>{for(const k of Object.keys(localStorage))if(k.startsWith('skypiedia2.'))localStorage.removeItem(k);sessionStorage.clear();history.replaceState(null,'')});await p.reload();await wait(300);
+    const ids=await p.evaluate(()=>{const cs=E.CARDS.filter(c=>c.cat==='Character'&&c.col==='Y'&&E.legal(c)).slice(0,4).map(c=>c.id),ys=E.CARDS.filter(c=>c.cat==='Leader'&&c.name==='Yamato'&&c.col.includes('Y')).slice(0,2),lu=E.CARDS.find(c=>c.cat==='Leader'&&c.name==='Monkey.D.Luffy'&&c.col.includes('Y'));
+      const a=LIB.mkDeck(lu.id),b=LIB.mkDeck(lu.id),c=LIB.mkDeck(ys[0].id),d=LIB.mkDeck(ys[1].id),l=LIB.mkList('combo ideas');a.name='luffy one';b.name='luffy two';c.name='yam one';d.name='yam two';
+      a.cards={[cs[0]]:3,[cs[1]]:4};b.cards={[cs[0]]:4};c.cards={[cs[2]]:3};d.cards={[cs[2]]:2};l.cards={[cs[3]]:2};l.fav=true;store.save();nav.go('library',{tab:'lists'});return {a:a.id,b:b.id,c:c.id,d:d.id,l:l.id,cs,lu:lu.id,cols:[ys[0].col,ys[1].col].map(x=>x.toLowerCase())}});await wait();
+    await p.click('.lb-wanted');await wait(200);
+    check(`An empty bounty board says what to do, with quick add, import and from decks / lists on ${nm}`,/nobody's wanted yet/.test(await t('.page'))&&/quick add.*import.*from decks \/ lists/.test(await txt('.bb-add'))&&!(await p.$('[data-go="store"]')));
+    await p.click('[data-pop="bountyadd"]');await wait();
+    check(`From decks / lists shows every deck and list with tick boxes on ${nm}`,(await p.$$('[data-bapick]')).length===5&&await p.isDisabled('[data-baadd]'));
+    await p.click('[data-baset*="fav"]');await wait();const favs=await p.$$eval('[data-bapick]',a=>a.map(x=>x.textContent));await p.click('[data-baset*="az"]');await wait();
+    check(`Newest, ★ first and a–z sort them on ${nm}`,/combo ideas ★/.test(favs[4])&&/luffy/.test(await t('[data-bapick]')));
+    for(const k of ['a','b','c','d','l'])await p.click(`[data-bapick="${ids[k]}"]`);await p.reload();await wait(300);
+    check(`Refresh keeps what you ticked on ${nm}`,/add 5/.test(await t('[data-baadd]')));
+    await p.click('[data-baadd]');await wait();let s1=await bb();
+    check(`Everything goes on at full count, leaders too, then asks how many you still need on ${nm}`,s1.left===7+4+5+2+4&&/how many do you still need/.test(await t('.pop-head'))&&/need 7 of 7/.test(await t('.pop-body')));
+    await p.click(`[data-bastep="${ids.cs[0]}"][data-d="-1"]`);await wait(60);await p.click(`[data-bastep="${ids.cs[0]}"][data-d="-1"]`);await wait(60);await p.click(`[data-baall="${ids.cs[1]}"]`);await wait(60);
+    check(`Lowering a card or tapping "have it" changes the board only, never your decks on ${nm}`,(await bb()).left===s1.left-6&&/need 5 of 7/.test(await t('.pop-body'))&&await p.evaluate(i=>LIB.byId(i.a).cards[i.cs[0]]===3&&LIB.byId(i.b).cards[i.cs[0]]===4,ids));
+    await p.click('[data-basave]');await wait();
+    check(`"save the 6 you have" keeps them as a normal list, "cards i have" on ${nm}`,/cards i have/.test(await t('.th-tip'))&&await p.evaluate(i=>{const l=LIB.lists().find(l=>l.name==='cards i have');return l&&l.cards[i.cs[0]]===2&&l.cards[i.cs[1]]===4&&LIB.size(l)===6},ids));
+    await p.click('.pop-layer .bb-foot [data-close]');await wait(200);
+    check(`Done goes back to the board: how many to get, from 4 decks and 1 list on ${nm}`,(await scr())==='bounty'&&(await pops())===''&&/16 cards to get/.test(await t('.bb-sum'))&&/from 4 decks and 1 list/.test(await t('.bb-sum')));
+    const body=await txt('.lib-col');
+    check(`Each card says who wants it, and two different Yamatos get their colors on ${nm}`,/luffy 3 \+ luffy 2/.test(body)&&body.includes(`yamato(${ids.cols[0]}) 3 + yamato(${ids.cols[1]}) 2`)&&/combo ideas 2/.test(body),body.slice(0,300));
+    await p.click('[data-bbset*="cost"]');await wait();
+    check(`Set, cost, color and name sort the board on ${nm}`,await p.$$eval('[data-bbopen]',a=>a.map(x=>E.BY[E.baseOf(x.dataset.bbopen)])).then(cs=>{const v=cs.map(c=>c.cat==='Leader'?-1:c.cost);return v.join()===[...v].sort((a,b)=>a-b).join()}));
+    await p.click(`[data-bbopen="${ids.cs[0]}"]`);await wait();await p.click(`[data-bbstep="${ids.b}"][data-n="1"]`);await wait();
+    check(`Tapping a card's name lets you change how many each deck still needs on ${nm}`,/luffy one.*luffy two/.test(await txt('.bb-parts'))&&(await bb()).left===15&&!!(await p.$('.bb-parts')));
+    await p.click(`[data-bbcard="${ids.cs[0]}"]`);await wait(200);const cw=(await pops())==='card';await p.goBack();await wait(200);
+    check(`Tapping its picture opens the card window, and back returns with the same card still open on ${nm}`,cw&&(await scr())==='bounty'&&!!(await p.$('.bb-parts')));
+    await p.click('.bb-tot');await wait();await p.click(`[data-bboff="${ids.l}"]`);await wait();const off=(await bb()).left===13&&/took combo ideas off/.test(await t('.bb-note'))&&await p.evaluate(i=>!!LIB.byId(i.l),ids);await p.click('[data-bbdo="undo"]');await wait();
+    check(`Taking a list off the board leaves the list alone and can be undone on ${nm}`,off&&(await bb()).left===15);
+    await p.click('.bb-add [data-pop="addcards"]');await wait(200);
+    check(`Quick add opens the add cards pop-up without its deck and list tabs on ${nm}`,/add cards to “your bounty board”/.test(await t('.pop-title'))&&/quick.*full.*import/.test(await txt('.qs-tabs'))&&!/from decks/.test(await t('.qs-tabs')));
+    await p.fill('#qs-q','OP01-016');await wait();await p.click('[data-qsstep][data-d="1"]');await p.click('.pop-layer [data-close]');await wait(200);
+    check(`A card you add yourself shows as extra on ${nm}`,(await bb()).left===16&&/extra 1/.test(await txt('.lib-col')));
+    await p.evaluate(()=>nav.pop('addto',{id:'OP01-016',tab:'list'}));await wait();await p.click('[data-step="bounty"][data-d="1"]');await wait();
+    check(`Any card's "add to list" has WANTED on top, one tap puts it on the board on ${nm}`,/WANTED/.test(await t('.lib-body'))&&(await bb()).left===17);
+    await p.goBack();await wait(200);
+    // store mode
+    await p.click('[data-go="store"]');await wait(500);
+    check(`Store mode shows how many are still needed, about what they cost and the date of the prices on ${nm}`,(await scr())==='store'&&/17 still needed/.test(await t('.bb-sum'))&&/about \$\d/.test(await t('.bb-sum'))&&/TCGplayer prices from \w+ \d/.test(await t('.st-page')));
+    const g=`[data-stgot="1"][data-art="${ids.cs[0]}"]`,u=`[data-stgot="-1"][data-art="${ids.cs[0]}"]`;await p.click(g);await wait();await p.click(g);await wait();await p.click(u);await wait();
+    check(`"got one" and "− undo" count down and up, with how many you own on ${nm}`,(await bb()).got===1&&/16 still needed/.test(await t('.bb-sum'))&&/need 3 · 4\/7 owned/.test(await txt('.st-grid')),await txt('.st-grid'));
+    await p.reload();await wait(500);
+    check(`Refresh in store mode loses nothing on ${nm}`,(await scr())==='store'&&(await bb()).got===1);
+    const setc=await p.$$eval('[data-stset]',a=>a.map(x=>x.dataset.stset));await p.click(`[data-stset="${setc[1]}"]`);await wait();
+    check(`Tapping a set shows only its cards on ${nm}`,setc.length>2&&await p.$$eval('[data-stcard]',(a,s)=>a.length>0&&a.every(x=>x.dataset.stcard.startsWith(s+'-')),setc[1]));await p.click('[data-stset=""]');await wait();
+    await p.click('[data-stgot="1"][data-art="OP01-016"]');await wait();await p.click('[data-stgot="1"][data-art="OP01-016"]');await wait();
+    check(`A card you've got them all of moves to the end with ✓ on ${nm}`,/got it ✓/.test(await p.$$eval('.st-tile',a=>a[a.length-1].textContent))&&(await bb()).left===14);
+    await p.click('[data-go="showshop"]');await wait(200);
+    check(`Show the shop is only what you still need, with counts and no buttons to tap by accident on ${nm}`,(await scr())==='showshop'&&!/OP01-016/.test(await t('.ss-grid'))&&/×3/.test(await t('.ss-grid'))&&(await p.$$('#app button')).length===1);
+    await p.click('.top [data-back]');await wait(200);const st2=(await scr())==='store';await p.click('[data-stdone]');await wait(200);
+    check(`× goes back to store mode, and done to the board, which asks before taking your 3 cards off on ${nm}`,st2&&(await scr())==='bounty'&&/you got 3 cards\. take them off your board\?/.test(await t('#bb-ask'))&&(await bb()).got===3);
+    await p.click('#bb-ask .bb-quiet');await wait();const later=!(await p.$('#bb-ask'))&&(await bb()).got===3;await p.evaluate(()=>nav.update({later:null}));await p.click('[data-bbdo="finish"]');await wait();const fin=await bb();
+    check(`"not yet" keeps them, "take them off" does it on ${nm}`,later&&fin.got===0&&fin.left===14&&!fin.rows.some(r=>r[0]==='OP01-016'),JSON.stringify(fin));
+    await p.click('[data-bbdo="undo"]');await wait();
+    check(`…and undo brings them back on ${nm}`,(await bb()).got===3);
+    // from a deck's own menu; adding again keeps what you have
+    await p.evaluate(i=>{BB.finish();LIB.byId(i.b).cards[i.cs[1]]=2;store.save();nav.go('deck',{id:i.b})},ids);await wait(200);const n0=(await bb()).left;await p.click('.ls-more');await wait();await p.click('[data-dkmenu="buy"]');await wait(200);
+    check(`A deck's ⋯ puts what's missing on the board; adding it again keeps what you already have on ${nm}`,(await pops())==='bountyadd'&&(await bb()).left===n0+2,n0+' → '+(await bb()).left);
+    await p.click('.pop-layer .bb-foot [data-close]');await wait(200);
+    check(`…and done leaves you on that deck on ${nm}`,(await scr())==='deck'&&(await pops())==='');
+    await p.evaluate(i=>nav.go('list',{id:i.l}),ids);await wait();await p.click('.ls-more');await wait();await p.click('[data-lsmenu="shop"]');await wait(200);await p.click('.bb-foot [data-go="bounty"]');await wait(200);
+    check(`A list's ⋯ does the same, and "see your bounty board" opens it on ${nm}`,(await scr())==='bounty');
+    await p.click('.ls-more');await wait();await p.click('[data-bbset*="clear"]');await wait();const askC=/take everything off/.test(await t('.ls-menu'))&&(await bb()).left>0;await p.click('[data-bbdo="clear"]');await wait();
+    check(`Clearing the board asks first, never touches your decks and lists, and can be undone on ${nm}`,askC&&(await bb()).left===0&&await p.evaluate(()=>LIB.decks().length===4&&LIB.lists().length===2)&&(await p.click('[data-bbdo="undo"]'),await wait(),(await bb()).left>0));
+    const sp=await p.evaluate(()=>{const bad=[];for(const w of ['casual','formal']){THEME.edit({word:w});for(const st of [{name:'bounty',params:{src:1}},{name:'store'},{name:'showshop'},{name:'bounty',pops:[{name:'bountyadd',params:{}}]}]){nav.show({params:{},pops:[],...st});if(document.documentElement.scrollWidth>innerWidth)bad.push(w+' '+st.name)}}return bad});
+    check(`Nothing on the bounty board or in store mode spills off the side, casual or formal, on ${nm}`,sp.length===0,sp.join(', '));
     await p.evaluate(()=>{for(const k of Object.keys(localStorage))if(k.startsWith('skypiedia2.'))localStorage.removeItem(k)})}
     // ---- search page (home + quick search, 2026-12-28) ----
     {const scN=async()=>(await t('#sc-n')).replace(/\s+/g,' '),tiles=()=>p.$$eval('.sc-tile b',a=>a.map(x=>x.textContent)),scY=()=>p.evaluate(()=>Math.round(scrollY));
@@ -432,7 +502,7 @@ const results=[];const check=(name,ok,note)=>results.push({name,ok:!!ok,note});
     await p.fill('#lib-name','wishes');await p.keyboard.press('Enter');await p.waitForTimeout(250);
     st=await saved();const wl=st.lists.find(l=>l.type==='list');
     check(`"+ new list" makes a list with that name and this exact art in it on ${nm}`,!!wl&&wl.name==='wishes'&&wl.cards['OP05-119~t'+altPid]===1,JSON.stringify(wl));
-    for(let i=0;i<5;i++){await p.click('.pop-layer[data-pop-name=addto] .lib-row [data-d="1"]');await p.waitForTimeout(50)}
+    for(let i=0;i<5;i++){await p.click('.pop-layer[data-pop-name=addto] .lib-row:not(.bb-want) [data-d="1"]');await p.waitForTimeout(50)}
     st=await saved();check(`Lists take any number (6 copies) on ${nm}`,st.lists.find(l=>l.type==='list').cards['OP05-119~t'+altPid]===6);
     await p.evaluate(()=>{const s=JSON.parse(localStorage.getItem('skypiedia2.v1'));s.tags=[{id:'t1',name:'shopping',color:'#4fb07a'},{id:'t2',name:'combos',color:'#4f8fe0'},{id:'t3',name:'unused',color:'#e0565a'}];
       s.lists.find(l=>l.type==='list').tags=['t1'];s.lists.push({id:'lc',type:'list',name:'cool combos',tags:['t2'],cards:{},ts:3});localStorage.setItem('skypiedia2.v1',JSON.stringify(s))});
@@ -888,7 +958,7 @@ await p.click('.ls-more');await p.click('[data-dkmenu="dup"]');await p.waitForTi
     check(`Each deck row has a cover picture on ${nm}`,(await p.$$('.lb-builds .lb-deck .lb-dcov')).length===6);
     check(`The tabs carry their counts: decks 8 · lists 3, with decks lit on ${nm}`,(await p.$$eval('.lb-tab',a=>a.map(x=>x.textContent.replace(/\s+/g,'')))).join()==='decks8,lists3'&&/decks/.test(await t('.lb-tab.on')));
     check(`There's no top "+" any more: "+ new" and "archive · 1" sit at the bottom on ${nm}`,!(await p.$('.lb-page .top [data-pop="create"]'))&&/new/.test(await t('.lb-bottom .lb-new'))&&/archive · 0/.test(await t('.lb-bottom .lb-arch')));
-    check(`The decks tab has a search button and "filter ▾", and no WANTED on ${nm}`,!!(await p.$('[data-lbq="1"]'))&&/filter ▾/.test(await t('[data-lbfilter]'))&&!(await p.$('[data-lbwanted]')));
+    check(`The decks tab has a search button and "filter ▾", and no WANTED on ${nm}`,!!(await p.$('[data-lbq="1"]'))&&/filter ▾/.test(await t('[data-lbfilter]'))&&!(await p.$('.lb-wanted')));
     await p.click(`[data-lbopen="OP03-040"]`);await p.waitForTimeout(150);await p.reload();await p.waitForTimeout(400);
     check(`Tapping "1 deck ›" opens that leader's decks too, and refresh keeps it on ${nm}`,(await p.$$('.lb-builds')).length===2&&/nami ctrl/.test(await t('#lb-body')));
     await p.click('.lb-tools [data-lbfilter]');await p.waitForTimeout(150);
@@ -969,7 +1039,7 @@ await p.click('.ls-more');await p.click('[data-dkmenu="dup"]');await p.waitForTi
     check(`Each list row shows small pictures of its cards on ${nm}`,(await p.$$(`.lb-lrow:first-child .lb-thumbs .lb-th`)).length===2);
     check(`A favorite list shows ★ in its row on ${nm}`,/★/.test(await t(`.lb-lrow:has([data-params*="${lbx.b}"])`))&&!/★/.test(await t(`.lb-lrow:has([data-params*="${lbx.a}"])`)));
     check(`A list that had a stamp from before counts as a favorite (★, not its old stamp) on ${nm}`,/★/.test(await t(`.lb-lrow:has([data-params*="${lbx.c}"])`))&&!/🔥/.test(await t('#lb-body')));
-    check(`The lists tab has WANTED in a western font next to filter on ${nm}`,(await t('[data-lbwanted]'))==='WANTED'&&/Rye/.test(await p.$eval('[data-lbwanted]',x=>getComputedStyle(x).fontFamily)));
+    check(`The lists tab has WANTED in a western font next to filter on ${nm}`,(await t('.lb-wanted'))==='WANTED'&&/Rye/.test(await p.$eval('.lb-wanted',x=>getComputedStyle(x).fontFamily)));
     await p.click('[data-lbq="1"]');await p.keyboard.type('combo');await p.waitForTimeout(150);
     check(`"find a list or card…" narrows as you type and keeps the keyboard up on ${nm}`,(await p.$$('.lb-lrow')).length===1&&await p.evaluate(()=>document.activeElement.id)==='lb-q'&&/find a list or card/.test(await p.getAttribute('#lb-q','placeholder')));
     check(`While you type, the line says how many lists match ("1 of 3 lists") on ${nm}`,(await t('#lb-n')).startsWith('1 of 3 lists'));
@@ -1046,9 +1116,8 @@ await p.click('.ls-more');await p.click('[data-dkmenu="dup"]');await p.waitForTi
     await p.click('[data-lbshow="fav"]');await p.click('[data-lblt="t1"]');await p.waitForTimeout(150);
     check(`When nothing fits, the page says so and offers clear on ${nm}`,(await p.$$('.lb-lrow')).length===0&&/nothing matches/.test(await t('#lb-body')));
     await p.click('.lb-ffoot [data-lbclear]');await p.click('.lb-ffoot [data-lbfilter]');await p.waitForTimeout(100);
-    await p.click('[data-lbwanted]');await p.waitForTimeout(150);
-    check(`WANTED says your bounty board is coming soon on ${nm}`,/bounty board is coming soon/.test(await t('#lb-body'))&&(await scr())==='library');
-    await p.click('[data-lbwanted]');await p.waitForTimeout(150);
+    await p.click('.lb-wanted');await p.waitForTimeout(200);
+    check(`WANTED opens your bounty board, and back returns to the lists tab on ${nm}`,(await scr())==='bounty'&&(await t('.top h1'))==='your bounty board'&&(await p.click('.top [data-back]'),await p.waitForTimeout(200),(await scr())==='library')&&!!(await p.$('.lb-wanted')));
     await p.click(`.lb-lopen[data-params*="${lbx.a}"]`);await p.waitForTimeout(200);
     check(`Tapping a list opens it; back returns to the lists tab on ${nm}`,(await scr())==='list'&&(await p.goBack(),await p.waitForTimeout(200),(await scr())==='library'&&/lists/.test(await t('.lb-tab.on'))));
     await p.click('.lb-bottom .lb-new');await p.waitForTimeout(150);
@@ -1188,7 +1257,8 @@ await p.click('.ls-more');await p.click('[data-dkmenu="dup"]');await p.waitForTi
     await p.goBack();await p.waitForTimeout(200);
     check(`Back returns to create new on ${nm}`,(await pops())==='create');
     await p.click('[data-cnopen="buy"]');await p.waitForTimeout(150);
-    check(`bounty board says it's coming soon on ${nm}`,/coming soon/.test(await t('.cn-opt.on')));
+    await p.click('.cn-opt.on [data-go="bounty"]');await p.waitForTimeout(200);const bbO=(await scr())==='bounty';await p.goBack();await p.waitForTimeout(200);
+    check(`bounty board opens from create new, and back returns to create new on ${nm}`,bbO&&(await pops())==='create'&&/bounty board/.test(await t('.cn-opt.on')));
     await p.click('.pop-layer [data-close].round');await p.waitForTimeout(200);
     check(`× closes create new, back on home on ${nm}`,(await pops())===''&&(await scr())==='home');
     await p.evaluate(()=>nav.pop('card',{id:'OP01-001'}));await p.waitForTimeout(250);

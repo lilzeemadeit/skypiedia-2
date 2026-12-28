@@ -39,7 +39,7 @@ SCREENS.deck=p=>{
   const mi=(k,w,extra='')=>`<button class="ls-mi" data-dkmenu="${k}"${extra}>${esc(W(w))}</button>`;
   const menuBox=!menu?'':menu==='rename'?`<div class="ls-menu sheet"><input class="lib-input" id="dk-name" value="${esc(d.name)}" autocomplete="off"><div class="lib-foot"><button class="btn dark" data-dkmenu="close">${esc(W('back'))}</button><button class="btn accent" data-dkmenu="rename-save">${esc(W('save'))}</button></div></div>`
     :menu==='del'?`<div class="ls-menu sheet"><b>${esc(W('delAsk',d.name))}</b><p class="sub">${esc(W('delDeckWhy'))}</p><div class="lib-foot"><button class="btn accent" data-dkmenu="close">${esc(W('keepIt'))}</button><button class="btn dark ls-danger" data-dkmenu="del-yes">${esc(W('yesDelete'))}</button></div></div>`
-    :`<div class="ls-menu sheet">${mi('rename','mRename')}${mi('done',d.done?'mCooking':'mCompleted')}${mi('dup','mDup')}${mi('cover','mCover')}${mi('text','mCopyDeck')}${menu==='copied'?`<p class="sub ls-msg">${esc(W('mCopied'))}</p>`:''}${mi('buy','mBuyMissing')}${menu==='buy'?`<p class="sub ls-msg">${esc(W('mBuySoon'))}</p>`:''}${mi('arch',d.archived?'restore':'mArchive')}${mi('del','mDelete',' style="color:var(--danger)"')}</div>`;
+    :`<div class="ls-menu sheet">${mi('rename','mRename')}${mi('done',d.done?'mCooking':'mCompleted')}${mi('dup','mDup')}${mi('cover','mCover')}${mi('text','mCopyDeck')}${menu==='copied'?`<p class="sub ls-msg">${esc(W('mCopied'))}</p>`:''}${mi('buy','mBuyMissing')}${mi('arch',d.archived?'restore':'mArchive')}${mi('del','mDelete',' style="color:var(--danger)"')}</div>`;
   const chip=t=>`<span class="lib-tag" style="--tc:${esc(t.color)}"><i></i>${esc(t.name)}<button class="ls-untag" data-dkuntag="${esc(t.id)}" aria-label="${esc(W('removeTag',t.name))}">×</button></span>`;
   const tabBtn=(k,w)=>`<button class="dk-tab${tab===k?' on':''}" data-dktab="${k}">${esc(W(w))}</button>`;
   const stepper=(id,k)=>`<span class="lib-step"><button class="dark" data-dkstep="${esc(id)}" data-d="-1" aria-label="${esc(W('oneLess'))}">−</button><b>${k}</b><button class="accent" data-dkstep="${esc(id)}" data-d="1" ${LIB.room(d,id)?'':'disabled'} aria-label="${esc(W('oneMore'))}">+</button></span>`;
@@ -137,7 +137,7 @@ SCREENS.deck=p=>{
     if(m==='dup'){const c=LIB.copyList(d);nav.update({menu:null});return nav.go('deck',{id:c.id})}
     if(m==='cover'){nav.update({menu:null});return nav.pop('cover',{id:d.id})}
     if(m==='text'){const txt=DK.text(d,'sim');return (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).catch(()=>{}).finally(()=>nav.update({menu:'copied'}))}
-    if(m==='buy')return nav.update({menu:'buy'});
+    if(m==='buy'){nav.update({menu:null});return BB.open(d.id)}
     if(m==='del')return nav.update({menu:'del'});
     if(m==='del-yes'){LIB.remove(d);return nav.back()}
   });
