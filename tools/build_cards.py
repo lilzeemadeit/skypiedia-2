@@ -10,7 +10,7 @@ def plabel(pid):
     p=packs.get(pid,{}); t=p.get('title_parts',{}) or {}
     return (t.get('label') or '').strip('[]') or p.get('raw_title','')[:20]
 by=collections.defaultdict(list)
-for f in glob.glob(R+'cards/*/*.json'):
+for f in sorted(glob.glob(R+'cards/*/*.json')):
     d=json.load(open(f)); base=re.sub(r'_[pr]\d+$','',d['id']); by[base].append(d)
 CL={'Red':'R','Blue':'B','Green':'G','Purple':'P','Yellow':'Y','Black':'K'}
 CT={'Leader':'Leader','Character':'Character','Event':'Event','Stage':'Stage'}
@@ -20,7 +20,7 @@ tagre=re.compile(r'^(?:\s*\[[^\]]+\])*')
 alias=re.compile(r"also treat this card's name as ((?:\[[^\]]+\][, ]*(?:and )?)+)",re.I)
 out=[];kinds=collections.Counter()
 for base,vs in by.items():
-    vs.sort(key=lambda d:(d['id']!=base,d['id']))
+    vs.sort(key=lambda d:(d['id']!=base,d['id'],d['pack_id']))
     b=vs[0]
     eff=b.get('effect') or ''
     has=set()
