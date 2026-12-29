@@ -13,9 +13,10 @@ if [ -d "$OLD/src" ]; then run parity node tests/engine-parity.mjs "$OLD"; else 
 run safety sh tests/static-checks.sh
 run phone env SIZE=phone node tests/browser.cjs
 run desktop env SIZE=desktop node tests/browser.cjs
+python3 src/build.py --test >/dev/null; run pieces node tests/pieces.cjs
 wait
 show(){ echo "== $2"; cat "$T/$1"; [ "$(cat "$T/$1.code")" = 0 ] || fail=1; }
 show plain "Plain checks"; show parity "Engine matches Skypiedia 1"; show safety "Safety"
-show phone "Browser, phone"; show desktop "Browser, desktop"
+show phone "Browser, phone"; show desktop "Browser, desktop"; show pieces "Pieces and the test version"
 echo; [ $fail = 0 ] && echo "ALL CHECKS PASS" || echo "SOME CHECKS FAILED"
 exit $fail

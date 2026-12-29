@@ -31,6 +31,6 @@ const COLOR={
       const x=f((.4124*r+.3576*g+.1805*b)/.9505),y=f(.2126*r+.7152*g+.0722*b),z=f((.0193*r+.1192*g+.9505*b)/1.089);return [116*y-16,500*(x-y),200*(y-z)]};
     const p=lab(a),q=lab(b);return Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])},
   /* a plain word for a color, a key in the words file */
-  word(c){const [h,s,l]=COLOR.hsl(c);if(l<.12)return 'cBlack';if(l>.95)return 'cWhite';if(s<.12)return 'cGray';
+  word(c){const [h,s,l]=COLOR.hsl(c);if(s>.2&&l<.36&&l>.12&&(h>=325||h<10))return 'cWine';if(l<.12)return 'cBlack';if(l>.95)return 'cWhite';if(s<.12)return 'cGray';
     return h<14?'cRed':h<38?(l<.4?'cBrown':'cOrange'):h<66?'cYellow':h<160?'cGreen':h<192?'cTeal':h<248?'cBlue':h<284?'cPurple':h<340?'cPink':'cRed'},
 };

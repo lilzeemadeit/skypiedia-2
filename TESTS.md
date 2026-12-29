@@ -4,6 +4,9 @@ Run every check after each change: `sh tests/run-all.sh` (build, plain checks, e
 The checks themselves live in `tests/checks.mjs` and `tests/browser.cjs`; this file is the human-readable record.
 
 ## Latest full run
+2026-12-29 (missing arts, on a branch, NOT live, waiting on Z): ALL CHECKS PASS — 120/120 plain checks, 1,051/1,051 engine-vs-v1, safety, 1,306/1,306 browser (653 phone + 653 desktop).
+New: Kaya OP03-044 shows all 6 pictures in "all arts", tapping one opens that picture, back keeps the results; extra arts are real cards, never repeat, never become a card's main picture, and stay a small picked group (`tools/arts.py`).
+
 2026-12-28 (add cards: full search, from decks, from lists, paste / import): ALL CHECKS PASS — 56/56 plain checks, 1,051/1,051 engine-vs-v1, safety, 966/966 browser (483 phone + 483 desktop, run side by side).
 
 Re-run every line after each change. Sizes: **phone 390×844**, **desktop 1440×900**.
@@ -303,3 +306,14 @@ Last full run 2026-12-28 with the big leader card: 114/114 plain, 1,051/1,051 en
 | New set, new set line (PEB-01), new type and new rarity reach search and filters with no edits | plain | ✓ |
 | Every set is in exactly one group of the set filter; a set the release order doesn't know counts as newest | plain | ✓ |
 | The updater adds missing cards and writes down the day; does nothing when nothing is new; stops and restores if a card is missing from the source | run by hand on old / same / broken data | ✓ |
+
+### Extras on home: new cards + dates (built 2026-12-29 for the test version, waiting on Z's OK)
+Checks in `tests/pieces/comingup.cjs` (phone).
+| Check | Last run | Result |
+|---|---|---|
+| Both off on a fresh home; one line in the theme editor holds both switches; each works alone; off again brings back the simple home; refresh keeps them | 2026-12-29 | ✓ |
+| New cards row: tap shows the card big, arrows, refresh, back, × and tapping it; the row stays where you left it; a missing picture shows the card's name | 2026-12-29 | ✓ |
+| Dates: next four on home; month calendar, days, kinds, months; every date opens its own page; back and × close only it | 2026-12-29 | ✓ |
+| Cards leave the row when their set comes out, passed dates hide, and nothing breaks when nothing is left | 2026-12-29 | ✓ |
+| Readable in all six themes, casual and formal, nothing spills off the side | 2026-12-29 | ✓ |
+| All 18 card pictures load and match their names (looked at each) | 2026-12-29 | ✓ |
