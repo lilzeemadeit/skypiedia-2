@@ -27,3 +27,6 @@
 .dk-tobuy{align-self:flex-start}
 .dk-foot .btn{padding:0 8px;font-size:14px;line-height:1.15}
 .ic-t~.sub{margin:0}
+/* Lvl5.5 › finds */
+.rc-item{display:flex;flex-direction:column;gap:9px;padding:14px 0;border-top:1px solid rgb(var(--i)/.14);font-size:14.5px;line-height:1.4}.rc-item p{margin:0}.rc-p{font-size:28px;font-weight:800;flex:none}
+.rc-strip{flex-wrap:wrap}.rc-strip span{max-width:62px;text-align:center}.rc-strip small{display:block;overflow-wrap:anywhere;line-height:1.25}.rc-no .ph{opacity:.55}

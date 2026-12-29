@@ -353,3 +353,18 @@ Checks in `tests/pieces/comingup.cjs` (phone).
 | EB04-061 counts as block X (its OP-17 printing says X) | 2026-12-29 | ✓ |
 | Rotation goes by the date: block 2 leaves on April 1, 2027, then one block every April 1; block X stays | 2026-12-29 | ✓ |
 | The 9 corrected cards Bandai's own list still shows the old way (tools/corrections.json) show the corrected words | 2026-12-29 | ✓ |
+
+### The big test-version round (2026-12-29, /test only)
+Checks: `tests/checks.mjs`, `tests/browser.cjs` (phone and desktop), `tests/pieces/naming.cjs`, `listtools.cjs`, `cardtile.cjs`, `buylists.cjs`, `finds.cjs`.
+| Check | Last run | Result |
+|---|---|---|
+| Naming pop-up everywhere a list, deck or buy list gets a name | 2026-12-29 | ✓ both |
+| Library edit: merge, add to a deck, tag; cards you own; send as a picture | 2026-12-29 | ✓ both |
+| Counts sit under card pictures, same size buttons on decks and lists, every price opens its TCGplayer page | 2026-12-29 | ✓ both |
+| Bounty board: most wanted + buy lists; a board saved before keeps everything | 2026-12-29 | ✓ both |
+| "show buy list" starts at 0, send stays, send and view lands on the board, nothing you tapped is lost | 2026-12-29 | ✓ both |
+| Several buy lists together, color dots, set drop-down with counts, notes, two okay versions in one picture | 2026-12-29 | ✓ both |
+| Change version on buy lists (many), decks, lists and pasted cards (one) | 2026-12-29 | ✓ both |
+| Store mode by list, notes switch, got one / undo; what you got counts as yours and can be undone | 2026-12-29 | ✓ both |
+| Pasting: check every card first, "find it" / "later", nothing goes in until "add", replace asks | 2026-12-29 | ✓ both |
+| Lvl5.5 finds: two separate readers agree on every card in the game; every name in the texts is a real card | 2026-12-29 | ✓ |
