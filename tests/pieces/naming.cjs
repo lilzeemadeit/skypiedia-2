@@ -1,6 +1,6 @@
 // One naming pop-up for every list and deck.
 module.exports=async({open,check})=>{
-  const seed={'skypiedia2.v1':{v:1,decks:[{id:'d1',type:'deck',leader:'OP01-001',name:'my zoro',cards:{'OP01-016':4},ts:1}],lists:[{id:'l1',type:'list',name:'good combos',tags:[],cards:{'OP01-016':2},ts:1}]}};
+  const seed={'skypiedia2.v1':{v:1,decks:[],lists:[{id:'d1',type:'deck',leader:'OP01-001',name:'my zoro',cards:{'OP01-016':4},vers:{},ts:1},{id:'l1',type:'list',name:'good combos',tags:[],cards:{'OP01-016':2},ts:1}]}};
   const p=await open({test:1,seed});const pops=()=>p.evaluate(()=>nav.cur().pops.map(x=>x.name).join()),w=()=>p.waitForTimeout(150),lists=()=>p.evaluate(()=>LIB.lists().map(l=>l.name).sort().join());
   const focus=()=>p.evaluate(()=>document.activeElement.id==='nm-name');
   await p.evaluate(()=>nav.pop('create'));await w();await p.click('.cn-opt [data-pop=naming]');await w();

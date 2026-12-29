@@ -91,7 +91,6 @@ Object.assign(WORDS,{
   copy:       ['copy','Copy'],
   copiedShort:['copied!','Copied'],
   shareSheet: ['share…','Share…'],
-  imageHint:  ['take a screenshot of this to save or share your deck.','Take a screenshot to save or share.'],
   // packages + highlights
   plusPackages:['+ packages','Add packages'],
   packages:   ['packages','Packages'],

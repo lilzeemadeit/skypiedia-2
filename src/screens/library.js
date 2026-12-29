@@ -85,7 +85,7 @@ SCREENS.library=p=>{
     :`<button class="lb-tool lb-ico" data-lbq="1" aria-label="${esc(W('search'))}">${ICON.search}</button>`;
   const n=sel.length;
   const bar=!ed?'':p.delask?`<div class="ls-menu sheet lb-bar"><b>${esc(W('delSome',n))}</b><p class="sub">${esc(W('delSomeWhy'))}</p><div class="lib-foot"><button class="btn accent" data-lbact="keep">${esc(W('keepThem'))}</button><button class="btn dark ls-danger" data-lbact="del-yes">${esc(W('yesDelete'))}</button></div></div>`
-    :`<div class="lb-bar sheet"><span class="sub">${esc(W('nPicked',n))}</span><div class="lib-foot"><button class="btn dark" data-lbact="arch" ${n?'':'disabled'}>${esc(W(p.arch?'restore':'mArchive'))}</button><button class="btn dark ls-danger" data-lbact="del" ${n?'':'disabled'}>${esc(W('mDelete'))}</button><button class="btn accent" data-lbedit="0">${esc(W('done'))}</button></div></div>`;
+    :`<div class="lb-bar sheet"><span class="sub">${esc(W('nPicked',n))}</span>${tab==='lists'&&!p.arch?`<div class="lib-foot"><button class="btn dark" data-lbact="merge" ${n>1?'':'disabled'}>${esc(W('ltMerge'))}</button><button class="btn dark" data-lbact="todeck" ${n?'':'disabled'}>${esc(W('ltToDeck'))}</button><button class="btn dark" data-lbact="tag" ${n?'':'disabled'}>${esc(W('ltTag'))}</button></div>`:''}<div class="lib-foot"><button class="btn dark" data-lbact="arch" ${n?'':'disabled'}>${esc(W(p.arch?'restore':'mArchive'))}</button><button class="btn dark ls-danger" data-lbact="del" ${n?'':'disabled'}>${esc(W('mDelete'))}</button><button class="btn accent" data-lbedit="0">${esc(W('done'))}</button></div></div>`;
   return `<div class="page lb-page"><div class="top"><button class="round dark" data-back aria-label="${esc(W('back'))}">${ICON.back}</button><h1>${esc(W(p.arch?'archiveTitle':'library'))}</h1>
       <button class="chip${ed?' on':''}" data-lbedit="${ed?0:1}">${esc(W('edit'))}</button></div>
     <div class="lb-panel">
@@ -112,6 +112,7 @@ SCREENS.library=p=>{
     if(a.lbsel)return nav.update({sel:tog(p.sel||[],a.lbsel),delask:0});
     if(a.lbact){const items=(p.sel||[]).map(id=>LIB.byId(id)).filter(Boolean);
       if(a.lbact==='arch'){items.forEach(l=>{l.archived=!p.arch;l.ts=Date.now()});store.save();return nav.update({sel:[]})}
+      if(a.lbact==='merge')return nav.pop('naming',{merge:p.sel});if(a.lbact==='todeck')return nav.pop('todeck',{ids:p.sel});if(a.lbact==='tag')return nav.pop('bulktag',{ids:p.sel});
       if(a.lbact==='del')return nav.update({delask:1});
       if(a.lbact==='keep')return nav.update({delask:0});
       if(a.lbact==='del-yes'){items.forEach(l=>LIB.remove(l));return nav.update({sel:[],delask:0})}}

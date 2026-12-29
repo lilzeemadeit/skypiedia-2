@@ -1,0 +1,14 @@
+/* library › edit tools, cards you own, and the deck picture */
+.lb-bar .lib-foot{flex-wrap:nowrap}
+.lb-bar .btn{padding:0 10px;font-size:14px;white-space:nowrap}
+.lt-hl{display:flex;align-items:center;gap:12px}
+.lt-hl .cw-hl-dots{gap:7px;flex-wrap:nowrap}.lt-hl .cw-hl-dot{width:25px;height:25px;flex:none}
+.lt-add{height:38px;padding:0 16px;flex:none}
+.lt-did{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:13px;flex:none}
+.lt-tags{display:flex;flex-wrap:wrap;gap:8px}
+.lt-tags small{color:var(--sub);font-weight:500}
+.nm-put{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px}
+.pc-box{display:flex;flex-direction:column;gap:12px}
+.pc-img{width:100%;height:auto;border-radius:16px;display:block}
+.pc-box a.btn{text-decoration:none}
+.dk-own{background:none;padding:0;color:var(--sub);font-weight:600;font-size:14px}

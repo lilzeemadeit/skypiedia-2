@@ -1,8 +1,8 @@
 /* Import and share pop-ups for a deck (Skypiedia 1's import / export sheets).
    Import: paste a list from a deck builder or simulator (4xOP01-016 · 4 OP01-016 · 4 Nami (OP01-016) · 4 Nami · JSON),
    then "add to this deck", or "replace this deck" which asks first. Lines it can't read are listed, never dropped quietly.
-   Share: the list as sim text, names + numbers, or names only, with copy (and the phone's share sheet), or a picture
-   of the deck to screenshot. What you've typed and which tab you're on survive a refresh. */
+   Share: the list as sim text, names + numbers, or names only, with copy (and the phone's share sheet), or a real
+   picture of the deck to send or save (deckpic.js). What you've typed and which tab you're on survive a refresh. */
 SCREENS.deckimport=p=>{
   const d=LIB.byId(p.id);if(!d||d.type!=='deck')return '';
   const r=p.done;
@@ -20,16 +20,13 @@ SCREENS.deckshare=p=>{
   const d=LIB.byId(p.id);if(!d||d.type!=='deck')return '';
   const f=['sim','names','plain','image'].includes(p.f)?p.f:'sim';
   const tabs=`<div class="dk-chips">${[['sim','fmtSim'],['names','fmtNames'],['plain','fmtPlain'],['image','fmtImage']].map(([k,w])=>`<button class="chip${f===k?' on':''}" data-dkfmt="${k}">${esc(W(w))}</button>`).join('')}</div>`;
-  const ld=E.BY[d.leader];
-  const body=f==='image'?`<div class="dk-img"><div class="dk-img-h"><span class="ph"><img referrerpolicy="no-referrer" src="${cardImg(DK.art(d,d.leader))}" alt="" onerror="${NOIMG}"></span><div><b>${esc(d.name)}</b><div class="sub">${esc(ld.name)} · ${LIB.size(d)} / 50</div></div></div>
-      <div class="dk-img-g">${E.deckCards(d).map(({c,n})=>`<span class="ph"><img loading="lazy" referrerpolicy="no-referrer" src="${cardImg(DK.art(d,c.id))}" alt="${esc(c.name)}" onerror="${NOIMG}"><b>×${n}</b></span>`).join('')}</div></div>
-      <p class="sub">${esc(W('imageHint'))}</p>`
+  const body=f==='image'?DECKPIC.html(d)
     :`<textarea id="dk-exp" class="dk-text" readonly>${esc(DK.text(d,f))}</textarea>
       <div class="lib-foot"><button class="btn accent" data-dkcopy>${esc(W(p.copied?'copiedShort':'copy'))}</button>${navigator.share&&matchMedia('(pointer:coarse)').matches?`<button class="btn dark" data-dkshare>${esc(W('shareSheet'))}</button>`:''}</div>`;
   return `<div class="pop-head"><div class="pop-title"><div class="cw-name">${esc(W('shareTitle'))}</div><div class="sub">${esc(d.name)}</div></div><button class="round dark" data-close aria-label="${esc(W('close'))}">${ICON.x}</button></div>
   <div class="pop-body">${tabs}${body}</div>`;
 };
-SCREENS.deckshare.popup=true;
+SCREENS.deckshare.popup=true;SCREENS.deckshare.ready=DECKPIC.ready;
 
 (()=>{
   const top=n=>{const s=nav.cur(),t=(s.pops||[]).slice(-1)[0];return t&&t.name===n?t.params:null};

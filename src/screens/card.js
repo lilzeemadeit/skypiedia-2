@@ -33,6 +33,7 @@ SCREENS.card=p=>{
     ${st?`<div class="cw-warn st-${st.key}">${esc(st.tag)} · ${esc(st.why)}</div>`:''}
     ${c.text?`<div class="cw-text">${CTEXT.html(c.text,1)}</div>`:''}${c.trig?`<div class="cw-text">${CTEXT.html(c.trig,1)}</div>`:''}
     ${inDeck(p,c,own?(E.tcgOwnVer(PRICES.P,c.id,own[0])||c.id+'~t'+own[0]):v)}
+    <div class="cw-indeck dark"><b>${esc(W('owYou'))}</b>${OWN.stepper(c.id)}</div>
     ${addBtns(c,own?(E.tcgOwnVer(PRICES.P,c.id,own[0])||c.id+'~t'+own[0]):v,'cw-acts')}
   </div>`;
 };

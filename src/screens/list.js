@@ -19,7 +19,7 @@ SCREENS.list=p=>{
   const chip=t=>`<span class="lib-tag" style="--tc:${esc(t.color)}"><i></i>${esc(t.name)}<button class="ls-untag" data-untag="${esc(t.id)}" aria-label="${esc(W('removeTag',t.name))}">×</button></span>`;
   const mi=(k,w,extra='')=>`<button class="ls-mi" data-lsmenu="${k}"${extra}>${esc(W(w))}</button>`;
   const menuBox=!menu?'':menu==='del'?`<div class="ls-menu sheet"><b>${esc(W('delAsk',l.name))}</b><p class="sub">${esc(W('delWhy'))}</p><div class="lib-foot"><button class="btn accent" data-lsmenu="close">${esc(W('keepIt'))}</button><button class="btn dark ls-danger" data-lsmenu="del-yes">${esc(W('yesDelete'))}</button></div></div>`
-    :`<div class="ls-menu sheet">${mi('rename','mRename')}${mi('tags','mTags')}${mi('pin',l.pinned?'mUnpin':'mPin')}${LIB.size(l)?mi('shop','mShop'):''}${mi('export','mExport')}${menu==='copied'?`<p class="sub ls-msg">${esc(W('mCopied'))}</p>`:''}${mi('dup','mDup')}${mi('arch',l.archived?'restore':'mArchive')}${mi('del','mDelete',' style="color:var(--danger)"')}</div>`;
+    :`<div class="ls-menu sheet">${mi('rename','mRename')}${mi('tags','mTags')}${mi('pin',l.pinned?'mUnpin':'mPin')}${LIB.size(l)?mi('shop','mShop'):''}${LIB.size(l)?mi('todeck','ltToDeck')+mi('own','owMenu')+mi('pic','pcList'):''}${mi('export','mExport')}${menu==='copied'?`<p class="sub ls-msg">${esc(W('mCopied'))}</p>`:''}${mi('dup','mDup')}${mi('arch',l.archived?'restore':'mArchive')}${mi('del','mDelete',' style="color:var(--danger)"')}</div>`;
   const note=k=>(l.cnotes||{})[k]||'';
   const row=k=>{const c=E.BY[E.baseOf(k)],a=E.artLabel(k);
     return `<div class="lib-row dark lib-card ls-row"><button class="ph ls-pic" data-lcard="${esc(k)}" aria-label="${esc(c.name)}"><img loading="lazy" referrerpolicy="no-referrer" src="${cardImg(k)}" alt="" onerror="${NOIMG}"></button><div class="lib-mid"><button class="ls-name" data-lnote="${esc(k)}" aria-label="${esc(W('editNote',c.name))}"><b>${esc(c.name)}</b></button><span class="sub">${esc([c.id,a&&a!=='Regular'?a.toLowerCase():''].filter(Boolean).join(' · '))}</span>${p.noting===k?`<span class="ls-noteedit"><input class="lib-input" id="ls-cnote" value="${esc(note(k))}" placeholder="${esc(W('notePh'))}" maxlength="80" autocomplete="off"><button class="btn accent" data-lnotesave="${esc(k)}">${esc(W('save'))}</button></span>`:note(k)?`<button class="ls-cn" data-lnote="${esc(k)}">✎ ${esc(note(k))}</button>`:''}</div>
@@ -67,6 +67,7 @@ SCREENS.list=p=>{
     const m=d.lsmenu;
     if(m==='open')return nav.update({menu:'list'});
     if(m==='close')return nav.update({menu:null});
+    const pop={todeck:['todeck',{ids:[l.id]}],own:['owned',{id:l.id}],pic:['sendpic',{id:l.id}]}[m];if(pop){nav.update({menu:null});return nav.pop(...pop)}
     if(m==='rename'){nav.update({menu:null});return nav.pop('naming',{of:l.id})}
     if(m==='tags')return nav.update({menu:null,tagging:1,tq:''});
     if(m==='pin'){l.pinned=!l.pinned;store.save();return nav.update({menu:null})}
