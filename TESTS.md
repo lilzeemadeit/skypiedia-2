@@ -317,3 +317,5 @@ Checks in `tests/pieces/comingup.cjs` (phone).
 | Cards leave the row when their set comes out, passed dates hide, and nothing breaks when nothing is left | 2026-12-29 | ✓ |
 | Readable in all six themes, casual and formal, nothing spills off the side | 2026-12-29 | ✓ |
 | All 18 card pictures load and match their names (looked at each) | 2026-12-29 | ✓ |
+| Pre-orders shows the day shops must order EB-07 by, and says none are announced once it has passed; every date is a real day, in order | 2026-12-29 | ✓ |
+| Daily look at Bandai's pages (`tools/bandai_watch.py`): reads everything, a second look says nothing new, a made-up change shows, a page that can't be read is said out loud | 2026-12-29 | ✓ |
