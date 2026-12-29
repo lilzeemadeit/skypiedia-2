@@ -28,8 +28,9 @@ const FROM={
       <div class="qs-res" id="qs-res">${fit.map(([c,k,n])=>`<div class="qs-row"><button class="ph qs-pic" data-qscard="${esc(c.id)}" data-qsfrom="${esc(k)}" aria-label="${esc(c.name)}">${picImg(k)}</button><div class="lib-mid"><b>${esc(c.name)}</b><span class="sub">${esc(`${c.id} · ×${n} ${W('there')}`)}</span></div>${QS.step(t,c.id,k)}</div>`).join('')}</div>`},
   paste(p,t){
     if(p.done)return `${IMPORT.done(p.done)}<div class="lib-foot"><button class="btn dark" data-qspaste="more">${esc(W('pasteMore'))}</button></div>`;
-    return `<p class="sub">${esc(W('pasteHint'))}</p><textarea id="qs-paste" class="dk-text" placeholder="4xOP01-016&#10;4 Nami (OP01-016)&#10;…">${esc(p.txt||'')}</textarea>
-      ${p.err?`<p class="sub dk-err">${esc(W(p.err))}</p>`:''}<button class="btn accent" data-qspaste="add">${esc(W(t.type==='deck'?'importAdd':'importAddList'))}</button>`},
+    if(p.chk)return CHK.html(p,t);
+    return `<div class="qs-from"><button class="dk-link" data-qsset='{"tab":null}'>‹ ${esc(W('icSearch'))}</button></div>${CHK.kept(t)}<p class="sub">${esc(W('pasteHint'))}</p><textarea id="qs-paste" class="dk-text" placeholder="4xOP01-016&#10;4 Nami (OP01-016)&#10;…">${esc(p.txt||'')}</textarea>
+      ${p.err?`<p class="sub dk-err">${esc(W(p.err))}</p>`:''}<button class="btn accent" data-qspaste="add">${esc(W('icNext'))}</button>`},
 };
 (()=>{
   const cur=()=>{const t=(nav.cur().pops||[]).slice(-1)[0];return t&&t.name==='addcards'?t.params:null};
@@ -41,8 +42,6 @@ const FROM={
     if(d.qsall){const s=LIB.byId(d.qsall);if(s)nav.update({did:FROM.addAll(t,s)});return}
     if('qsundo' in d){FROM.undo(t);return nav.update({did:null})}
     if(d.qspaste==='more')return nav.update({done:null,txt:'',err:null});
-    const txt=(document.getElementById('qs-paste')||{}).value||'';if(!txt.trim())return nav.update({txt,err:'pasteFirst'});
-    const r=IMPORT.read(txt);if(IMPORT.empty(r))return nav.update({txt,err:'cantRead'});
-    nav.update({txt:'',err:null,done:IMPORT.add(t,r)});
+    CHK.read((document.getElementById('qs-paste')||{}).value||'',t);
   });
 })();

@@ -15,14 +15,14 @@ const LS={
 SCREENS.list=p=>{
   const l=LIB.byId(p.id);
   if(!l||l.type!=='list')return `<div class="page">${topBar(W('listGone'))}</div>`;
-  const keys=LS.keys(l),grid=GAL.view('list')!=='glist',menu=p.menu;
+  const keys=LS.keys(l),grid=GAL.view('list')!=='glist',menu=p.menu,toBuy=BB.has(l.id)?BB.left([l.id]):0;
   const chip=t=>`<span class="lib-tag" style="--tc:${esc(t.color)}"><i></i>${esc(t.name)}<button class="ls-untag" data-untag="${esc(t.id)}" aria-label="${esc(W('removeTag',t.name))}">×</button></span>`;
   const mi=(k,w,extra='')=>`<button class="ls-mi" data-lsmenu="${k}"${extra}>${esc(W(w))}</button>`;
   const menuBox=!menu?'':menu==='del'?`<div class="ls-menu sheet"><b>${esc(W('delAsk',l.name))}</b><p class="sub">${esc(W('delWhy'))}</p><div class="lib-foot"><button class="btn accent" data-lsmenu="close">${esc(W('keepIt'))}</button><button class="btn dark ls-danger" data-lsmenu="del-yes">${esc(W('yesDelete'))}</button></div></div>`
-    :`<div class="ls-menu sheet">${mi('rename','mRename')}${mi('tags','mTags')}${mi('pin',l.pinned?'mUnpin':'mPin')}${LIB.size(l)?mi('shop','mShop'):''}${LIB.size(l)?mi('todeck','ltToDeck')+mi('own','owMenu')+mi('pic','pcList'):''}${mi('export','mExport')}${menu==='copied'?`<p class="sub ls-msg">${esc(W('mCopied'))}</p>`:''}${mi('dup','mDup')}${mi('arch',l.archived?'restore':'mArchive')}${mi('del','mDelete',' style="color:var(--danger)"')}</div>`;
+    :`<div class="ls-menu sheet">${mi('rename','mRename')}${mi('tags','mTags')}${mi('pin',l.pinned?'mUnpin':'mPin')}${LIB.size(l)?mi('todeck','ltToDeck')+mi('own','owMenu')+mi('pic','pcList'):''}${mi('export','mExport')}${menu==='copied'?`<p class="sub ls-msg">${esc(W('mCopied'))}</p>`:''}${mi('dup','mDup')}${mi('arch',l.archived?'restore':'mArchive')}${mi('del','mDelete',' style="color:var(--danger)"')}</div>`;
   const note=k=>(l.cnotes||{})[k]||'';
   const row=k=>{const c=E.BY[E.baseOf(k)],a=E.artLabel(k);
-    return `<div class="lib-row dark lib-card ls-row"><button class="ph ls-pic" data-lcard="${esc(k)}" aria-label="${esc(c.name)}"><img loading="lazy" referrerpolicy="no-referrer" src="${cardImg(k)}" alt="" onerror="${NOIMG}"></button><div class="lib-mid"><button class="ls-name" data-lnote="${esc(k)}" aria-label="${esc(W('editNote',c.name))}"><b>${esc(c.name)}</b></button><span class="sub">${esc([c.id,a&&a!=='Regular'?a.toLowerCase():''].filter(Boolean).join(' · '))}</span>${p.noting===k?`<span class="ls-noteedit"><input class="lib-input" id="ls-cnote" value="${esc(note(k))}" placeholder="${esc(W('notePh'))}" maxlength="80" autocomplete="off"><button class="btn accent" data-lnotesave="${esc(k)}">${esc(W('save'))}</button></span>`:note(k)?`<button class="ls-cn" data-lnote="${esc(k)}">✎ ${esc(note(k))}</button>`:''}</div>
+    return `<div class="lib-row dark lib-card ls-row"><button class="ph ls-pic" data-lcard="${esc(k)}" aria-label="${esc(c.name)}"><img loading="lazy" referrerpolicy="no-referrer" src="${cardImg(k)}" alt="" onerror="${NOIMG}"></button><div class="lib-mid"><button class="ls-name" data-lnote="${esc(k)}" aria-label="${esc(W('editNote',c.name))}"><b>${esc(c.name)}</b></button><span class="sub">${esc([c.id,a&&a!=='Regular'?a.toLowerCase():''].filter(Boolean).join(' · '))}</span>${p.noting===k?`<span class="ls-noteedit"><input class="lib-input" id="ls-cnote" value="${esc(note(k))}" placeholder="${esc(W('notePh'))}" maxlength="80" autocomplete="off"><button class="btn accent" data-lnotesave="${esc(k)}">${esc(W('save'))}</button></span>`:note(k)?`<button class="ls-cn" data-lnote="${esc(k)}">✎ ${esc(note(k))}</button>`:''}<button class="by-ver" data-pop="version" data-params="${esc(JSON.stringify({for:'own',id:l.id,k}))}">${esc(W('vrChange'))}</button></div>
       <span class="lib-step"><button class="dark" data-lstep="${esc(k)}" data-d="-1" aria-label="${esc(W('oneLess'))}">−</button><b>${l.cards[k]}</b><button class="accent" data-lstep="${esc(k)}" data-d="1" aria-label="${esc(W('oneMore'))}">+</button></span></div>`};
   const tile=k=>cardTile({k,c:E.BY[E.baseOf(k)],n:l.cards[k],attr:`data-lcard="${esc(k)}"`});
   return `<div class="page ls-page"><div class="top"><button class="round dark" data-back aria-label="${esc(W('back'))}">${ICON.back}</button><h1>${esc(l.name)}</h1>${l.archived?`<span class="dk-done-pill">${esc(W('archived'))}</span>`:''}<button class="round dark dk-star${LIB.isFav(l)?' on':''}" data-lsstar aria-pressed="${LIB.isFav(l)}" aria-label="${esc(W('favorite'))}">${LIB.isFav(l)?'★':'☆'}</button><button class="round dark ls-more" data-lsmenu="${menu?'close':'open'}" aria-label="${esc(W('menu'))}" aria-expanded="${!!menu}">⋯</button></div>
@@ -34,6 +34,7 @@ SCREENS.list=p=>{
     ${keys.length?GAL.line(esc(W('sName')),'list'):''}
     ${keys.length?(grid?`<div class="${GAL.cls('list')}">${keys.map(tile).join('')}</div>`:`<div class="lib-col">${keys.map(row).join('')}</div>`):`<p class="sub lib-empty">${esc(W('listEmpty'))}</p>`}
     <button class="btn accent ls-add" data-pop="addcards" data-id="${esc(l.id)}">${ICON.plus}${esc(W('addCards'))}</button>
+    ${keys.length?`<button class="btn dark" data-lsmenu="shop">${esc(W('byShow'))}</button>`:''}${toBuy?`<button class="dk-own dk-tobuy" data-lsmenu="buyview">${esc(W('byToGet',toBuy))} ›</button>`:''}
     <p class="sub">${esc(W('listHint'))}</p></div>`;
 };
 
@@ -71,6 +72,7 @@ SCREENS.list=p=>{
     if(m==='tags')return nav.update({menu:null,tagging:1,tq:''});
     if(m==='pin'){l.pinned=!l.pinned;store.save();return nav.update({menu:null})}
     if(m==='cover'){nav.update({menu:null});return nav.pop('cover',{id:l.id})}
+    if(m==='buyview'){nav.go('bounty');return nav.pop('buylist',{ids:[l.id]})}
     if(m==='shop'){nav.update({menu:null});return BB.open(l.id)}
     if(m==='export'){const txt=l.name+'\n'+LS.text(l);
       if(navigator.share&&matchMedia('(pointer:coarse)').matches)return navigator.share({title:l.name,text:txt}).catch(()=>{});  /* phones: the share sheet */

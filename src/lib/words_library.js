@@ -31,7 +31,7 @@ Object.assign(WORDS,{
   nothingArchived:['nothing archived','Nothing archived'],
   allListsChip:['all lists','All lists'],
   noPkgYet:   ['no packages yet. tag a list with a leader or a color on its page and it shows here.','No packages yet. Tag a list with a leader or color.'],
-  cnBuyHint:  ['add cards one by one, or put up a whole deck and lower what you already have.','Add single cards, or a whole deck, then lower what you already own.'],
+  cnBuyHint:  ['your most wanted cards, and buy lists for what your decks are missing.','Your most wanted cards, and buy lists for what your decks need.'],
   cnBuyGo:    ['open it','Open'],
   findList:   ['find a list or card…','Find a list or card'],
   all:        ['all','All'],

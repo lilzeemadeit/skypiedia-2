@@ -11,7 +11,7 @@ const QS={
   tab(p,t){return p.tab||(t.type==='deck'?'full':'quick')},
   cols(p,t){return p.cols||(t&&t.type==='deck'?E.BY[t.leader].col.split(''):[])},
   /* which cards may come up at all: the filters under the bar, and what this deck or list can hold */
-  keep(p,t){const cols=this.cols(p,t),cost=p.cost||[];return c=>(!t||c.cat!=='Leader')&&!(p.hide||[]).includes(c.cat)&&(p.all||E.legal(c))&&(!cols.length||this.colorOk(c,cols,p.cmode))&&(!cost.length||c.cat!=='Leader'&&cost.includes(Math.min(10,c.cost??-1)))&&(!t||t.type!=='deck'||LIB.fits(t.leader,c.id)&&(!p.fit||!LOCK.out(c,E.BY[t.leader])))},
+  keep(p,t){const cols=this.cols(p,t),cost=p.cost||[];return c=>(!t||t.type!=='deck'||c.cat!=='Leader')&&!(p.hide||[]).includes(c.cat)&&(p.all||E.legal(c))&&(!cols.length||this.colorOk(c,cols,p.cmode))&&(!cost.length||c.cat!=='Leader'&&cost.includes(Math.min(10,c.cost??-1)))&&(!t||t.type!=='deck'||LIB.fits(t.leader,c.id)&&(!p.fit||!LOCK.out(c,E.BY[t.leader])))},
   asked(p){return !!((p.cols||[]).length||(p.cost||[]).length||this.terms(p).length)},
   run(p,t){
     const tags=this.terms(p),cols=this.cols(p,t),cost=p.cost||[],ok=this.keep(p,t);
@@ -31,7 +31,7 @@ const QS={
     return `<div class="qs-ctl">${seg('all','legal','allCards')}${seg('arts','oneArt','allArts')}${this.kinds(p)}</div>`},
   /* card types to tick on and off; p.hide holds the ones taken off */
   _k:false,
-  kindsOf(p){return p.id?['Character','Event','Stage']:['Character','Event','Stage','Leader']},
+  kindsOf(p){const t=p.id&&this.target(p);return t&&t.type==='deck'?['Character','Event','Stage']:['Character','Event','Stage','Leader']},
   kindsSay(p){const ks=this.kindsOf(p),off=ks.filter(k=>(p.hide||[]).includes(k)),on=ks.filter(k=>!off.includes(k));
     return !off.length?W('kinds'):off.length===1?W('kindNo',lc(W('kd'+off[0]))):on.length===1?W('kd'+on[0]):W('kindSome',on.length,ks.length)},
   kinds(p){const off=(p.hide||[]).length;
@@ -82,12 +82,13 @@ const QS={
 SCREENS.addcards=p=>{
   const t=QS.target(p);if(!t)return `<div class="pop-head"><div class="pop-title"><div class="cw-name">${esc(W('listGone'))}</div></div><button class="round dark" data-close aria-label="${esc(W('close'))}">${ICON.x}</button></div>`;
   const tab=QS.tab(p,t);
-  const tabs=[...(t.type==='deck'?[['full','fullSearch'],['quick','quickSearch']]:[['quick','quickSearch'],['full','fullSearch']]),['decks','fromDecks'],['lists','fromLists'],['paste','pasteImport']].filter(x=>t.id!=='bounty'||x[0]!=='decks'&&x[0]!=='lists');
+  const tabs=[...(t.type==='deck'?[['full','fullSearch'],['quick','quickSearch']]:[['quick','quickSearch'],['full','fullSearch']]),['decks','fromDecks'],['lists','fromLists']].filter(x=>t.id!=='bounty'||x[0]!=='decks'&&x[0]!=='lists');
   const quick=`${SB.html(p)}${QS.under(p,t)}
     <div class="lb-cnt" id="sc-n" aria-live="polite">${QS.found(p,QS.run(p,t))}</div>${QS.line(p,t)}
     <div id="qs-res" class="qs-res">${QS.results(p,t)}</div><p class="sub">${esc(W('qsHint'))}</p>`;
   return `<div class="pop-head"><div class="pop-title"><div class="cw-name">${esc(W('addCardsTo',t.name))}</div><div class="sub" id="qs-count">${esc(QS.count(t))}</div></div><button class="round dark" data-close aria-label="${esc(W('close'))}">${ICON.x}</button></div>
   <div class="qs-tabs">${tabs.map(([k,w])=>`<button class="chip${tab===k?' on':''}" data-qsset='${esc(JSON.stringify({tab:k}))}'>${esc(W(w))}</button>`).join('')}${tab==='quick'||tab==='full'?SC.moreLink():''}</div>
+  ${tab==='quick'||tab==='full'?`<button class="ic-link" data-qsset='{"tab":"paste"}'><span>${esc(W('icPaste'))}</span><i>›</i></button>`:''}
   <div class="pop-body">${t.type==='deck'?LHEAD.html(t,'add'):''}${tab==='quick'?quick:tab==='full'?QS.full(p,t):tab==='paste'?FROM.paste(p,t):FROM.html(p,t,tab)}</div>
   <div class="lib-foot"><button class="btn accent" data-close>${esc(W('done'))}</button></div>`;
 };
