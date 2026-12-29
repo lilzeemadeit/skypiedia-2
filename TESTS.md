@@ -4,6 +4,8 @@ Run every check after each change: `sh tests/run-all.sh` (build, plain checks, e
 The checks themselves live in `tests/checks.mjs` and `tests/browser.cjs`; this file is the human-readable record.
 
 ## Latest full run
+2026-12-29 (leader deck rules + price links under search pictures, test version only, NOT live): ALL CHECKS PASS — 130/130 plain checks, 1,051/1,051 engine-vs-v1, safety, 1,312/1,312 browser (656 phone + 656 desktop), 163/163 piece checks.
+
 2026-12-29 (new search + home extras + themes + missing arts together, test version only, NOT live): ALL CHECKS PASS — 125/125 plain checks, 1,051/1,051 engine-vs-v1, safety, 1,306/1,306 browser (653 phone + 653 desktop), 117/117 piece checks.
 
 2026-12-29 (missing arts, on a branch, NOT live, waiting on Z): ALL CHECKS PASS — 120/120 plain checks, 1,051/1,051 engine-vs-v1, safety, 1,306/1,306 browser (653 phone + 653 desktop).
@@ -270,7 +272,7 @@ Last full run 2026-12-28 with own stamps: 71/71 plain, 1,051/1,051 engine, safet
 | Cost, power from / to, counter, leader life, colors (any / all / only), kind, attribute, rarity, set, banned / rotated out / pair ban | 2026-12-28 | ✓ both |
 | A set or rarity shows only those printings | 2026-12-28 | ✓ both |
 | Refresh keeps it open; ×, back and "show" all keep the picks; clear leaves the pop-up open | 2026-12-28 | ✓ both |
-| Block number (Z, 2026-12-28): pick one or several, blocks 1 to 5 and x; numbers follow Bandai's list (40 block X, 15 older cards that count as block 4); block 1 switches to all; "block 3" can be typed too; refresh keeps it | 2026-12-28 | ✓ both |
+| Block number (Z, 2026-12-28): pick one or several, blocks 1 to 5 and x; numbers follow Bandai's list (41 block X: the 40 listed plus EB04-061, reprinted as X in OP-17; 15 older cards that count as block 4); block 1 switches to all; "block 3" can be typed too; refresh keeps it | 2026-12-28 | ✓ both |
 
 Last full run 2026-12-28 with more filters: 82/82 plain, 1,051/1,051 engine, safety, 573/573 phone + 573/573 desktop.
 
@@ -325,6 +327,7 @@ Checks: `tests/pieces/search.cjs`, plus the older search checks in `tests/browse
 | Sort is plain text above the cards, apart from the filters; the size buttons beside it switch two / three / four across or a list, and each place remembers its own | 2026-12-29 | ✓ |
 | Three across is the start for browsing and decks; a list is the start only when adding to a list; every filter is there in every view | 2026-12-29 | ✓ |
 | Leaders that limit their own deck (OP12-001, OP13-079, P-117, ST37-001): adding cards only offers what they may hold, and the deck names any card that breaks the rule | 2026-12-29 | ✓ |
+| Every price under a search picture is a link to that exact version on TCGplayer ("from" opens the cheapest one); tapping it doesn't open the card | 2026-12-29 | ✓ |
 | Every word in the search pieces is easy to read in all six themes with glass, solid and picture pop-ups | 2026-12-29 | ✓ |
 
 Older checks changed with the design (same strength): cost on the search page is a drop-down; suggestions come in groups; the "nami" count now checks whole-word starts in names, types and text; pick a leader uses the shared bar; "more filters" is "advanced".
@@ -339,3 +342,14 @@ Checks in `tests/pieces/comingup.cjs` (phone).
 | Cards leave the row when their set comes out, passed dates hide, and nothing breaks when nothing is left | 2026-12-29 | ✓ |
 | Readable in all six themes, casual and formal, nothing spills off the side | 2026-12-29 | ✓ |
 | All 18 card pictures load and match their names (looked at each) | 2026-12-29 | ✓ |
+| Pre-orders shows the day shops must order EB-07 by, and says none are announced once it has passed; every date is a real day, in order | 2026-12-29 | ✓ |
+| Daily look at Bandai's pages (`tools/bandai_watch.py`): reads everything, a second look says nothing new, a made-up change shows, a page that can't be read is said out loud | 2026-12-29 | ✓ |
+
+
+### Bandai's card rules (2026-12-29, test version; compared with Bandai's own pages)
+| Check | Last run | Result |
+|---|---|---|
+| Block X list, block 4 list, 6 bans, 5 banned pairs, and every card and version match Bandai's site | 2026-12-29 | ✓ |
+| EB04-061 counts as block X (its OP-17 printing says X) | 2026-12-29 | ✓ |
+| Rotation goes by the date: block 2 leaves on April 1, 2027, then one block every April 1; block X stays | 2026-12-29 | ✓ |
+| The 9 corrected cards Bandai's own list still shows the old way (tools/corrections.json) show the corrected words | 2026-12-29 | ✓ |

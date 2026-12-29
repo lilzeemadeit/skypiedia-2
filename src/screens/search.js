@@ -20,9 +20,10 @@ const SC={
   turn(ts,i){return ts.map((t,j)=>j===i?{...t,op:i?TERMS.OPS[(TERMS.OPS.indexOf(t.op)+1)%3]:'and'}:t)},
   /* one entry per picture shown: [card, art key] */
   tiles(p){const res=QS.run(p,null);if(!res)return res;const ts=QS.terms(p),vs=c=>QS.vers(ts,c);return res.flatMap(c=>p.arts?vs(c).map(v=>[c,v[0]]):[[c,vs(c)[0][0]]])},
-  tile(p,[c,k]){const n=c.ver.length,own=(PRICES.of(k)||{}).m,low=k===c.ver[0][0]?PRICES.cheapest(c.id):null;
-    const sub=p.arts?[c.id,own!=null?money(own):'']:[low!=null?W('fromPrice',money(low)):k!==c.ver[0][0]&&own!=null?money(own):c.id,n>1?W('nArts',n):''];
-    return `<button class="sc-tile" data-scart="${esc(k)}"><span class="ph">${picImg(k)}${statusTag(c)}</span><b>${esc(c.name)}</b><span class="sub">${sub.filter(Boolean).map(x=>`<i>${esc(x)}</i>`).join(' · ')}</span></button>`},
+  /* only the picture is a button: the price under it is its own link to that exact version */
+  tile(p,[c,k]){const n=c.ver.length,q=PRICES.of(k)||{},own=q.m,low=k===c.ver[0][0]?PRICES.all(c.id).find(x=>x[2]!=null):null;
+    const sub=p.arts?[esc(c.id),px(q.pid,own)]:[low?esc(W('fromPrice','~')).replace('~',()=>px(low[0],low[2])):k!==c.ver[0][0]&&own!=null?px(q.pid,own):esc(c.id),n>1?esc(W('nArts',n)):''];
+    return `<div class="sc-tile" data-scart="${esc(k)}"><button class="ph" aria-label="${esc(c.name)}">${picImg(k)}${statusTag(c)}</button><b>${esc(c.name)}</b><span class="sub">${sub.filter(Boolean).map(x=>`<i>${x}</i>`).join(' · ')}</span></div>`},
   count(p,ts,plain){if(!ts)return '';const cards=new Set(ts.map(t=>t[0].id)).size;
     const bits=[W('nCards',cards),p.arts&&ts.length!==cards?W('nArts',ts.length):'',...SC.colors(p),(p.cost||[]).length?W('costN',[...p.cost].sort((a,b)=>a-b).map(n=>n===10?'10+':n).join(', ')):'',(p.hide||[]).length?lc(QS.kindsSay(p)):'',plain?'':TERMS.says(QS.terms(p))];
     return esc(bits.filter(Boolean).join(' · '))+(plain?'':` · <button class="lb-clear" data-scclear>${esc(W('clear'))}</button>`)},

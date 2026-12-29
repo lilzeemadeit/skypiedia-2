@@ -13,6 +13,18 @@ def plabel(pid):
 by=collections.defaultdict(list)
 for f in sorted(glob.glob(R+'cards/*/*.json')):
     d=json.load(open(f)); base=re.sub(r'_[pr]\d+$','',d['id']); by[base].append(d)
+# Bandai's corrections (tools/corrections.json); one whose old words are gone and whose new words aren't there needs a person
+for cid,field,old,new,src in json.load(open(os.path.join(ROOT,'tools','corrections.json'),encoding='utf-8'))['fixes']:
+    done=False
+    for d in by.get(cid,[]):
+        v=d.get(field)
+        if field=='types':
+            v=v or []
+            if old in v: d[field]=[y for y in (new if x==old else x for x in v) if y]
+            done|=old not in d[field] and (not new or new in d[field])
+        else:
+            d[field]=(v or '').replace(old,new); done|=new in d[field]
+    if not done: print(f'::warning::Correction no longer fits {cid} ({field}); check {src}')
 CL={'Red':'R','Blue':'B','Green':'G','Purple':'P','Yellow':'Y','Black':'K'}
 CT={'Leader':'Leader','Character':'Character','Event':'Event','Stage':'Stage'}
 KW=['Rush','Blocker','Banish','Double Attack','Unblockable']
