@@ -313,4 +313,4 @@ Checks in `tests/pieces/comingup.cjs` (phone).
 | Dates: next four on home; month calendar, days, kinds, months; every date opens its own page; back and × close only it | 2026-12-29 | ✓ |
 | Cards leave the row when their set comes out, passed dates hide, and nothing breaks when nothing is left | 2026-12-29 | ✓ |
 | Readable in all six themes, casual and formal, nothing spills off the side | 2026-12-29 | ✓ |
-| Card pictures load from the picture address | — | not checked yet (address blocked where it was built) |
+| All 18 card pictures load and match their names (looked at each) | 2026-12-29 | ✓ |
