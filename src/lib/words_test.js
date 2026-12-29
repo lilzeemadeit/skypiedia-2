@@ -1,6 +1,7 @@
 /* Words only the test version shows: [casual, formal], same format as words.js. */
 Object.assign(WORDS,{
   tvTag:  ['test version','Test version'],
+  tvYou:  ['account','Account'],
   tvTitle:['this is the test version','This is the test version'],
   tvSub:  ['it started with a copy of your decks and lists. try anything, the real ones never change.','It started with a copy of your decks and lists. Changes here never reach the real ones.'],
   tvFresh:['copy my real decks again','Copy my real decks again'],

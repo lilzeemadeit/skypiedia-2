@@ -95,5 +95,17 @@ module.exports=async({open,check})=>{
   await p.keyboard.press('Escape');await p.click('.qs-fit');await w();check('"hide cards that can\'t work with your leader" takes just those out',!(await p.$('.qs-tile.locked'))&&(await n())<all&&(await p.isChecked('#qs-fit')));
   await p.reload();await w(300);check('refresh keeps it on',await p.isChecked('#qs-fit'));await p.click('.qs-fit');await w();check('tapping it again brings them back',(await n())===all);
   await opens('list','l1');check('lists have no leader, so they don\'t show it',!(await p.$('.qs-fit')));
+  /* ---- easy to read whatever the pop-ups are made of ---- */
+  const looks=[{look:'glass'},{look:'glass',clear:20},{look:'glass',tint:'#ffffff'},{look:'solid',tint:'#103e54'},{look:'photo'}],hard=[];let seen=0;
+  const wear=t=>p.evaluate(t=>{const s=store.get();s.themes={cur:'tt',mine:[{...JSON.parse(JSON.stringify(THEME.READY[t.i])),ready:false,id:'tt',...t.l}]};store.save();THEME.apply()},t);
+  const look_=async(what,i,l)=>{for(const x of await p.evaluate(()=>READABLE()))hard.push(`${await p.evaluate(i=>THEME.READY[i].name,i)} ${JSON.stringify(l)} ${what}: ${x}`);seen++};
+  for(let i=0;i<6;i++)for(const l of looks){await wear({i,l});
+    await p.evaluate(d=>{nav.go('deck',{id:d});nav.pop('addcards',{id:d,q:'"if your leader"',arts:0})},deck);await w(60);await look_('add to a deck',i,l);
+    await p.click('[data-qskinds]');await w(40);await look_('card types',i,l);await p.keyboard.press('Escape');
+    await p.locator(q).last().fill('');await p.locator(q).last().fill('thr');await w(200);if(await open_())await look_('drop-down',i,l);else hard.push('the drop-down did not open');await p.keyboard.press('Escape');
+    await p.evaluate(()=>{nav.go('list',{id:'l1'});nav.pop('addcards',{id:'l1',q:'nami'})});await w(60);await look_('add to a list',i,l);
+    await p.evaluate(()=>{nav.go('search',{q:'red blocker'});nav.pop('filters',{})});await w(60);await look_('advanced',i,l);
+    await p.evaluate(()=>nav.go('pickleader',{}));await w(60);await look_('pick a leader',i,l)}
+  check('every word in the search pieces is easy to read in all six themes with glass, solid and picture pop-ups',seen===180&&!hard.length,seen+' looked at, '+hard.length+' hard: '+[...new Set(hard)].slice(0,12).join(' | '));
   check('nothing is wider than the screen',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
 };

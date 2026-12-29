@@ -7,7 +7,7 @@
 html{background:var(--bgc)}
 body{font-family:Inter,system-ui,-apple-system,sans-serif;color:var(--t);-webkit-font-smoothing:antialiased;min-height:100vh}
 body::before,body::after{content:'';position:fixed;left:0;right:0;top:0;height:100vh;height:100lvh;z-index:-1;pointer-events:none}
-body::before{background:var(--photo) var(--pos,50% 50%)/cover no-repeat;transform:scale(var(--zoom,1));transform-origin:var(--pos,50% 50%);z-index:-2}
+body::before{background:linear-gradient(rgb(0 0 0/var(--dim,0)),rgb(0 0 0/var(--dim,0))),var(--photo) var(--pos,50% 50%)/cover no-repeat;transform:scale(var(--zoom,1));transform-origin:var(--pos,50% 50%);z-index:-2}
 body::after{background:var(--wash)}
 /* home: only the title sits on the picture, so only the top is washed and the photo shows through */
 body.at-home::after{background:linear-gradient(var(--wash) 0,var(--wash) 90px,var(--wash0) 220px)}
@@ -46,7 +46,7 @@ a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;border:0;
 /* pop-ups */
 .sheet{background:var(--sheet);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 body.has-pop{overflow:hidden}
-.pop-layer{position:fixed;inset:0;background:rgba(20,18,26,.35);display:flex;align-items:flex-end;justify-content:center}
+.pop-layer{position:fixed;inset:0;background:var(--dimmer);display:flex;align-items:flex-end;justify-content:center}
 .pop-sheet{width:100%;max-width:640px;height:calc(100% - 54px);border-radius:28px 28px 0 0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 18px 28px;display:flex;flex-direction:column;gap:12px}
 @media (min-width:900px){.pop-layer{align-items:center}.pop-sheet{height:auto;max-height:calc(100% - 80px);border-radius:28px}}
 .pop-head{display:flex;align-items:center;gap:10px}.pop-title{flex:1;min-width:0}.pop-body{display:flex;flex-direction:column;gap:10px}
@@ -433,7 +433,9 @@ body.has-pop{overflow:hidden}
 .dk-img{--t:#1d1b22;--i:29 27 34;--sub:#6e6a75}
 :is(.pop-layer[data-pop-name="zoom"],.pop-layer[data-pop-name="leadercard"]){--t:#fff;--i:255 255 255}
 /* pop-up look "photo": your background shows in pop-ups too */
-[data-look="photo"] .pop-sheet{background:linear-gradient(var(--sheet),var(--sheet)),var(--photo) var(--pos,50% 50%)/cover}
+[data-look="photo"] :is(.pop-sheet,.pop-look){background:linear-gradient(var(--sheet),var(--sheet)),var(--pop-photo) var(--pop-pos,50% 50%)/cover}
+/* inside pop-ups everything uses the pop-up's own colors (its tint, and writing that goes with it) */
+:is(.pop-layer:not([data-pop-name="zoom"],[data-pop-name="leadercard"]) .pop-sheet,.pop-look){--g-t:var(--q-t);--g-i:var(--q-i);--g-o:var(--q-o);--g-s:var(--q-s);--g-a:var(--q-a);--a-t:var(--qa-t);--a-i:var(--qa-i);--a-o:var(--qa-o);--a-s:var(--qa-s);--accent:var(--q-accent);--dark:var(--q-dark);--menu:var(--q-menu);--danger:var(--q-danger);--caution:var(--q-caution);--wanted:var(--q-wanted)}
 /* account + themes */
 .th-label{font-size:13px;font-weight:700;color:var(--sub);margin:6px 2px -4px}
 .ac-me{display:flex;align-items:center;gap:12px}.ac-me svg{width:22px;height:22px;flex:none}.ac-me b{font-size:17px}.ac-me .sub{display:block;margin-top:2px;line-height:1.35}

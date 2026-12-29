@@ -35,7 +35,7 @@ const SYNC={
       /* you may have changed something while that was on its way: that stays, and goes up next */
       const now=SYNC.mine(),next=MERGE.three(mine,now,all,'mine'),photos={...(b&&b.photos)},had=((now.themes||{}).mine||[]);
       /* a theme's photo that was picked on another device: fetch it, never send this device's old one (-1) */
-      ((next.themes||{}).mine||[]).forEach(t=>{const o=had.find(x=>x.id===t.id);if(t.photo&&(!o||o.photo!==t.photo))photos[t.id]=-1});
+      const hadPics=had.flatMap(THEME.pics);((next.themes||{}).mine||[]).flatMap(THEME.pics).forEach(t=>{const o=hadPics.find(x=>x.id===t.id);if(!o||o.photo!==t.photo)photos[t.id]=-1});
       SYNC.keep({user:uid,v,data:all,photos});
       if(!MERGE.same(now,next))SYNC.put(next);if(!MERGE.same(next,all))SYNC._more=true;
       return}
@@ -46,8 +46,8 @@ const SYNC={
     if(!typing())return nav.redraw();document.addEventListener('focusout',()=>setTimeout(()=>{if(!typing())nav.redraw()},50),{once:true})},
   /* theme photos: up when you pick one here, down when it was picked on another device */
   async photos(){
-    const b=SYNC.base();if(!b)return;const uid=b.user,me='user_id=eq.'+uid,done={...b.photos},ts=THEME.mine().filter(t=>t.photo);let got=0;
-    for(const t of ts){if(done[t.id]===t.photo)continue;const here=THEME.photo(t),[c]=await SYNC.db(`photos?select=stamp&${me}&theme=eq.${t.id}`);
+    const b=SYNC.base();if(!b)return;const uid=b.user,me='user_id=eq.'+uid,done={...b.photos},ts=THEME.mine().flatMap(THEME.pics);let got=0;
+    for(const t of ts){if(done[t.id]===t.photo)continue;const here=THEME.here(t.id),[c]=await SYNC.db(`photos?select=stamp&${me}&theme=eq.${t.id}`);
       if(c&&c.stamp===t.photo){const [r]=await SYNC.db(`photos?select=data&${me}&theme=eq.${t.id}`);if(r&&PHOTO.keep(t.id,r.data)){done[t.id]=t.photo;got=1}}
       else if(here&&done[t.id]!==-1){await SYNC.db('photos?on_conflict=user_id,theme',{method:'POST',prefer:'resolution=merge-duplicates,return=minimal',body:{user_id:uid,theme:t.id,stamp:t.photo,data:here}});done[t.id]=t.photo}}
     for(const id of Object.keys(done))if(!ts.some(t=>t.id===id)){await SYNC.db(`photos?${me}&theme=eq.${id}`,{method:'DELETE',body:{},prefer:'return=minimal'});delete done[id]}
@@ -56,8 +56,8 @@ const SYNC={
   settle(mix){if(!mix){localStorage.setItem(CONFIG.keys.before,localStorage.getItem(CONFIG.keys.state)||'{}');MERGE.into(store.get(),{});store.write()}
     localStorage.removeItem(CONFIG.keys.synced);THEME.apply();SYNC.run()},
   /* everything here is also in the account */
-  safe(){const b=SYNC.base();return !!b&&b.user===AUTH.uid()&&MERGE.same(b.data,SYNC.mine())&&THEME.mine().every(t=>!t.photo||(b.photos||{})[t.id]===t.photo)},
+  safe(){const b=SYNC.base();return !!b&&b.user===AUTH.uid()&&MERGE.same(b.data,SYNC.mine())&&THEME.mine().flatMap(THEME.pics).every(t=>(b.photos||{})[t.id]===t.photo)},
   /* signed out and "take them off this device": only ever after safe() */
-  empty(){THEME.mine().forEach(t=>localStorage.removeItem(CONFIG.keys.photo+t.id));MERGE.into(store.get(),{});localStorage.removeItem(CONFIG.keys.state);localStorage.removeItem(CONFIG.keys.synced);THEME.apply()},
+  empty(){THEME.mine().forEach(t=>THEME._drop(t.id));MERGE.into(store.get(),{});localStorage.removeItem(CONFIG.keys.state);localStorage.removeItem(CONFIG.keys.synced);THEME.apply()},
   start(){SYNC.run();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'||SYNC._wait)SYNC.run()});addEventListener('online',()=>SYNC.run())},
 };

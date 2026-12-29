@@ -4,6 +4,11 @@ Run every check after each change: `sh tests/run-all.sh` (build, plain checks, e
 The checks themselves live in `tests/checks.mjs` and `tests/browser.cjs`; this file is the human-readable record.
 
 ## Latest full run
+2026-12-29 (new search + home extras + themes + missing arts together, test version only, NOT live): ALL CHECKS PASS — 125/125 plain checks, 1,051/1,051 engine-vs-v1, safety, 1,306/1,306 browser (653 phone + 653 desktop), 117/117 piece checks.
+
+2026-12-29 (missing arts, on a branch, NOT live, waiting on Z): ALL CHECKS PASS — 120/120 plain checks, 1,051/1,051 engine-vs-v1, safety, 1,306/1,306 browser (653 phone + 653 desktop).
+New: Kaya OP03-044 shows all 6 pictures in "all arts", tapping one opens that picture, back keeps the results; extra arts are real cards, never repeat, never become a card's main picture, and stay a small picked group (`tools/arts.py`).
+
 2026-12-28 (add cards: full search, from decks, from lists, paste / import): ALL CHECKS PASS — 56/56 plain checks, 1,051/1,051 engine-vs-v1, safety, 966/966 browser (483 phone + 483 desktop, run side by side).
 
 Re-run every line after each change. Sizes: **phone 390×844**, **desktop 1440×900**.
@@ -319,5 +324,17 @@ Checks: `tests/pieces/search.cjs`, plus the older search checks in `tests/browse
 | Card types: untick any kind to hide it, tick to bring it back; decks browse everything at once; refresh keeps it | 2026-12-29 | ✓ |
 | Sort is plain text above the cards, apart from the filters; the size buttons beside it switch two / three / four across or a list, and each place remembers its own | 2026-12-29 | ✓ |
 | Three across is the start for browsing and decks; a list is the start only when adding to a list; every filter is there in every view | 2026-12-29 | ✓ |
+| Every word in the search pieces is easy to read in all six themes with glass, solid and picture pop-ups | 2026-12-29 | ✓ |
 
 Older checks changed with the design (same strength): cost on the search page is a drop-down; suggestions come in groups; the "nami" count now checks whole-word starts in names, types and text; pick a leader uses the shared bar; "more filters" is "advanced".
+
+### Extras on home: new cards + dates (built 2026-12-29 for the test version, waiting on Z's OK)
+Checks in `tests/pieces/comingup.cjs` (phone).
+| Check | Last run | Result |
+|---|---|---|
+| Both off on a fresh home; one line in the theme editor holds both switches; each works alone; off again brings back the simple home; refresh keeps them | 2026-12-29 | ✓ |
+| New cards row: tap shows the card big, arrows, refresh, back, × and tapping it; the row stays where you left it; a missing picture shows the card's name | 2026-12-29 | ✓ |
+| Dates: next four on home; month calendar, days, kinds, months; every date opens its own page; back and × close only it | 2026-12-29 | ✓ |
+| Cards leave the row when their set comes out, passed dates hide, and nothing breaks when nothing is left | 2026-12-29 | ✓ |
+| Readable in all six themes, casual and formal, nothing spills off the side | 2026-12-29 | ✓ |
+| All 18 card pictures load and match their names (looked at each) | 2026-12-29 | ✓ |

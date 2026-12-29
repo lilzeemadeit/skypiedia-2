@@ -8,7 +8,7 @@ node tests/pieces.cjs
 git fetch -q origin main
 W=$(mktemp -d); trap 'git worktree remove --force "$W" 2>/dev/null' EXIT
 git worktree add -q --detach "$W" origin/main
-mkdir -p "$W/test"; cp test/index.html test/version.json "$W/test/"
+mkdir -p "$W/test"; cp test/index.html test/version.json test/arts.json "$W/test/"
 cd "$W"; git add -f test
 [ -z "$(git diff --cached --name-only | grep -v '^test/')" ] || { echo "something outside test/ would change; stopped"; exit 1; }
 git diff --cached --quiet && { echo "already up to date"; exit 0; }

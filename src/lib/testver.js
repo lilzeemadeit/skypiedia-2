@@ -7,7 +7,7 @@ const TESTV={
   copy(){const real=localStorage.getItem(REALKEYS.state);let s={};try{s=JSON.parse(real)||{}}catch(e){}
     for(const k of Object.keys(localStorage))if(k.startsWith(CONFIG.keys.photo))localStorage.removeItem(k);
     localStorage.setItem(CONFIG.keys.state,JSON.stringify(s));store._s=null;
-    for(const t of (s.themes||{}).mine||[]){const ph=localStorage.getItem(REALKEYS.photo+t.id);if(ph)PHOTO.keep(t.id,ph)}},
+    for(const t of (s.themes||{}).mine||[])for(const x of THEME.pics(t)){const ph=localStorage.getItem(REALKEYS.photo+x.id);if(ph)PHOTO.keep(x.id,ph)}},
   /* the top card on the account page, in place of signing in */
   card(p){const b=(k,w,c)=>`<button class="btn ${c}" data-testv="${k}">${esc(W(w))}</button>`;
     return `<div class="card dark ac-card"><div class="ac-me">${ICON.user}<span><b>${esc(W('tvTitle'))}</b><span class="sub">${esc(W('tvSub'))}</span></span></div>

@@ -68,6 +68,8 @@ const nav={
     document.body.classList.toggle('at-home',st.name==='home');
     app.querySelectorAll('.pop-sheet').forEach((x,i)=>{if(keep[i])x.scrollTop=keep[i]});
     window.scrollTo(0,y);
+    /* a screen or pop-up that has to draw on itself once it's on the page (e.g. the color dropper's picture) */
+    [draw,...st.pops.map(p=>SCREENS[p.name])].forEach(d=>d&&d.ready&&d.ready());
   },
   start(){
     let st=this.state();
