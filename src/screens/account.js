@@ -30,6 +30,7 @@ SCREENS.account=p=>{
     ${row('accent','thAccent',`${dot(t.accent)}${esc(W(COLOR.word(t.accent)))}`,accent)}
     ${row('hl','thHl',t.hl.map(dot).join('')+'<i class="th-dot no"></i>',hl)}
     ${row('look','thLook',esc(W(t.panel==='light'?'lkLight':'lkDark')+' '+W(look[t.look]).toLowerCase()),()=>seg('look',t.look,Object.entries(look))+seg('panel',t.panel,[['dark','lkDark'],['light','lkLight']])+`<p class="th-tip"><button data-pop="card" data-id="OP01-001">${esc(W('lkSee'))} ›</button></p>`)}
+    ${plugged(THEME_ROWS).map(x=>row(x.k,x.label,x.val(t),()=>x.draw(t,p))).join('')}
     ${row('word','thWord',esc(W(t.word==='formal'?'wdFormal':'wdCasual')),()=>seg('word',t.word,[['casual','wdCasual'],['formal','wdFormal']]))}
     ${p.del&&!t.ready?`<div class="th-foot"><span>${esc(W('thDelAsk',t.name))}</span><button class="ls-danger" data-thdelyes>${esc(W('thDelYes'))}</button><button data-thdel="">${esc(W('thDelNo'))}</button></div>`
       :t.ready?'':`<div class="th-foot"><button data-thnew="copy">${esc(W('thCopy'))}</button><button class="ls-danger" data-thdel="1">${esc(W('thDel'))}</button></div>`}

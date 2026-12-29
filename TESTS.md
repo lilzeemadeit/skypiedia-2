@@ -303,3 +303,14 @@ Last full run 2026-12-28 with the big leader card: 114/114 plain, 1,051/1,051 en
 | New set, new set line (PEB-01), new type and new rarity reach search and filters with no edits | plain | ✓ |
 | Every set is in exactly one group of the set filter; a set the release order doesn't know counts as newest | plain | ✓ |
 | The updater adds missing cards and writes down the day; does nothing when nothing is new; stops and restores if a card is missing from the source | run by hand on old / same / broken data | ✓ |
+
+### Extras on home: new cards + dates (built 2026-12-29 for the test version, waiting on Z's OK)
+Checks in `tests/pieces/comingup.cjs` (phone).
+| Check | Last run | Result |
+|---|---|---|
+| Both off on a fresh home; one line in the theme editor holds both switches; each works alone; off again brings back the simple home; refresh keeps them | 2026-12-29 | ✓ |
+| New cards row: tap shows the card big, arrows, refresh, back, × and tapping it; the row stays where you left it; a missing picture shows the card's name | 2026-12-29 | ✓ |
+| Dates: next four on home; month calendar, days, kinds, months; every date opens its own page; back and × close only it | 2026-12-29 | ✓ |
+| Cards leave the row when their set comes out, passed dates hide, and nothing breaks when nothing is left | 2026-12-29 | ✓ |
+| Readable in all six themes, casual and formal, nothing spills off the side | 2026-12-29 | ✓ |
+| Card pictures load from the picture address | — | not checked yet (address blocked where it was built) |
