@@ -7,7 +7,7 @@ SRC = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(SRC)
 r = lambda f: open(os.path.join(SRC, f), encoding='utf-8').read()
 # shared helpers in src/lib/*.js, then one file per screen (src/screens/*.js), then start-up runs
-SCRIPTS = ['config.js', 'engine.js', 'app.js'] + sorted(os.path.relpath(f, SRC) for f in glob.glob(os.path.join(SRC, 'lib', '*.js'))) + sorted(os.path.relpath(f, SRC) for f in glob.glob(os.path.join(SRC, 'screens', '*.js')))
+SCRIPTS = ['config.js', 'engine.js', 'app.js', 'lib/plugs.js'] + sorted(os.path.relpath(f, SRC) for f in glob.glob(os.path.join(SRC, 'lib', '*.js')) if not f.endswith('plugs.js')) + sorted(os.path.relpath(f, SRC) for f in glob.glob(os.path.join(SRC, 'screens', '*.js')))
 # style.css first, then one file per piece (src/styles/*.css)
 STYLES = ['style.css'] + sorted(os.path.relpath(f, SRC) for f in glob.glob(os.path.join(SRC, 'styles', '*.css')))
 css = '\n'.join(r(f) for f in STYLES)

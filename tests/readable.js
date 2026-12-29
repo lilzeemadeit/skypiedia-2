@@ -22,7 +22,7 @@ window.READABLE=()=>{
       if(c.backgroundImage!=='none')img=true;
       if(b[3]>=1&&op===1)break}
     if(off||img)continue;
-    const base=onPhoto?T.tones:(home&&!tops.length?(el.closest('.home-top')?T.page:T.tones):T.page);let low=99;
+    const base=onPhoto?T.popTones:(home&&!tops.length?(el.closest('.home-top')?T.page:T.tones):T.page);let low=99;
     for(const x of base){let bg=hex(x);for(const l of [...layers].reverse())bg=over(l.b,bg);
       const c=parse(cs.color);c[3]*=op;const fg=over(c,bg),a=lum(fg),b=lum(bg);low=Math.min(low,(Math.max(a,b)+.05)/(Math.min(a,b)+.05))}
     const px=parseFloat(cs.fontSize),big=px>=24||(px>=18.6&&+cs.fontWeight>=700);

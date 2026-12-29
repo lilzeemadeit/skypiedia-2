@@ -1,0 +1,39 @@
+/* the theme page: one sideways row, the pop-up look with its live sample, the color picker, the dropper, themes for everyone */
+.th-strip{display:flex;gap:10px;overflow-x:auto;margin:0 -18px;padding:4px 18px 6px;scrollbar-width:none}.th-strip::-webkit-scrollbar{display:none}
+.th-strip .th-tile{width:78px;flex:none;position:relative}.th-strip .th-pic{height:106px}
+.th-tile[data-badge]::before{content:attr(data-badge);position:absolute;z-index:1;top:6px;left:6px;padding:3px 7px;border-radius:999px;background:var(--pill);color:var(--g-t);font-size:12px;font-weight:700}
+.th-h3{font-size:14px;margin-top:2px}.th-in .sub{font-size:13px}
+.th-sl{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:700}.th-sl .sub{display:flex;justify-content:space-between;font-weight:500}
+.th-sl input,#cp-hue{height:30px;margin:0}
+.th-match{background:linear-gradient(135deg,var(--accent) 50%,var(--pill) 50%);color:var(--g-t);font-weight:800;font-size:0}
+.th-in .th-col{width:38px;height:38px}
+.cp-two{display:flex;gap:8px;flex-wrap:wrap}.cp-two .btn{flex:1 1 130px;font-size:14px}
+/* the sample: your page, dimmed the way a pop-up dims it, with a small pop-up on top */
+.th-samp{position:relative;height:232px;border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px rgb(var(--i)/.3);isolation:isolate}
+.th-sbg{position:absolute;inset:0;background:linear-gradient(var(--wash),var(--wash)),linear-gradient(rgb(0 0 0/var(--dim,0)),rgb(0 0 0/var(--dim,0))),var(--photo) var(--pos,50% 50%)/cover}
+.th-sdeck{position:absolute;left:14px;top:9px;color:var(--p-t);font:700 15px Inter,sans-serif}.th-sdeck::before{content:attr(data-w)}.th-sdim{position:absolute;inset:0;background:var(--dimmer)}
+.pop-look{position:absolute;left:0;right:0;top:40px;bottom:0;border-radius:18px 18px 0 0;padding:14px;display:flex;flex-direction:column;gap:9px;font-size:16px}
+.th-srow{display:flex;align-items:center;gap:10px;padding:7px 9px;border-radius:13px;font-size:14px}.th-srow>i{width:30px;height:42px;border-radius:5px;background:var(--ph);flex:none}.th-srow>span:nth-child(2){flex:1;display:flex;flex-direction:column}
+.th-srow .accent{padding:7px 13px;border-radius:999px;font-weight:700}
+.th-pics{display:flex;gap:10px}.th-pics>*{position:relative;flex:1 1 0;min-width:0;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;background:none;color:var(--t);font-size:13px;font-weight:600;text-align:center;cursor:pointer}
+.th-pics i{display:flex;align-items:center;justify-content:center;width:100%;height:84px;border-radius:14px;font-style:normal;font-size:24px;box-shadow:0 0 0 1px rgb(var(--i)/.35)}.th-pics .on i{box-shadow:0 0 0 3px var(--t)}
+.th-pics input{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:0;cursor:pointer}.th-pics label:focus-within i{outline:3px solid var(--accent2);outline-offset:2px}
+/* color picker + dropper */
+.cp-body{gap:14px;flex:1}.cp-body .th-cols{gap:8px;justify-content:space-between}.cp-body .th-col{width:36px;height:36px}
+#cp-sv{position:relative;height:210px;border-radius:18px;touch-action:none;cursor:crosshair}
+#cp-dot{position:absolute;width:30px;height:30px;margin:-15px;border-radius:50%;border:4px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.5);pointer-events:none}
+#cp-hue{-webkit-appearance:none;appearance:none;width:100%;height:26px;border-radius:999px;background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}
+#cp-hue::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;border-radius:50%;background:transparent;border:5px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.5)}
+#cp-hue::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:transparent;border:5px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.5)}
+.cp-line{display:flex;gap:10px;align-items:center}
+.cp-code{display:flex;align-items:center;gap:8px;height:48px;padding:0 14px;border-radius:14px;flex:1;min-width:0}.cp-code input{width:100%;min-width:0;border:0;background:none;color:var(--t);font:inherit;font-size:16px;font-weight:700}
+#cp-now{flex:1;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;font-weight:700;padding:0 8px;box-shadow:0 0 0 1px rgb(var(--i)/.35)}
+.cp-use{height:50px;margin-top:auto;font-size:16px;flex:none}
+.dr-pic{position:relative;height:min(46vh,380px);border-radius:18px;overflow:hidden;touch-action:none;cursor:crosshair;box-shadow:0 0 0 1px rgb(var(--i)/.35)}.dr-pic canvas{width:100%;height:100%;display:block}
+#dr-loupe{position:absolute;width:78px;height:78px;margin:-39px;border-radius:50%;border:5px solid #fff;box-shadow:0 3px 14px rgba(0,0,0,.5);pointer-events:none}#dr-loupe::after{content:'';position:absolute;inset:50%;width:10px;height:10px;margin:-7px;border:2px solid #fff;box-shadow:0 0 0 1px #000}
+#dr-sw{width:46px;height:46px;border-radius:13px;box-shadow:0 0 0 2px var(--t)}
+:is(#cp-sv,.dr-pic):focus-visible{outline:3px solid var(--accent2);outline-offset:3px}
+/* themes for everyone */
+.pu-list{padding:4px 14px;display:flex;flex-direction:column}.pu-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid rgb(var(--i)/.14);background:none;color:var(--t);text-align:left;width:100%}.pu-row:first-child{border-top:0}
+.pu-pic{width:42px;height:56px;border-radius:9px;flex:none;box-shadow:0 0 0 1px rgb(var(--i)/.2)}.pu-mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;font-size:16px;overflow-wrap:anywhere}
+.pu-acts{display:flex;gap:4px 16px;flex-wrap:wrap}.pu-acts button{background:none;padding:6px 0;font:inherit;font-size:14px;font-weight:700;color:var(--accent2);text-decoration:underline;text-underline-offset:3px}.pu-acts .ls-danger{color:var(--danger)}
