@@ -663,7 +663,7 @@ const results=[];const check=(name,ok,note)=>results.push({name,ok:!!ok,note});
     check(`Your library's lists tab shows your lists with their card counts on ${nm}`,/rev army core/.test(await t('#app'))&&/11 cards/.test(await t('#app')));
     await p.click('[data-go="list"]');await p.waitForTimeout(300);
     const pg=async()=>(await t('#app')).replace(/\s+/g,' ');
-    check(`Tapping a list opens its page: name, ⋯, pictures / rows switch, notes box, every card with − / +, add cards on ${nm}`,(await scr())==='list'&&/rev army core/.test(await t('.top h1'))&&!!(await p.$('.ls-more'))&&(await p.$$('.ls-views .chip')).length===2&&!!(await p.$('#ls-notes'))&&(await p.$$('.ls-row')).length===3&&!!(await p.$('.ls-add')));
+    check(`Tapping a list opens its page: name, ⋯, pictures / rows switch, notes box, every card with − / +, add cards on ${nm}`,(await scr())==='list'&&/rev army core/.test(await t('.top h1'))&&!!(await p.$('.ls-more'))&&!!(await p.$('[data-gal]'))&&!!(await p.$('#ls-notes'))&&(await p.$$('.ls-row')).length===3&&!!(await p.$('.ls-add')));
     await p.fill('#ls-notes','koala finds the rest');await p.waitForTimeout(450);await p.reload();await p.waitForTimeout(600);
     check(`What you type in the notes box is saved (still there after refresh) on ${nm}`,(await p.inputValue('#ls-notes'))==='koala finds the rest'&&(await scr())==='list');
     await p.click('.ls-plus');await p.waitForTimeout(200);await p.fill('#ls-tagq','yel');await p.waitForTimeout(100);
@@ -999,7 +999,7 @@ await p.click('.ls-more');await p.click('[data-dkmenu="dup"]');await p.waitForTi
     check(`+ packages lists only your lists made for this leader or its colors, each with "N cards · for …" on ${nm}`,(await pops())==='packages'&&/rev army core/.test(pkTxt)&&/for Belo Betty/.test(pkTxt)&&/yellow triggers/.test(pkTxt)&&/for yellow/.test(pkTxt)&&!/off color stuff/.test(pkTxt),pkTxt.slice(0,300));
     check(`An empty list can't be added on ${nm}`,await p.$eval(`[data-pkadd="${hx.e}"]`,x=>x.disabled));
     await p.click(`[data-pkpeek="${hx.a}"]`);await p.waitForTimeout(150);
-    check(`peek › shows every card in the list with its count on ${nm}`,(await p.$$('.pk-th .dk-n')).length===5);
+    check(`peek › shows every card in the list with its count on ${nm}`,(await p.$$('.pk-c .dk-n')).length===5);
     await p.click(`[data-pkadd="${hx.a}"]`);await p.waitForTimeout(150);
     check(`add asks "highlight these N cards?" with the first color already picked on ${nm}`,/highlight these 22 cards\?/.test(await t('.pk-ask'))&&(await p.getAttribute('[data-pkcol="0"]','aria-pressed'))==='true');
     await p.click('[data-pkgo="hl"]');await p.waitForTimeout(200);
