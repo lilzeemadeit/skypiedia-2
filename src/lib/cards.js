@@ -13,6 +13,10 @@ const picImg=k=>`<img loading="lazy" referrerpolicy="no-referrer" src="${cardImg
 /* card window details for an art key: a TCGplayer listing (CID~tPID) or a Bandai version */
 const artParams=k=>{const cid=E.baseOf(k),pid=E.tcgPid(k);return pid?{id:cid,t:pid}:{id:cid,v:k}};
 const money=n=>n==null?'':'$'+(+n).toFixed(2);
+/* a price, always a link to that exact version's TCGplayer page (Z, 2026-12-28). pid = the listing, m = its price. Never put it
+   inside a <button>; anything tappable around it doesn't get the tap. Totals stay plain text. */
+const px=(pid,m,cls='')=>m==null?'':pid?`<a class="px ${cls}" href="${tcgUrl(pid)}" target="_blank" rel="noopener">${money(m)}</a>`:money(m);
+document.addEventListener('click',e=>{if(e.target.closest('a.px'))e.stopPropagation()},true);
 /* why a card can't go in a legal deck, or null. Tags are soft and sit top-center on pictures. */
 function cardStatus(c){
   if(E.BANNED.has(c.id))return {key:'banned',tag:W('stBanned'),why:W('stBannedWhy')};

@@ -1,6 +1,6 @@
 /* Card window: pops up over whatever screen opened it (search, deck, list…), same layout everywhere.
-   Signed-off mockup: "Phone · card window" board. Tapping the big picture or its price opens the
-   all-versions-and-prices pop-up (TCGplayer links live in there). The art strip is the same TCGplayer
+   Signed-off mockup: "Phone · card window" board. Every price is a link to that
+   version on TCGplayer (px in cards.js); "all prices ›" opens the all-versions-and-prices pop-up. The art strip is the same TCGplayer
    list as that pop-up (Z, 2026-12-11): each listing's picture and price; tapping one shows it big with its
    own price. Before prices load (or if they can't), the strip shows Bandai's arts instead.
    Z, 2026-12-11: ‹ › on either side go to the card before / after (CARDSEQ; arrow keys too), and tapping the
@@ -26,7 +26,7 @@ SCREENS.card=p=>{
       <div class="cw-stats">
         ${lead?stat('life',c.cost):stat('cost',c.cost)}${stat('power',c.power)}${lead?'':stat('counter',c.counter==null?'—':c.counter)}
         ${stat('color',E.colorNames(c).toLowerCase().replace(/ · /g,' / '))}${statLinks('type',c.types.map(v=>[v,[{k:'type',v}]]))}${statLinks('attribute',(c.attrs||[]).map(v=>[v.toLowerCase(),[{k:'attr',v}]]))}
-        <button class="cw-price" data-pop="prices" data-id="${esc(c.id)}" id="cw-price"><span class="big">${price}</span><span class="sub">${esc(W(pick&&pick[2]!=null?'allPrices':'noArtPrice'))} ›</span></button>
+        <div class="cw-price">${pick&&pick[2]!=null?px(pick[0],pick[2],'big'):`<span class="big">${price}</span>`}<button class="cw-allp" data-pop="prices" data-id="${esc(c.id)}" id="cw-price"><span class="sub">${esc(W(pick&&pick[2]!=null?'allPrices':'noArtPrice'))} ›</span></button></div>
       </div>
     </div>
     ${S.html}

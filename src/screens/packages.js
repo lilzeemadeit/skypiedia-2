@@ -19,7 +19,7 @@ const PK={
 SCREENS.packages=p=>{
   const d=LIB.byId(p.id);if(!d||d.type!=='deck'||!E.BY[d.leader])return '';
   const ls=PK.lists(d),ask=p.ask&&LIB.byId(p.ask),col=p.col!=null?+p.col:HL.next(d);
-  const thumbs=(l,all)=>{const ks=Object.keys(l.cards).filter(k=>E.BY[E.baseOf(k)]);if(!ks.length)return '';return `<div class="pk-strip">${(all?ks:ks.slice(0,6)).map(k=>`<span class="ph pk-th">${`<img loading="lazy" referrerpolicy="no-referrer" src="${cardImg(k)}" alt="${esc(E.BY[E.baseOf(k)].name)}" onerror="${NOIMG}">`}${all?`<b class="dk-n">×${l.cards[k]}</b>`:''}</span>`).join('')}<button class="dk-link pk-peek" data-pkpeek="${esc(l.id)}" aria-expanded="${p.peek===l.id}">${esc(W(p.peek===l.id?'peekLess':'peek'))} ${p.peek===l.id?'‹':'›'}</button></div>`};
+  const thumbs=(l,all)=>{const ks=Object.keys(l.cards).filter(k=>E.BY[E.baseOf(k)]);if(!ks.length)return '';return `<div class="pk-strip">${(all?ks:ks.slice(0,6)).map(k=>`<span class="pk-c"><span class="ph pk-th">${`<img loading="lazy" referrerpolicy="no-referrer" src="${cardImg(k)}" alt="${esc(E.BY[E.baseOf(k)].name)}" onerror="${NOIMG}">`}</span>${all?`<b class="dk-n">×${l.cards[k]}</b>`:''}</span>`).join('')}<button class="dk-link pk-peek" data-pkpeek="${esc(l.id)}" aria-expanded="${p.peek===l.id}">${esc(W(p.peek===l.id?'peekLess':'peek'))} ${p.peek===l.id?'‹':'›'}</button></div>`};
   const askBox=()=>`<div class="ls-menu sheet pk-ask"><b>${esc(W('hlAsk',LIB.size(ask)))}</b>
       <div class="cw-hl-dots">${HL.COLORS.map((x,i)=>`<button class="cw-hl-dot${i===col?' on':''}" style="background:${x}" data-pkcol="${i}" aria-label="${esc(W('hlColor',i+1))}" aria-pressed="${i===col}"></button>`).join('')}</div>
       <p class="sub">${esc(W('hlNextHint'))}</p>

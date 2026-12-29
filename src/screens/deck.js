@@ -33,7 +33,7 @@ const DK={
 SCREENS.deck=p=>{
   const d=LIB.byId(p.id);
   if(!d||d.type!=='deck'||!E.BY[d.leader])return `<div class="page">${topBar(W('deckGone'))}</div>`;
-  const ld=E.BY[d.leader],n=LIB.size(d),iss=E.deckCheck(d),real=n!==50?iss.slice(1):iss,tab=['stats','hand'].includes(p.tab)?p.tab:'cards',grid=p.view!=='rows',menu=p.menu,own=OWN.sum(d);
+  const ld=E.BY[d.leader],n=LIB.size(d),iss=E.deckCheck(d),real=n!==50?iss.slice(1):iss,tab=['stats','hand'].includes(p.tab)?p.tab:'cards',grid=GAL.view('browse')!=='glist',menu=p.menu,own=OWN.sum(d);
   const pic=(k,cls,extra='')=>`<img loading="lazy" referrerpolicy="no-referrer" src="${cardImg(k)}" alt="" onerror="${NOIMG}"${extra}>`;
   const mi=(k,w,extra='')=>`<button class="ls-mi" data-dkmenu="${k}"${extra}>${esc(W(w))}</button>`;
   const menuBox=!menu?'':menu==='del'?`<div class="ls-menu sheet"><b>${esc(W('delAsk',d.name))}</b><p class="sub">${esc(W('delDeckWhy'))}</p><div class="lib-foot"><button class="btn accent" data-dkmenu="close">${esc(W('keepIt'))}</button><button class="btn dark ls-danger" data-dkmenu="del-yes">${esc(W('yesDelete'))}</button></div></div>`
@@ -46,17 +46,18 @@ SCREENS.deck=p=>{
     const rows=DK.shown(d,p),fc=p.fc||[],ft=p.ft||null,hon=!p.hloff,filt=fc.length||ft||(hon&&p.fh!=null);
     const glow=id=>hon?HL.style(HL.of(d,id)):'',hls=HL.list(d);
     const used=[...new Set(hls.map(x=>x.h.c))].sort((a,b)=>a-b),plain=E.deckCards(d).filter(x=>!HL.of(d,x.c.id)).reduce((a,x)=>a+x.n,0);
-    const tile=({c,n})=>`<button class="ph ls-tile${glow(c.id)?' dk-glow':''}"${glow(c.id)} data-dkcard="${esc(c.id)}" aria-label="${esc(c.name)}">${pic(DK.art(d,c.id))}${statusTag(c)}<span class="dk-n">×${n}</span></button>`;
+    const tile=({c,n})=>cardTile({k:DK.art(d,c.id),c,n,attr:`data-dkcard="${esc(c.id)}"`,glow:glow(c.id)});
     const row=({c,n})=>`<div class="lib-row dark lib-card ls-row${glow(c.id)?' dk-stripe':''}"${glow(c.id)}><span class="dk-bar" style="background:${E.HEX[c.col[0]]}"></span><button class="ph ls-pic" data-dkcard="${esc(c.id)}" aria-label="${esc(c.name)}">${pic(DK.art(d,c.id))}</button><div class="lib-mid"><b>${esc(c.name)}</b><span class="sub">${esc([c.id,c.cat.toLowerCase(),c.cost!=null?W('costN',c.cost):'',own.have?W('owShort',Math.min(n,OWN.of(c.id)),n):''].filter(Boolean).join(' · '))}</span></div>${stepper(c.id,n)}</div>`;
-    const lead=`<button class="ph ls-tile" data-lhbig="${esc(d.id)}" aria-label="${esc(ld.name)}">${pic(DK.art(d,ld.id))}<span class="dk-n dk-lead">${esc(W('leader'))}</span></button>`;
+    const lead=cardTile({k:DK.art(d,ld.id),c:ld,n:W('leader'),attr:`data-lhbig="${esc(d.id)}"`,tag:false});
     const leadRow=`<div class="lib-row dark lib-card ls-row"><span class="dk-bar" style="background:${E.HEX[ld.col[0]]}"></span><button class="ph ls-pic" data-lhbig="${esc(d.id)}" aria-label="${esc(ld.name)}">${pic(DK.art(d,ld.id))}</button><div class="lib-mid"><b>${esc(ld.name)}</b><span class="sub">${esc(ld.id)} · ${esc(W('leader'))}</span></div></div>`;
-    body=`<div class="dk-bar-row"><button class="chip${grid?' on':''}" data-dkview="grid" aria-label="${esc(W('gridView'))}">▦</button><button class="chip${grid?'':' on'}" data-dkview="rows" aria-label="${esc(W('rowView'))}">☰</button><button class="chip${p.show||filt?' on':''}" data-dkshow="${p.show?0:1}" aria-expanded="${!!p.show}">${esc(W('showOnly'))} ${p.show?'▴':'▾'}</button><button class="chip" data-pop="packages" data-id="${esc(d.id)}">${esc(W('plusPackages'))}</button></div>
+    body=`<div class="dk-bar-row"><button class="chip${p.show||filt?' on':''}" data-dkshow="${p.show?0:1}" aria-expanded="${!!p.show}">${esc(W('showOnly'))} ${p.show?'▴':'▾'}</button><button class="chip" data-pop="packages" data-id="${esc(d.id)}">${esc(W('plusPackages'))}</button></div>
       ${hls.length?`<div class="dk-hlbar dark"><b>${esc(W('highlights'))}</b><button class="dk-link dk-clear" data-pop="hlclear" data-id="${esc(d.id)}">${esc(W('clearHl'))} ›</button><button class="dk-switch${hon?' on':''}" data-dkhl role="switch" aria-checked="${hon}" aria-label="${esc(W('highlights'))}"><i></i></button></div>
         ${hon?`<div class="dk-chips">${used.map(k=>`<button class="chip${p.fh!=null&&+p.fh===k?' on':''}" data-dkfh="${k}" aria-label="${esc(W('onlyColor'))}"><i class="dk-dot" style="background:${HL.COLORS[k]}"></i>${hls.filter(x=>x.h.c===k).reduce((a,x)=>a+x.n,0)}</button>`).join('')}<button class="chip${p.fh==='none'?' on':''}" data-dkfh="none">${esc(W('noHlN',plain))}</button></div>`:''}`:''}
       ${p.show?`<div class="ls-pop sheet dk-filter"><div class="lib-label">${esc(W('cost'))}</div><div class="qs-cost">${[...Array(11).keys()].map(i=>`<button class="${fc.includes(i)?'on':''}" data-dkfc="${i}">${i===10?'10+':i}</button>`).join('')}</div>
         <div class="lib-label">${esc(W('cardType'))}</div><div class="dk-chips">${DK.TYPES.map(t=>`<button class="chip${ft===t?' on':''}" data-dkft="${t}">${esc(W('type'+t))}</button>`).join('')}</div></div>`:''}
       ${filt?`<div class="dk-shown sub">${esc(W('showingN',rows.reduce((a,x)=>a+x.n,0),n))} <button class="dk-link" data-dkfclear>${esc(W('showAll'))}</button></div>`:''}
-      ${n||!filt?(grid?`<div class="ls-grid dk-grid">${filt?'':lead}${rows.map(tile).join('')}</div>`:`<div class="lib-col">${filt?'':leadRow}${rows.map(row).join('')}</div>`):''}
+      ${n?GAL.line(esc(W('sCost')),'browse'):''}
+      ${n||!filt?(grid?`<div class="${GAL.cls('browse')} dk-grid">${filt?'':lead}${rows.map(tile).join('')}</div>`:`<div class="lib-col">${filt?'':leadRow}${rows.map(row).join('')}</div>`):''}
       ${n?'':`<p class="sub lib-empty">${esc(W('deckEmpty'))}</p>`}
       <div class="dk-foot"><button class="btn accent" data-pop="addcards" data-id="${esc(d.id)}">${ICON.plus}${esc(W('addCards'))}</button><button class="btn dark" data-pop="deckimport" data-id="${esc(d.id)}">${esc(W('import'))}</button><button class="btn dark" data-pop="deckshare" data-id="${esc(d.id)}">${esc(W('share'))}</button></div>`;
   }else if(tab==='stats'){
@@ -101,9 +102,8 @@ SCREENS.deck=p=>{
     if(e.key==='Enter'&&e.target.id==='dk-tagq'){e.preventDefault();const b=document.querySelector('#dk-sugg [data-tagid],#dk-sugg [data-tagnew]');if(b)b.click();return}});
   document.addEventListener('click',e=>{
     const p=cur(),d=D();if(!p||!d)return;
-    const b=e.target.closest('[data-dkmenu],[data-dkview],[data-dktab],[data-dktag],[data-dkuntag],[data-tagid],[data-tagcolor],[data-tagnew],[data-dkstep],[data-dkcard],[data-dkstar],[data-dkmark],[data-dkstamps],[data-dkstamp],[data-dkstampadd],[data-dkchk],[data-dkshow],[data-dkfc],[data-dkft],[data-dkfclear],[data-dkcurve],[data-dkhand],[data-dkhl],[data-dkfh]');if(!b)return;e.preventDefault();
+    const b=e.target.closest('[data-dkmenu],[data-dktab],[data-dktag],[data-dkuntag],[data-tagid],[data-tagcolor],[data-tagnew],[data-dkstep],[data-dkcard],[data-dkstar],[data-dkmark],[data-dkstamps],[data-dkstamp],[data-dkstampadd],[data-dkchk],[data-dkshow],[data-dkfc],[data-dkft],[data-dkfclear],[data-dkcurve],[data-dkhand],[data-dkhl],[data-dkfh]');if(!b)return;e.preventDefault();
     const a=b.dataset,save=()=>{d.ts=Date.now();store.save()};
-    if(a.dkview)return nav.update({view:a.dkview});
     if(a.dktab)return nav.update({tab:a.dktab,hand:a.dktab!=='cards'&&!(p.hand||[]).length&&LIB.size(d)>=5?DK.hand(d):p.hand,mull:p.mull,menu:null});
     if(a.dktag)return nav.update({tagging:a.dktag==='1'?1:0,tq:''});
     if(a.dkuntag){d.tags=(d.tags||[]).filter(x=>x!==a.dkuntag);save();return nav.redraw()}

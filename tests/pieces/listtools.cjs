@@ -24,7 +24,7 @@ module.exports=async({open,check})=>{
   check('the old lists go to the archive only because you asked, and nothing is deleted',(await L('l1')).archived&&(await L('l2')).archived);
   await p.goBack();await w();check('back from the merged list returns to your library',await p.evaluate(()=>nav.cur().name==='library'));
   // own
-  await p.evaluate(()=>nav.go('deck',{id:'d1',view:'rows'}));await w();check('a deck says nothing about owning until you mark something',!(await p.$('.dk-own')));
+  await p.evaluate(()=>{GAL.save('browse','glist');nav.go('deck',{id:'d1'})});await w();check('a deck says nothing about owning until you mark something',!(await p.$('.dk-own')));
   await p.click('.ls-more');await p.click('[data-dkmenu=own]');await w();await p.click('.pop-layer [data-own="OP01-016"][data-d="1"]');await w();
   check('⋯ › cards i own counts each card',(await p.evaluate(()=>OWN.of('OP01-016')))===1&&/own 1 of 3/.test(await p.textContent('.pop-layer')));
   await p.click('[data-owdo=all]');await w();const allN=await p.evaluate(()=>[OWN.of('OP01-016'),OWN.of('OP01-001')].join());await p.click('[data-owdo=undo]');await w();
