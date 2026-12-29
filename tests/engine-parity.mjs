@@ -79,9 +79,10 @@ for (const sortMode of ['cost', 'colorcost', 'powerup', 'powerdn']) {
 for (const q of ['luf', 'rev', 'blocker', 'on k.o', 'slash', 'zoro', 'big mom', 'draw 2', 'imu']) same('suggest ' + q, O.suggest(q), E.suggest(q));
 // release order
 same('release order', O.CARDS.map(c => O.relRank(c)), E.CARDS.map(c => E.relRank(c)));
-// deck check on random decks
+// deck check on random decks. Skypiedia 1 didn't know the four Leaders that limit their own deck (OP12-001, OP13-079, P-117, ST37-001),
+// so only those lines are set aside here; tests/checks.mjs checks them.
 const ids = E.CARDS.filter(c => c.cat !== 'Leader').map(c => c.id), leaders = E.CARDS.filter(c => c.cat === 'Leader').map(c => c.id);
-for (let i = 0; i < 80; i++) { const d = { type: 'deck', leader: pick(leaders), cards: {} }; const k = 8 + rnd(12); for (let j = 0; j < k; j++) d.cards[pick(ids)] = 1 + rnd(5); same('deck ' + i, O.deckCheck(d), E.deckCheck(d)); }
+for (let i = 0; i < 80; i++) { const d = { type: 'deck', leader: pick(leaders), cards: {} }; const k = 8 + rnd(12); for (let j = 0; j < k; j++) d.cards[pick(ids)] = 1 + rnd(5); same('deck ' + i, O.deckCheck(d), E.deckCheck(d).filter(x => !/: this Leader can/.test(x))); }
 
 console.log(`${E.CARDS.length} cards, ${E.CARDS.reduce((a, c) => a + c.ver.length, 0)} versions, ${E.SETS.length} sets`);
 console.log(`${checks - fails} of ${checks} checks match Skypiedia 1`);

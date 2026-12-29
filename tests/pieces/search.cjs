@@ -95,6 +95,16 @@ module.exports=async({open,check})=>{
   await p.keyboard.press('Escape');await p.click('.qs-fit');await w();check('"hide cards that can\'t work with your leader" takes just those out',!(await p.$('.qs-tile.locked'))&&(await n())<all&&(await p.isChecked('#qs-fit')));
   await p.reload();await w(300);check('refresh keeps it on',await p.isChecked('#qs-fit'));await p.click('.qs-fit');await w();check('tapping it again brings them back',(await n())===all);
   await opens('list','l1');check('lists have no leader, so they don\'t show it',!(await p.$('.qs-fit')));
+  /* ---- leaders that limit their own deck ---- */
+  for(const [L,rule,ok] of [['OP12-001','no cards that cost 5 or more',c=>c.cost<5],['OP13-079','no events that cost 2 or more',c=>c.cat!=='Event'||c.cost<2],['P-117','only East Blue cards',c=>c.types.includes('East Blue')],['ST37-001','only Alabasta cards',c=>c.types.includes('Alabasta')]]){
+    const id=await p.evaluate(l=>LIB.mkDeck(l).id,L);await opens('deck',id);
+    const r=await p.evaluate(([l,f])=>{const q=history.state.pops[0].params,t=LIB.byId(q.id),ok=eval(f),got=new Set(QS.run({...q,all:1},t).map(c=>c.id)),cols=E.BY[l].col,want=E.CARDS.filter(c=>c.cat!=='Leader'&&[...c.col].some(x=>cols.includes(x))&&ok(c));return {got:got.size,want:want.length,same:want.every(c=>got.has(c.id))}},[L,String(ok)]);
+    check(`adding to a ${L} deck only offers what it may hold: ${rule}`,r.same&&r.got===r.want&&r.got>20,JSON.stringify(r))}
+  const rd=await p.evaluate(()=>{const c=E.CARDS.find(c=>c.cat==='Character'&&c.col==='R'&&c.cost===5&&E.legal(c)),d=LIB.decks().find(d=>d.leader==='OP12-001');d.cards[c.id]=1;store.save();nav.go('deck',{id:d.id,chk:1});return c.name});await w();
+  check('a deck that already holds one says so under "to fix"',(await p.textContent('.dk-issues')).includes(rd+": this Leader can't have cards with a cost of 5 or more"));
+  await p.evaluate(()=>{const c=E.CARDS.find(c=>c.cat==='Character'&&c.col==='R'&&c.cost===6&&E.legal(c));nav.go('card',{id:c.id});nav.pop('addto',{id:c.id,tab:'deck'})});await w(200);
+  check('"add to a deck" from a card folds that deck under "can\'t go in"',/can't go in · \d deck/.test(await p.textContent('.lib-other')),await p.textContent('.pop-layer').catch(()=>''));
+
   /* ---- easy to read whatever the pop-ups are made of ---- */
   const looks=[{look:'glass'},{look:'glass',clear:20},{look:'glass',tint:'#ffffff'},{look:'solid',tint:'#103e54'},{look:'photo'}],hard=[];let seen=0;
   const wear=t=>p.evaluate(t=>{const s=store.get();s.themes={cur:'tt',mine:[{...JSON.parse(JSON.stringify(THEME.READY[t.i])),ready:false,id:'tt',...t.l}]};store.save();THEME.apply()},t);

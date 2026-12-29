@@ -30,7 +30,9 @@ const LIB={
   size(l){return Object.values(l.cards).reduce((a,n)=>a+n,0)},
   /* can this deck take one more of this card? 4 copies (unless the card says any number) and 50 cards */
   room(d,cid){return this.count(d,cid)<E.maxCopies(E.BY[cid])&&this.size(d)<50},
-  fits(leader,cid){const lc=E.BY[leader].col;return E.BY[cid].col.split('').some(x=>lc.includes(x))},
+  /* its colors, and the leader's own deck rule if it has one ("no cards that cost 5 or more") */
+  fits(leader,cid){const r=E.deckRule(leader);return LIB.colorFits(leader,cid)&&(!r||r.takes(E.BY[cid]))},
+  colorFits(leader,cid){const lc=E.BY[leader].col;return E.BY[cid].col.split('').some(x=>lc.includes(x))},
   /* add (+1) or take away (-1) one copy; adding keeps the art you were looking at */
   step(l,cid,art,d){
     if(l.type==='deck'){

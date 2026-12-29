@@ -64,6 +64,15 @@ check('A 50-card, single-color, legal deck passes the legality check', () => { c
 check('A deck with 49 cards says "1 to go"', () => { const d = makeDeck(); const k = Object.keys(d.cards)[0]; d.cards[k]--; return E.deckCheck(d).some(t => /49 of 50 cards — 1 to go/.test(t)); });
 check('5 copies of a card is flagged', () => { const d = makeDeck(); const ks = Object.keys(d.cards); d.cards[ks[0]] = 5; d.cards[ks[1]]--; return E.deckCheck(d).some(t => /5 copies/.test(t)); });
 check('A card that doesn\'t match the Leader\'s colors is flagged', () => { const d = makeDeck(); const off = legalFill('B')[0]; const ks = Object.keys(d.cards); d.cards[ks[0]]--; d.cards[off.id] = 1; return E.deckCheck(d).some(t => /doesn't match the Leader's colors/.test(t)); });
+check('The four leaders that limit their deck are read right, and no leader with such a rule is missed', () => {
+  const want = { 'OP12-001': c => !(c.cost >= 5), 'OP13-079': c => !(c.cat === 'Event' && c.cost >= 2), 'P-117': c => c.types.includes('East Blue'), 'ST37-001': c => c.types.includes('Alabasta') };
+  const has = E.CARDS.filter(c => c.cat === 'Leader' && /\binclude\b[^.]*\bin your deck/i.test(c.text)).map(c => c.id).sort(), got = E.CARDS.filter(c => E.deckRule(c.id)).map(c => c.id).sort();
+  const wrong = Object.keys(want).filter(l => E.CARDS.some(c => c.cat !== 'Leader' && E.deckRule(l).takes(c) !== want[l](c)));
+  return [has.join() === Object.keys(want).sort().join() && got.join() === has.join() && !wrong.length, `${has} / ${got} / ${wrong}`]; });
+check('A deck names every card its leader\'s own rule forbids, and says nothing about the ones it allows', () => {
+  const two = (l, bad, ok) => { const i = E.deckCheck({ type: 'deck', leader: l, cards: { [bad.id]: 1, [ok.id]: 1 } }).filter(x => /this Leader can/.test(x)); return i.length === 1 && i[0].startsWith(bad.name); };
+  const f = (col, t) => E.CARDS.find(c => c.cat !== 'Leader' && c.col === col && t(c));
+  return two('OP12-001', f('R', c => c.cost === 5), f('R', c => c.cost === 4)) && two('OP13-079', f('K', c => c.cat === 'Event' && c.cost === 2), f('K', c => c.cat === 'Character' && c.cost === 9)) && two('P-117', f('B', c => !c.types.includes('East Blue')), f('B', c => c.types.includes('East Blue'))) && two('ST37-001', f('R', c => !c.types.includes('Alabasta')), f('B', c => c.types.includes('Alabasta'))); });
 check('A banned card is flagged', () => { const d = makeDeck(); const b = [...E.BANNED].map(id => E.BY[id]).find(c => c && c.cat !== 'Leader'); d.cards[b.id] = 1; return E.deckCheck(d).some(t => /is banned/.test(t)); });
 check('Deck stats count the cost curve to 50', () => { const s = E.deckNumbers(makeDeck()); return s.curve.reduce((a, b) => a + b, 0) === 50; });
 check('A sample hand is 5 cards from the deck', () => { const d = makeDeck(); const h = E.shuffleHand(d); return h.length === 5 && h.every(id => d.cards[id]); });

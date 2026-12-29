@@ -324,6 +324,7 @@ Checks: `tests/pieces/search.cjs`, plus the older search checks in `tests/browse
 | Card types: untick any kind to hide it, tick to bring it back; decks browse everything at once; refresh keeps it | 2026-12-29 | ✓ |
 | Sort is plain text above the cards, apart from the filters; the size buttons beside it switch two / three / four across or a list, and each place remembers its own | 2026-12-29 | ✓ |
 | Three across is the start for browsing and decks; a list is the start only when adding to a list; every filter is there in every view | 2026-12-29 | ✓ |
+| Leaders that limit their own deck (OP12-001, OP13-079, P-117, ST37-001): adding cards only offers what they may hold, and the deck names any card that breaks the rule | 2026-12-29 | ✓ |
 | Every word in the search pieces is easy to read in all six themes with glass, solid and picture pop-ups | 2026-12-29 | ✓ |
 
 Older checks changed with the design (same strength): cost on the search page is a drop-down; suggestions come in groups; the "nami" count now checks whole-word starts in names, types and text; pick a leader uses the shared bar; "more filters" is "advanced".
