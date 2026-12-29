@@ -1,7 +1,7 @@
 """Builds index.html from src/ (inlines the styles, data.js and the scripts).
 Usage: python3 src/build.py          the site itself: index.html + version.json
        python3 src/build.py --test   the test version: test/index.html + test/version.json (see docs/test-version.md)"""
-import os, sys, time, glob, hashlib, json
+import shutil, os, sys, time, glob, hashlib, json
 TEST = '--test' in sys.argv
 SRC = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(SRC)
@@ -27,4 +27,6 @@ OUT = os.path.join(ROOT, 'test') if TEST else ROOT
 os.makedirs(OUT, exist_ok=True)
 open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(html)
 json.dump({'v': VER}, open(os.path.join(OUT, 'version.json'), 'w'))
+if TEST:
+    shutil.copy(os.path.join(ROOT, 'arts.json'), OUT)   # the real site doesn't have this file yet
 print(len(html) // 1024, 'KB')

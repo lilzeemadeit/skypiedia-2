@@ -29,6 +29,7 @@ const CONFIG={
   // written by the daily price job into the repo root, served next to index.html
   pricesUrl:'prices.json',
   extrasUrl:'extras.json',
+  artsUrl:'arts.json',           // the different-looking arts Bandai's list leaves out (tools/arts.py)
 };
 CONFIG.cardImg=CONFIG.supabaseUrl+'/functions/v1/card-img?id=';
 

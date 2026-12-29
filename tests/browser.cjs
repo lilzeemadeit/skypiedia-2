@@ -215,6 +215,12 @@ const results=[];const check=(name,ok,note)=>results.push({name,ok:!!ok,note});
     check(`Tapping "search cards" opens search with the cursor already in the bar on ${nm}`,(await scr())==='search'&&await p.evaluate(()=>document.activeElement.id)==='qs-q');
     check(`Before you search it lists what you can search by: name, number, type, effect, and mixing them on ${nm}`,(await p.$$eval('.sc-ex .lb-fh',a=>a.map(x=>x.textContent))).join()==='name,number,type,effect,mix'&&!(await p.$('.sc-tile'))&&(await scN())==='');
     check(`Search starts on all cards and all arts on ${nm}`,(await p.$$eval('.sc-page .qs-seg .on',a=>a.map(x=>x.textContent))).join()==='all,all arts');
+    {const kaya=()=>p.$$eval('.sc-tile',a=>a.map(x=>x.dataset.scart));await p.fill('#qs-q','OP03-044');await p.waitForTimeout(350);const all=await kaya();
+      check(`Searching Kaya (OP03-044) with all arts shows 6 pictures, both full-art promos included, on ${nm}`,all.length===6&&all.includes('OP03-044~t537443')&&all.includes('OP03-044~t580044'),all.join(' '));
+      await p.click('[data-scart="OP03-044~t537443"]');await p.waitForTimeout(250);
+      check(`Tapping Kaya's Winner Pack picture opens her card window on that same picture on ${nm}`,(await p.getAttribute('#cw-img','data-t'))==='537443');
+      await p.goBack();await p.waitForTimeout(250);check(`Back from that card returns to the same Kaya results on ${nm}`,(await kaya()).length===6);
+      await p.fill('#qs-q','');await p.waitForTimeout(250)}
     check(`It has the 6 colors, cost 0 to 10, and sort with a direction on ${nm}`,(await p.$$('.sc-page [data-qscol]')).length===6&&(await p.$$('.sc-page [data-qscost]')).length===11&&!!(await p.$('.sc-page #qs-sort'))&&!!(await p.$('.sc-page .qs-dir')));
     await p.keyboard.type('nami');await p.waitForTimeout(150);
     const nT=await tiles(),nW=await p.evaluate(()=>{const c=E.CARDS.filter(c=>c.n.includes('nami')||c.an.some(a=>a.includes('nami'))||c.types.some(x=>E.norm(x).includes('nami')));return [c.length,c.reduce((n,x)=>n+x.ver.length,0)]});

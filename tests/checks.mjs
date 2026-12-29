@@ -81,6 +81,16 @@ check('extras.json lists extra TCGplayer arts and art names', () => Object.keys(
 check('Art names drop number tags ("Black Maria (Illustration Box Vol.2) (119)" → "Illustration Box Vol.2")', () => E.artName('Black Maria (Illustration Box Vol.2) (119)') === 'Illustration Box Vol.2');
 check('No two versions of a card share one TCGplayer listing', () => { const seen = {}, bad = []; for (const [k, v] of Object.entries(P.v)) { const key = k.split('_')[0] + ':' + v[0]; if (seen[key]) bad.push(seen[key] + '+' + k); seen[key] = k; } return [bad.length === 0, bad.slice(0, 5).join(', ')]; });
 check('version.json names the same version as the built page, so open pages can tell when a newer one is out', () => { const v = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8')).v, m = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').match(/window\.VER='([^']+)'/); return [!!m && m[1] === v, `${m && m[1]} vs ${v}`]; });
+// ---- the arts Bandai's list leaves out (arts.json) ----
+const A = JSON.parse(read('arts.json'));
+const artsEngine = () => { const N = makeEngine(JSON.parse(JSON.stringify(DATA))); new Function('E', 'CONFIG', 'PRICES', read('src/lib/arts.js') + ';return ARTS')(N, {}, { P: null }).put(A); return N; };
+check('Both full-art Kaya promos (Winner Pack and Celebration Pack) are among her arts', () => { const v = artsEngine().BY['OP03-044'].ver.map(x => x[0]); return [v.includes('OP03-044~t537443') && v.includes('OP03-044~t580044'), v.length + ' arts']; });
+check('Every extra art belongs to a card we have and is on that card\'s TCGplayer list', () => { const bad = Object.entries(A.x).flatMap(([c, l]) => l.filter(a => !E.BY[c] || !(P.c[c] || []).some(x => x[0] === a[0])).map(a => c + ' ' + a[0])); return [!bad.length, bad.slice(0, 5).join(', ')]; });
+check('No extra art repeats a version the card already has', () => { const N = artsEngine(), bad = N.CARDS.filter(c => { const k = c.ver.map(v => v[0]); return new Set(k).size !== k.length; }); return [!bad.length, bad.map(c => c.id).join(', ')]; });
+check('Extra arts stay a small, picked group: under a quarter of the TCGplayer-only listings', () => { const n1 = Object.values(A.x).flat().length, n2 = Object.values(X.x).flat().length; return [n1 > 200 && n1 < n2 / 4, `${n1} of ${n2}`]; });
+check('Extra arts never become the main picture of a card', () => artsEngine().CARDS.every(c => !E.tcgPid(c.ver[0][0])));
+check('The promo set filter finds the extra promo arts', () => artsEngine().BY['OP03-044'].ver.find(v => v[0] === 'OP03-044~t537443')[2] === 'Promotion card');
+
 check('The price job runs every day', () => /cron: '43 21 \* \* \*'/.test(read('.github/workflows/prices.yml')));
 check('The price job has saved prices in the last 3 days', () => { const d = new Date(P.asOf + ' UTC'); const days = (Date.now() - d) / 864e5; return [days < 3, P.asOf]; });
 
