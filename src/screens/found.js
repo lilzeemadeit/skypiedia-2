@@ -5,7 +5,7 @@ SCREENS.found=x=>{
   PRICES.load();
   const p=SC.fp(x),ts=SC.tiles(p);
   return `<div class="pop-head"><div class="pop-title"><div class="cw-name">${esc(TERMS.says(p.terms))}</div></div><button class="round dark" data-close aria-label="${esc(W('close'))}">${ICON.x}</button></div>
-  <div class="pop-body sc-panel sc-found">${QS.ctl(p)}<div class="lb-cnt">${SC.count({...p,terms:null},ts,1)}</div>${SC.body(p,ts)}</div>`;
+  <div class="pop-body sc-panel sc-found">${QS.ctl(p)}<div class="lb-cnt">${SC.count({...p,terms:null},ts,1)}</div>${QS.line(p,null)}${SC.body(p,ts)}</div>`;
 };
 SCREENS.found.popup=true;
 document.addEventListener('click',e=>{const t=e.target.closest('[data-found]');if(!t)return;e.preventDefault();nav.pop('found',{terms:JSON.parse(t.dataset.found)})});

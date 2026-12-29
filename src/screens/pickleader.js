@@ -1,5 +1,5 @@
 /* Pick a leader for a new deck. Signed-off mockup "pick a leader" (Z, 2026-12-09).
-   Search by name, legal leaders / all leaders, colors, life, block number (Z, 2026-12-28), newest ↓ (or oldest, name, most / least life);
+   The shared search bar (it only suggests leaders), legal / all, colors, life, block number (Z, 2026-12-28), newest ↓ (or oldest, name, most / least life);
    leaders grouped by release, newest first (or by life), as pictures with name, number, color dots and life.
    Tapping one only opens its card, very large (leadercard.js); nothing is made until you press "build this deck" there
    (Z, 2026-12-28). Rotated-out or banned leaders show greyed with their tag, under the legal ones when you search; those
@@ -8,11 +8,13 @@
 const PL={
   notLegal(c){return !E.legal(c)||E.BANNED.has(c.id)},
   out(b){return E.BLOCKSOUT.some(x=>String(x)===String(b))},
-  list(p){const gs=this.groups(p);if(p.all||!(p.q||'').trim())return gs;
+  list(p){const gs=this.groups(p);if(p.all||!PL.asked(p))return gs;
     const out=this.groups({...p,all:1,sort:'name'})[0][1].filter(this.notLegal);return out.length?[...gs.filter(g=>g[1].length),['',out]]:gs},
   ids(p){return this.list(p||{}).flatMap(g=>g[1].map(c=>c.id))},
-  groups(p){const q=E.norm(p.q||''),cols=p.cols||[];
-    let ls=E.CARDS.filter(c=>c.cat==='Leader'&&(p.all||!PL.notLegal(c))&&(!q||c.n.includes(q)||c.id.toLowerCase().includes((p.q||'').toLowerCase()))&&(!cols.length||c.col.split('').some(k=>cols.includes(k)))&&(!p.life||c.cost===+p.life)&&(!p.blk||String(c.blk)===String(p.blk)));
+  /* the filters under the bar: legal or all, colors, life, block */
+  keep(p){const cols=p.cols||[];return c=>c.cat==='Leader'&&(p.all||!PL.notLegal(c))&&(!cols.length||c.col.split('').some(k=>cols.includes(k)))&&(!p.life||c.cost===+p.life)&&(!p.blk||String(c.blk)===String(p.blk))},
+  asked(p){return !!((p.terms||[]).length||(p.q||'').trim())},
+  groups(p){const ts=SB.terms(p),ok=PL.keep(p);let ls=E.CARDS.filter(c=>ok(c)&&TERMS.pass(ts,c));
     const s=p.sort||'newest';
     if(s==='name')return [['',ls.sort((a,b)=>a.name.localeCompare(b.name)||a.id.localeCompare(b.id))]];
     if(s==='lifeMost'||s==='lifeLeast'){const by={};ls.sort((a,b)=>E.setRank(a.ver[0][2])-E.setRank(b.ver[0][2])||a.id.localeCompare(b.id)).forEach(c=>(by[c.cost]=by[c.cost]||[]).push(c));
@@ -20,8 +22,10 @@ const PL={
     const g={};ls.forEach(c=>{const k=c.ver[0][2]||'';(g[k]=g[k]||[]).push(c)});
     const keys=Object.keys(g).sort((a,b)=>E.setRank(a)-E.setRank(b));if(s==='oldest')keys.reverse();
     return keys.map(k=>[k,g[k].sort((a,b)=>a.id.localeCompare(b.id))])},
+  paint(p){const b=document.getElementById('pl-body');if(b)b.innerHTML=PL.body(p)},
+  size(){const v=GAL.view('browse');return 'gal '+(v==='glist'?'g3':v)},
   body(p){const gs=PL.list(p),first=(p.sort||'newest')==='newest';
-    return gs.some(([,a])=>a.length)?gs.map(([k,a],i)=>`${k?`<div class="pl-set"><span>${esc(k.replace('-',''))}${i===0&&first?' · '+esc(W('newestWord')):''}</span><i></i></div>`:''}<div class="pl-grid">${a.map(c=>{const st=cardStatus(c);
+    return gs.some(([,a])=>a.length)?gs.map(([k,a],i)=>`${k?`<div class="pl-set"><span>${esc(k.replace('-',''))}${i===0&&first?' · '+esc(W('newestWord')):''}</span><i></i></div>`:''}<div class="pl-grid ${PL.size()}">${a.map(c=>{const st=cardStatus(c);
       return `<button class="pl-tile${PL.notLegal(c)?' off':''}" data-plpick="${esc(c.id)}"><span class="ph pl-pic"><img loading="lazy" referrerpolicy="no-referrer" src="${cardImg(c.ver[0][0])}" alt="" onerror="${NOIMG}">${st?`<span class="stag st-${st.key}">${esc(st.tag)}</span>`:''}</span><b>${esc(c.name)}</b><span class="sub">${esc(c.id)}</span><span class="sub pl-life">${[...c.col].map(k=>`<i class="dk-dot" style="background:${E.HEX[k]}"></i>`).join('')}${esc(W('lifeN',c.cost))}</span></button>`}).join('')}</div>`).join('')
       :`<p class="sub lib-empty">${esc(W('noLeaders'))}</p>`},
 };
@@ -29,18 +33,16 @@ SCREENS.pickleader=p=>{
   const cols=p.cols||[],lives=[...new Set(E.CARDS.filter(c=>c.cat==='Leader').map(c=>c.cost))].filter(x=>x!=null).sort((a,b)=>a-b),
     blocks=E.BLOCKS.filter(b=>E.CARDS.some(c=>c.cat==='Leader'&&c.blk===b));
   return `<div class="page pl-page">${topBar(W('pickLeaderTitle'))}
-    <div class="lb-find dark">${ICON.search}<input id="pl-q" value="${esc(p.q||'')}" placeholder="${esc(W('leaderNamePh'))}" autocomplete="off"><span class="pl-legal">${esc(W(p.all?'allLeadersShort':'legalOnly'))}</span></div>
-    <div class="dk-chips"><button class="chip${p.all?'':' on'}" data-plall="0">${esc(W('legalLeaders'))}</button><button class="chip${p.all?' on':''}" data-plall="1">${esc(W('allLeaders'))}</button></div>
-    <div class="dk-chips">${'RGBPKY'.split('').map(k=>`<button class="chip${cols.includes(k)?' on':''}" data-plcol="${k}">${esc(E.CNAME[k].toLowerCase())}</button>`).join('')}
+    ${SB.html(p,{ph:'sbLeadPh'})}${QS.dots(cols,'data-plcol')}
+    <div class="qs-ctl pl-ctl"><span class="qs-seg"><button class="${p.all?'':'on'}" data-plall="0">${esc(W('legal'))}</button><button class="${p.all?'on':''}" data-plall="1">${esc(W('allCards'))}</button></span>
       <label class="lb-sort chip${p.life?' on':''}"><select id="pl-life" aria-label="${esc(W('life'))}"><option value="">${esc(W('life'))}</option>${lives.map(n=>`<option value="${n}"${String(p.life)===String(n)?' selected':''}>${esc(W('lifeN',n))}</option>`).join('')}</select> ▾</label>
-      <label class="lb-sort chip${p.blk?' on':''}"><select id="pl-blk" aria-label="${esc(W('flBlock'))}"><option value="">${esc(W('blockShort'))}</option>${blocks.map(b=>`<option value="${b}"${String(p.blk)===String(b)?' selected':''}>${esc(W('blockN',lc(String(b))))}</option>`).join('')}</select> ▾</label>
-      <label class="lb-sort chip"><select id="pl-sort" aria-label="${esc(W('sortBy'))}">${[['newest','sNewestDown'],['oldest','sOldest'],['lifeMost','sLifeMost'],['lifeLeast','sLifeLeast'],['name','sName']].map(([k,w])=>`<option value="${k}"${(p.sort||'newest')===k?' selected':''}>${esc(W(w))}</option>`).join('')}</select> ▾</label></div>
+      <label class="lb-sort chip${p.blk?' on':''}"><select id="pl-blk" aria-label="${esc(W('flBlock'))}"><option value="">${esc(W('blockShort'))}</option>${blocks.map(b=>`<option value="${b}"${String(p.blk)===String(b)?' selected':''}>${esc(W('blockN',lc(String(b))))}</option>`).join('')}</select> ▾</label></div>
+    ${GAL.line(`<select id="pl-sort" aria-label="${esc(W('sortBy'))}">${[['newest','sNewestDown'],['oldest','sOldest'],['lifeMost','sLifeMost'],['lifeLeast','sLifeLeast'],['name','sName']].map(([k,w])=>`<option value="${k}"${(p.sort||'newest')===k?' selected':''}>${esc(W(w))}</option>`).join('')}</select>`,'browse',['g2','g3','g4'])}
     <div id="pl-body">${PL.body(p)}</div>
     <p class="sub">${esc(W('plHint'))}</p></div>`;
 };
 (()=>{
   const cur=()=>{const s=nav.cur();return s.name==='pickleader'&&!(s.pops||[]).length?s.params:null};
-  document.addEventListener('input',e=>{if(e.target.id!=='pl-q')return;const p=cur();if(!p)return;nav.quiet({q:e.target.value});document.getElementById('pl-body').innerHTML=PL.body({...p,q:e.target.value})});
   document.addEventListener('change',e=>{if(!cur())return;if(e.target.id==='pl-life')nav.update({life:e.target.value||null});
     /* leaders of a rotated-out block only show with all leaders, so picking one turns that on (and legal leaders lets go of it) */
     if(e.target.id==='pl-blk'){const v=e.target.value;nav.update({blk:v||null,...(PL.out(v)?{all:1}:{})})}

@@ -1,0 +1,11 @@
+/* What may sit on a card's picture, everywhere in the app (Z, 2026-12-29): as little as possible, never over what's read at a
+   glance (cost, power, a leader's life, types, name).
+   - Status (rotated out, banned, pair ban): one small see-through label, top center, just under the cost and power line on small
+     pictures. A tiny dot tells the three apart instead of a colored bar.
+   - Add buttons and amounts go UNDER the picture (class qs-n), never on it. */
+.stag{display:flex;align-items:center;gap:4px;padding:1px 7px 2px;border:0;border-radius:999px;background:rgba(18,18,26,.5);font-size:11px;font-weight:600;line-height:1.35;text-transform:lowercase;letter-spacing:0;text-shadow:none;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.stag::before{content:"";width:5px;height:5px;border-radius:50%;background:#c3c3cd}
+.stag.st-banned::before{background:#ff8d80}.stag.st-pair::before{background:#ffc06b}
+.sc-tile .stag,.pl-tile .stag{top:15%;font-size:9.5px;padding:1px 6px;gap:3px}
+.qs-a .qs-n{position:static;margin:0 auto;min-width:30px;height:24px}.qs-a:not(.on) .qs-n{background:var(--dark);--t:var(--g-t);color:var(--t)}
+.qs-a{border:0;background:none;padding:0;font:inherit;color:var(--t)}.qs-a .ph{display:block;overflow:hidden}.qs-a[disabled]{opacity:.5}

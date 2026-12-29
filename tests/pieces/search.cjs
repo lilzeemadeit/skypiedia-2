@@ -1,0 +1,111 @@
+// The shared search bar, how typing is read, which search opens where, and cards locked to another leader.
+module.exports=async({open,check})=>{
+  const list={v:1,decks:[],lists:[{id:'l1',type:'list',name:'shopping list',cards:{},ts:1}]};
+  let p=await open({test:1,seed:{'skypiedia2.v1':list}});const w=(n=130)=>p.waitForTimeout(n),q='#qs-q';
+  const heads=()=>p.locator('.sb-drop .sb-h').allTextContents(),rows=()=>p.$$eval('.sb-drop button span',a=>a.map(x=>x.textContent)),tags=()=>p.$$eval('.sc-tag',a=>a.map(x=>x.firstChild.textContent.trim())),
+    n=async()=>parseInt((await p.locator('#sc-n').last().textContent()).replace(/,/g,''))||0,open_=()=>p.locator('.sb-drop').last().isVisible(),foc=()=>p.evaluate(()=>document.activeElement.id),fill=async s=>{await p.locator(q).last().fill(s);await w()};
+
+  /* ---- the rules, on every card at once ---- */
+  const R=await p.evaluate(()=>{
+    const cards=E.CARDS,ids=s=>cards.filter(c=>TERMS.pass(SB.read(s),c)).map(c=>c.id).sort().join(),bad=[],seed=(()=>{let x=7;return n=>(x=(x*48271)%2147483647)%n})();
+    /* any order gives the same cards */
+    const words=['blocker','red','4 cost','straw hat','nami','rush','navy','no trigger','2000 counter','character','7000 power','slash'];let mixed=0,order=0;
+    for(let i=0;i<90;i++){const a=words[seed(words.length)],b=words[seed(words.length)],c=words[seed(words.length)];if(new Set([a,b,c]).size<3)continue;mixed++;const all=[`${a} ${b} ${c}`,`${c} ${a} ${b}`,`${b} ${c} ${a}`].map(ids);if(all[0]===all[1]&&all[1]===all[2])order++;else bad.push([a,b,c].join('+'))}
+    const eq=(s,f)=>ids(s)===cards.filter(f).map(c=>c.id).sort().join(),chr=c=>c.cat!=='Leader',has=(c,k)=>c.has.includes(k),sh=c=>c.types.some(t=>/^straw hat/i.test(t));
+    const number=cards.filter((c,i)=>i%7===0).filter(c=>ids(c.id)!==c.id||ids(c.id.toLowerCase().replace('-',' '))!==c.id||ids(c.id.replace('-',''))!==c.id).map(c=>c.id);
+    const names=[...new Set(cards.map(c=>c.name))].filter((x,i)=>i%9===0&&/[a-z]/i.test(x)&&!/["“”è]/.test(x)).filter(x=>{const got=new Set(ids(x).split(','));return !cards.filter(c=>c.name===x).every(c=>got.has(c.id))});
+    /* the number beside every suggestion is what you get when you tap it */
+    let told=0,wrong=[];for(const s of ['thr','straw','nam','blo','red bl','cost 4','4','op05','rush or bl','draw 2','luf','navy no tr','zo','counter','k.o']){const g=SB.b.suggest([],s,null);g.groups.forEach(x=>x.items.forEach(y=>{told++;const ts=[...(y.whole?[]:g.pre),y.t],r=cards.filter(c=>TERMS.pass(ts,c)).length;if(r!==y.n)wrong.push(s+' > '+TERMS.label(y.t))}))}
+    return {order:order===mixed&&mixed>60,bad:bad.slice(0,5).join(' | '),cost:eq('4 cost blocker',c=>chr(c)&&c.cost===4&&has(c,'Blocker'))&&ids('4 cost blocker')===ids('blocker cost 4'),straw:eq('straw hat blocker',c=>sh(c)&&has(c,'Blocker')),
+      ops:eq('rush or blocker not trigger',c=>(has(c,'Rush')||has(c,'Blocker'))&&!has(c,'Trigger')),number:number.slice(0,5).join(),names:names.slice(0,5).join(' | '),told,wrong:wrong.join(' | '),meant:[['zorro','zoro'],['lufy','luffy'],['bloker','blocker']].filter(([a,b])=>(SB.b.suggest([],a,null).meant||{}).word!==b).map(x=>x[0]).join()}});
+  check('words in any order find the same cards',R.order,R.bad);check('"4 cost blocker" and "blocker cost 4" both find every 4 cost blocker and nothing else',R.cost);
+  check('"straw hat blocker" finds every straw hat card with blocker',R.straw);check('"rush or blocker not trigger" finds exactly those',R.ops);
+  check('a card number finds its card with a dash, a space or nothing between',!R.number,R.number);check('typing a full name finds every card with that name',!R.names,R.names);
+  check(`the number beside each of ${R.told} suggestions is what tapping it gives`,R.told>40&&!R.wrong,R.wrong);check('zorro, lufy and bloker ask "did you mean"',!R.meant,R.meant);
+
+  /* ---- the bar ---- */
+  await p.evaluate(()=>nav.go('search'));await w();await fill('thrill');
+  check('typing "thrill" drops down the type, the name and the card text',(await heads()).join()==='type,card name,in the card text'&&(await rows())[0]==='thriller bark pirates',(await heads()).join());
+  const dark=await p.evaluate(()=>{const a=getComputedStyle(document.querySelector('.sb-drop button')).color,b=getComputedStyle(document.querySelector('.sb-drop')).backgroundColor,L=s=>{const v=s.match(/[\d.]+/g).map(Number).slice(0,3).map(x=>{if(!/color\(/.test(s))x/=255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4});return .2126*v[0]+.7152*v[1]+.0722*v[2]},x=L(a),y=L(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)});
+  check('the drop-down is easy to read on a page',dark>4.5,dark.toFixed(1));
+  const said=parseInt(await p.locator('.sb-drop button i').first().textContent());await p.locator('.sb-drop button').first().click();await w();
+  check('tapping a suggestion makes a tag, closes the drop-down, keeps the keyboard up and finds the number it promised',(await tags()).join()==='thriller bark pirates'&&!await open_()&&(await foc())==='qs-q'&&(await n())===said,`${await n()} / ${said}`);
+  await p.keyboard.press('Backspace');await w();check('backspace in the empty bar takes the last tag off',!(await tags()).length);
+  await fill('straw hat blocker');await p.touchscreen.tap(380,20);await w();check('tapping anywhere else closes the drop-down and keeps your words',!await open_()&&(await p.inputValue(q))==='straw hat blocker');
+  await p.click('.sb-x');await w();check('× empties the bar',(await p.inputValue(q))===''&&(await foc())==='qs-q');
+  await fill('zorro');await p.click('[data-sbmeant]');await w();check('tapping "did you mean zoro" searches zoro',(await p.inputValue(q))==='zoro'&&(await n())>5);
+  await p.keyboard.press('Escape');await p.reload();await w(300);check('refresh keeps what you typed',(await p.inputValue(q))==='zoro');
+  await fill('');await fill('red blocker');await p.keyboard.press('Enter');await w();const before=await n();await p.click('.sb-adv');await w(250);
+  check('advanced opens as a pop-up with the same tags in its bar',(await p.getAttribute('#app','data-pops'))==='filters'&&(await p.$$('.pop-layer .sc-tag')).length===2);
+  await p.locator('.pop-layer '+q).fill('cost 4');await w();check('its bar has the same drop-down',await p.locator('.pop-layer .sb-drop').isVisible());await p.locator('.pop-layer .sb-drop button').first().click();await w();
+  check('a tag added there joins the search under it',(await p.$$('.pop-layer .sc-tag')).length===3);await p.goBack();await w(250);check('and back keeps it',(await tags()).join()==='red,has blocker,cost 4'&&(await n())<before,(await tags()).join()+' '+await n()+' / '+before);
+
+  /* ---- which search opens where ---- */
+  const opens=async(kind,id)=>{await p.evaluate(([k,i])=>{nav.go(k,{id:i});nav.pop('addcards',{id:i})},[kind,id]);await w(250);return (await p.textContent('.qs-tabs .chip.on')).trim()};
+  const deck=await p.evaluate(()=>LIB.mkDeck('OP09-061').id);
+  check('adding cards to a list opens on quick search, with full search one tap away',(await opens('list','l1'))==='quick search'&&!!(await p.$('[data-qsset=\'{"tab":"full"}\']'))&&!!(await p.$('.qs-tabs .sb-adv')));
+  await fill('nami');await p.keyboard.press('Escape');await p.click('[data-qsset=\'{"tab":"full"}\']');await w();check('switching to full search keeps what you typed',(await p.inputValue('.pop-layer '+q))==='nami');
+  check('adding cards to a deck opens on full search, with quick search one tap away',(await opens('deck',deck))==='full search'&&!!(await p.$('[data-qsset=\'{"tab":"quick"}\']')));
+
+  /* ---- card types, sorting, sizes ---- */
+  const per=()=>p.evaluate(()=>{const a=[...document.querySelectorAll('.pop-layer .gal > *')],t=a[0].getBoundingClientRect().top;return a.filter(x=>Math.abs(x.getBoundingClientRect().top-t)<2).length}),size=async g=>{await p.click(`.pop-layer [data-gal="${g}"]`);await w()};
+  const all0=await n();check('adding to a deck shows every card its leader can hold right away, to browse',all0>100&&await p.evaluate(()=>{const q=history.state.pops[0].params;return QS.run(q,LIB.byId(q.id)).every(c=>LIB.fits('OP09-061',c.id)&&c.cat!=='Leader'&&E.legal(c))}));
+  check('a deck opens as pictures, three across',await per()===3);await size('g2');const two=await per();await size('g4');const four=await per();check('the size buttons give two or four across',two===2&&four===4,two+' '+four);
+  await size('glist');check('and a list, with every filter still there',!(await p.$('.pop-layer .qs-tile'))&&(await p.$$('.pop-layer .qs-row')).length>10&&!!(await p.$('.pop-layer .qs-dots'))&&!!(await p.$('.pop-layer [data-qsnum="power"]')));
+  await size('g4');await p.reload();await w(300);check('refresh keeps the size you picked',await per()===4);await size('g3');
+  await p.click('[data-qskinds]');await p.click('.qs-kmenu label:has([data-qskind="Event"])');await w();const ne=await n();
+  check('unticking events leaves them out, and the menu stays open to pick more',ne>0&&ne<all0&&await p.isVisible('.qs-kmenu')&&/no events/.test(await p.textContent('[data-qskinds]'))&&await p.evaluate(()=>{const q=history.state.pops[0].params;return QS.run(q,LIB.byId(q.id)).every(c=>c.cat!=='Event')}));
+  await p.locator('.pop-layer .pop-title').tap();await w();check('tapping elsewhere closes the card types menu and nothing else',!await p.isVisible('.qs-kmenu')&&(await p.getAttribute('#app','data-pops'))==='addcards');
+  check('sorting is plain text above the cards, not one of the filters',await p.evaluate(()=>{const l=document.querySelector('.pop-layer .gal-line'),s=l.querySelector('#qs-sort'),f=document.querySelector('.pop-layer .qs-ctl');return !f.contains(s)&&/0, 0, 0, 0|transparent/.test(getComputedStyle(s).backgroundColor)&&l.getBoundingClientRect().top>f.getBoundingClientRect().bottom&&l.getBoundingClientRect().bottom<=document.querySelector('.pop-layer #qs-res').getBoundingClientRect().top+1}));
+  await opens('list','l1');await fill('nami');await p.keyboard.press('Escape');check('adding to a list starts as a list, with the same filters and sizes on offer',(await p.$$('.pop-layer .qs-row')).length>5&&(await p.$$('.pop-layer [data-gal]')).length===4&&!!(await p.$('[data-qskinds]')));await opens('deck',deck);
+
+  /* ---- nothing on top of the pictures ---- */
+  await fill('straw hat');await p.keyboard.press('Escape');await p.click('[data-qsset=\'{"arts":1}\']');await w();
+  const on=await p.evaluate(()=>[...document.querySelectorAll('.qs-tile')].slice(0,40).every(a=>{const i=a.querySelector('.ph').getBoundingClientRect(),b=a.querySelector('.lib-step').getBoundingClientRect();return b.top>=i.bottom-1}));
+  check('the + sits under each picture, never on it',on&&(await p.$$('.qs-tile')).length>5);await p.click('[data-qsset=\'{"arts":0}\']');
+  await p.evaluate(()=>nav.go('pickleader',{all:1,blk:1}));await w(250);
+  const tg=await p.evaluate(()=>[...document.querySelectorAll('.pl-tile .stag')].slice(0,20).map(t=>{const a=t.getBoundingClientRect(),b=t.closest('.ph').getBoundingClientRect();return {top:(a.top-b.top)/b.height,bot:(a.bottom-b.top)/b.height,w:a.width/b.width,bg:getComputedStyle(t).backgroundColor}}));
+  check('the rotated out tag is small, see-through and in the top part of the picture, clear of the cost, power, life and name',tg.length>3&&tg.every(t=>t.top>.1&&t.bot<.3&&t.w<.75&&/0?\.\d+\)$/.test(t.bg)),JSON.stringify(tg[0]));
+
+  /* ---- pick a leader ---- */
+  await p.evaluate(()=>nav.go('pickleader',{}));await w();await fill('luf');check('pick a leader has the same bar and only suggests leaders',(await p.locator('.sb-drop button i').allTextContents()).every(x=>/leader/.test(x))&&(await rows()).length>0);
+
+  /* ---- cards locked to another leader ---- */
+  const L=await p.evaluate(()=>{
+    const ld=f=>E.CARDS.find(c=>c.cat==='Leader'&&f(c)),not=t=>ld(c=>!c.types.some(x=>x.includes(t))&&c.col.length===1),ty=t=>ld(c=>c.types.includes(t)),out=(id,l)=>LOCK.out(E.BY[id],l),part=(id,l)=>LOCK.part(E.BY[id],l),named=n=>ld(c=>c.name===n),wrong=[];
+    const is=(what,id,l,o,pt)=>{if(!l||out(id,l)!==o||part(id,l)!==pt)wrong.push(id+' '+what)};
+    /* everything needs that leader, "Then" included (official answer for OP04-033: "No, you cannot") */
+    is('whole','OP04-033',not('Donquixote'),true,false);is('fits','OP04-033',ty('Donquixote Pirates'),false,false);is('names','EB03-060',named('Sakazuki'),true,false);is('cost before if','OP06-060',not('GERMA'),true,false);is('trigger repeats main','EB01-020',not('Supernovas'),true,false);
+    is('if before the price','OP11-100',not('Merfolk'),true,false);is('choose one','ST11-003',not('FILM'),true,false);is('only its leader gains','OP17-008',not('Whitebeard'),true,false);
+    /* one part does, the rest works */
+    is('blocker','EB04-015',not('Fish-Man'),false,true);is('second effect','EB04-036',not('Foxy'),false,true);is('trigger works','OP02-066',not('Impel'),false,true);is('after then','OP02-013',not('Whitebeard'),false,true);is('one of two choices','OP14-069',not('Donquixote'),false,true);is('after then, main','OP16-039',not('Impel'),false,true);
+    /* not locked: a character can take it, or it's about power, which changes */
+    is('leader or character','EB04-050',not('SWORD'),false,false);is('power','OP15-004',not('x'),false,false);is('no text about it','OP01-016',not('x'),false,false);is('a drawback','ST15-001',not('Whitebeard'),false,true);
+    const leads=E.CARDS.filter(c=>c.cat==='Leader'),orphans=[];let whole=0,missed=[];
+    for(const c of E.CARDS)if(c.cat!=='Leader'){const r=LOCK.read(c);if(r.length&&r.every(e=>e.ask))whole++;for(const e of r){const a=e.ask||e.some;if(a&&!leads.some(l=>a.test(l)))orphans.push(c.id)}
+      /* a second, blunter count: every "if your Leader is / has …" on a card must have been read */
+      const t=(c.text+' '+c.trig).replace(/\([^)]*\)/g,'').replace(/’/g,"'"),k=(t.match(/if [^.:]*?your Leader(?:'s type includes| has the| is [\[m{])/gi)||[]).length;if(k>r.filter(e=>e.ask||e.some).length)missed.push(c.id)}
+    return {wrong:wrong.join(' | '),orphans:orphans.join(),missed:missed.join(),whole}});
+  check('18 known cards are read right: all of it locked, one part locked, or not locked',!L.wrong,L.wrong);check('every leader a card asks for exists',!L.orphans,L.orphans);
+  check('no "if your leader…" on any card was skipped',!L.missed,L.missed);check('about 250 cards only work with certain leaders',L.whole>200&&L.whole<320,L.whole+'');
+  await opens('deck',deck);await p.evaluate(()=>nav.update({q:'"if your leader"',terms:null,arts:0}));await w();const all=await n(),dead=(await p.$$('.qs-tile.locked')).length;
+  const right=await p.evaluate(()=>[...document.querySelectorAll('.qs-tile')].every(r=>{const c=E.BY[r.querySelector('[data-qscard]').dataset.qscard];return r.classList.contains('locked')===LOCK.out(c,E.BY['OP09-061'])&&(!r.classList.contains('locked')||/only works with a leader/.test(r.textContent))}));
+  check('in a deck, a card whose every effect needs another leader is faded and says which leader it needs',right&&dead>0,`${dead} of ${all}`);
+  check('faded cards can still be added',!(await p.$eval('.qs-tile.locked [data-d="1"]',b=>b.disabled)));
+  await p.keyboard.press('Escape');await p.click('.qs-fit');await w();check('"hide cards that can\'t work with your leader" takes just those out',!(await p.$('.qs-tile.locked'))&&(await n())<all&&(await p.isChecked('#qs-fit')));
+  await p.reload();await w(300);check('refresh keeps it on',await p.isChecked('#qs-fit'));await p.click('.qs-fit');await w();check('tapping it again brings them back',(await n())===all);
+  await opens('list','l1');check('lists have no leader, so they don\'t show it',!(await p.$('.qs-fit')));
+  /* ---- easy to read whatever the pop-ups are made of ---- */
+  const looks=[{look:'glass'},{look:'glass',clear:20},{look:'glass',tint:'#ffffff'},{look:'solid',tint:'#103e54'},{look:'photo'}],hard=[];let seen=0;
+  const wear=t=>p.evaluate(t=>{const s=store.get();s.themes={cur:'tt',mine:[{...JSON.parse(JSON.stringify(THEME.READY[t.i])),ready:false,id:'tt',...t.l}]};store.save();THEME.apply()},t);
+  const look_=async(what,i,l)=>{for(const x of await p.evaluate(()=>READABLE()))hard.push(`${await p.evaluate(i=>THEME.READY[i].name,i)} ${JSON.stringify(l)} ${what}: ${x}`);seen++};
+  for(let i=0;i<6;i++)for(const l of looks){await wear({i,l});
+    await p.evaluate(d=>{nav.go('deck',{id:d});nav.pop('addcards',{id:d,q:'"if your leader"',arts:0})},deck);await w(60);await look_('add to a deck',i,l);
+    await p.click('[data-qskinds]');await w(40);await look_('card types',i,l);await p.keyboard.press('Escape');
+    await p.locator(q).last().fill('');await p.locator(q).last().fill('thr');await w(200);if(await open_())await look_('drop-down',i,l);else hard.push('the drop-down did not open');await p.keyboard.press('Escape');
+    await p.evaluate(()=>{nav.go('list',{id:'l1'});nav.pop('addcards',{id:'l1',q:'nami'})});await w(60);await look_('add to a list',i,l);
+    await p.evaluate(()=>{nav.go('search',{q:'red blocker'});nav.pop('filters',{})});await w(60);await look_('advanced',i,l);
+    await p.evaluate(()=>nav.go('pickleader',{}));await w(60);await look_('pick a leader',i,l)}
+  check('every word in the search pieces is easy to read in all six themes with glass, solid and picture pop-ups',seen===180&&!hard.length,seen+' looked at, '+hard.length+' hard: '+[...new Set(hard)].slice(0,12).join(' | '));
+  check('nothing is wider than the screen',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+};

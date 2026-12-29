@@ -29,6 +29,8 @@ const TERMS={
       case 'ncol':return t.v===1?c.col.length===1:c.col.length>1;
       case 'mine':return CTAGS.of(c.id).includes(t.v);
       case 'any':return TERMS.words(t.v,c)||!!t.tx&&TERMS.inText(t.v,c);
+      /* what the shared search bar makes from typing (brain.js) */
+      case 'id':case 'idset':case 'word':case 'inname':case 'said':return SB.b.test(t,c);
       default:return E.termTest(t.k==='name'?{k:'nameinc',v:t.v}:t,c);
     }
   },
@@ -53,6 +55,9 @@ const TERMS={
       case 'rar':return W('rar'+t.v);
       case 'set':return TERMS.setName(t.v);
       case 'ncol':return W(t.v===1?'oneColor':'twoColors');
+      case 'id':return `${lc(E.BY[t.v].name)} ${t.v}`;
+      case 'inname':return W('sbAny',lc(t.v));
+      case 'said':return `“${t.v}”`;
       case 'mine':{const g=LIB.tag(t.v);return W('trMine',g?lc(g.name):t.v)}
       case 'mention':return at(lc(t.v));
       case 'text':{const s=t.m==='all'?W('allOf',t.v):t.m==='anyw'?W('anyOf',t.v):`“${t.v}”`;return t.w==='name'?W('nameHas',s):t.w==='type'?W('typeHas',s):at(s)}
