@@ -4,6 +4,9 @@ Run every check after each change: `sh tests/run-all.sh` (build, plain checks, e
 The checks themselves live in `tests/checks.mjs` and `tests/browser.cjs`; this file is the human-readable record.
 
 ## Latest full run
+2026-12-29 (missing arts, on a branch, NOT live, waiting on Z): ALL CHECKS PASS — 120/120 plain checks, 1,051/1,051 engine-vs-v1, safety, 1,306/1,306 browser (653 phone + 653 desktop).
+New: Kaya OP03-044 shows all 6 pictures in "all arts", tapping one opens that picture, back keeps the results; extra arts are real cards, never repeat, never become a card's main picture, and stay a small picked group (`tools/arts.py`).
+
 2026-12-28 (add cards: full search, from decks, from lists, paste / import): ALL CHECKS PASS — 56/56 plain checks, 1,051/1,051 engine-vs-v1, safety, 966/966 browser (483 phone + 483 desktop, run side by side).
 
 Re-run every line after each change. Sizes: **phone 390×844**, **desktop 1440×900**.

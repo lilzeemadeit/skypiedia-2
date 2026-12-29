@@ -15,11 +15,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 tools/prices.py
+      - name: Look for new arts   # if a picture site is down, prices still go out
+        continue-on-error: true
+        run: |
+          pip install -q pillow numpy
+          python3 tools/arts.py
       - name: Save prices
         run: |
           git config user.name "skypiedia2-prices"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add prices.json prices-report.txt extras.json
+          git add prices.json prices-report.txt extras.json arts.json tools/arts-seen.json
           git diff --cached --quiet && exit 0
           git commit -m "Daily TCGplayer prices"
           git pull --rebase -q origin main
