@@ -3,6 +3,7 @@
    SETS: card number start -> [name, day it's out in English].
    CARDS: [number, name, picture address]. Only cards shown by Bandai and listed by two card sites. No picture = its name shows.
    DATES: d = first day, to = last day (if more than one), k = drop | pre | sign | event, t = [casual, formal] title,
+     pre = the last day card shops can order from a distributor (Southern Hobby's public "orders due" list); other distributors may differ.
      w = [casual, formal] small line, u = the page it came from. Local events: only LA, Washington, Georgia, North Carolina (Z, 2026-12-29).
    All checked 2026-12-29 on the page in u. Collect-A-Con lists One Piece but hasn't announced promos, so the line never says promo. */
 const COMING={
@@ -21,11 +22,14 @@ const COMING={
   ].map(([n,name,f])=>({n,name,img:`https://cdn.exburst.dev/cards/opcg/${f}.webp`})),
   DATES:[
     {id:'st37ev',k:'event',d:'2026-12-18',to:'2027-01-10',t:['ST-37 + ST-38 release event','ST-37 & ST-38 release event'],w:['at card shops','At local card shops'],u:'https://en.onepiece-cardgame.com/events/store-tournament-st37-38.html'},
+    {id:'eb07pre',k:'pre',d:'2027-01-13',t:['EB-07 store orders due','EB-07 store orders due'],w:['shops order by now · ask yours about pre-orders','Shops order by this day. Ask yours about pre-orders'],u:'https://www.southernhobby.com/bandai-one-piece-card-game-extra-booster-box-eb-07-/p85148/'},
     {id:'eb06sign',k:'sign',d:'2027-01-15',t:['EB-06 release event','EB-06 release event'],w:['opens on TCG+','Opens on TCG+'],u:'https://en.onepiece-cardgame.com/events/store-tournament-eb06.html'},
     {id:'nikesign2',k:'sign',d:'2027-01-18',t:['nike tournament, february','Nike tournament, February'],w:['opens 11 am pacific on TCG+','Opens at 11 AM Pacific on TCG+'],u:'https://en.onepiece-cardgame.com/events/02_573.html'},
+    {id:'stsign2',k:'sign',d:'2027-01-18',t:['store tournaments, february','Store tournaments, February'],w:['opens on TCG+ or at your shop','Opens on TCG+ or at your local shop'],u:'https://en.onepiece-cardgame.com/events/02_597.html'},
     {id:'eb06',k:'drop',d:'2027-01-29',t:['East Blue · EB-06','East Blue (EB-06)'],w:['booster set, $4.99 a pack','Extra booster, $4.99 per pack'],u:'https://en.onepiece-cardgame.com/products/eb06.html'},
     {id:'eb06ev',k:'event',d:'2027-01-29',to:'2027-02-04',t:['EB-06 release event','EB-06 release event'],w:['at card shops · promo nami for playing','At local card shops. Nami promo for participants'],u:'https://en.onepiece-cardgame.com/events/store-tournament-eb06.html'},
     {id:'nike',k:'event',d:'2027-02-01',to:'2027-04-30',t:['nike tournament','Nike collaboration tournament'],w:['at card shops, monthly · promo luffy for playing','At local card shops, monthly. Luffy promo for participants'],u:'https://en.onepiece-cardgame.com/events/02_573.html'},
+    {id:'stsign3',k:'sign',d:'2027-02-15',t:['store tournaments, march','Store tournaments, March'],w:['opens on TCG+ or at your shop','Opens on TCG+ or at your local shop'],u:'https://en.onepiece-cardgame.com/events/02_597.html'},
     {id:'nikesign3',k:'sign',d:'2027-02-18',t:['nike tournament, march','Nike tournament, March'],w:['opens 11 am pacific on TCG+','Opens at 11 AM Pacific on TCG+'],u:'https://en.onepiece-cardgame.com/events/02_573.html'},
     {id:'atl1',k:'event',d:'2027-02-20',to:'2027-02-21',t:['Collect-A-Con atlanta','Collect-A-Con Atlanta'],w:['georgia · big card show with one piece','Georgia. Card show featuring One Piece'],u:'https://collectaconusa.com/atlanta/'},
     {id:'op19pre',k:'drop',d:'2027-02-26',t:['OP-19 pre-release','OP-19 pre-release'],w:['a week early at card shops','One week early at local card shops'],u:'https://en.onepiece-cardgame.com/products/op19.html'},
@@ -33,6 +37,7 @@ const COMING={
     {id:'nikesign4',k:'sign',d:'2027-03-18',t:['nike tournament, april','Nike tournament, April'],w:['opens 11 am pacific on TCG+','Opens at 11 AM Pacific on TCG+'],u:'https://en.onepiece-cardgame.com/events/02_573.html'},
     {id:'peb01',k:'drop',d:'2027-04-23',t:['The Drawing of Your Dreams · PEB-01','The Drawing of Your Dreams (PEB-01)'],w:['premium set, $7.99 a pack','Premium extra booster, $7.99 per pack'],u:'https://en.onepiece-cardgame.com/products/peb01.html'},
     {id:'la1',k:'event',d:'2027-04-24',to:'2027-04-25',t:['Collect-A-Con los angeles','Collect-A-Con Los Angeles'],w:['LA · big card show with one piece','Los Angeles. Card show featuring One Piece'],u:'https://collectaconusa.com/losangeles/'},
+    {id:'eb07',k:'drop',d:'2027-07-23',t:['EB-07 extra booster','EB-07 extra booster'],w:['date from a distributor, not from bandai yet','Date from a distributor. Not yet announced by Bandai'],u:'https://www.southernhobby.com/bandai-one-piece-card-game-extra-booster-box-eb-07-/p85148/'},
     {id:'clt',k:'event',d:'2027-08-14',to:'2027-08-15',t:['Collect-A-Con charlotte','Collect-A-Con Charlotte'],w:['north carolina · big card show with one piece','North Carolina. Card show featuring One Piece'],u:'https://collectaconusa.com/charlotte/'},
     {id:'atl2',k:'event',d:'2027-09-11',to:'2027-09-12',t:['Collect-A-Con atlanta, again','Collect-A-Con Atlanta (second show)'],w:['georgia · big card show','Georgia. Card show'],u:'https://collectaconusa.com/'},
     {id:'la2',k:'event',d:'2027-09-25',to:'2027-09-26',t:['Collect-A-Con los angeles, again','Collect-A-Con Los Angeles (second show)'],w:['LA · big card show','Los Angeles. Card show'],u:'https://collectaconusa.com/'},
