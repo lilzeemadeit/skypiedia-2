@@ -18,8 +18,7 @@ SCREENS.list=p=>{
   const keys=LS.keys(l),grid=p.view==='grid',menu=p.menu;
   const chip=t=>`<span class="lib-tag" style="--tc:${esc(t.color)}"><i></i>${esc(t.name)}<button class="ls-untag" data-untag="${esc(t.id)}" aria-label="${esc(W('removeTag',t.name))}">×</button></span>`;
   const mi=(k,w,extra='')=>`<button class="ls-mi" data-lsmenu="${k}"${extra}>${esc(W(w))}</button>`;
-  const menuBox=!menu?'':menu==='rename'?`<div class="ls-menu sheet"><input class="lib-input" id="ls-name" value="${esc(l.name)}" autocomplete="off"><div class="lib-foot"><button class="btn dark" data-lsmenu="close">${esc(W('back'))}</button><button class="btn accent" data-lsmenu="rename-save">${esc(W('save'))}</button></div></div>`
-    :menu==='del'?`<div class="ls-menu sheet"><b>${esc(W('delAsk',l.name))}</b><p class="sub">${esc(W('delWhy'))}</p><div class="lib-foot"><button class="btn accent" data-lsmenu="close">${esc(W('keepIt'))}</button><button class="btn dark ls-danger" data-lsmenu="del-yes">${esc(W('yesDelete'))}</button></div></div>`
+  const menuBox=!menu?'':menu==='del'?`<div class="ls-menu sheet"><b>${esc(W('delAsk',l.name))}</b><p class="sub">${esc(W('delWhy'))}</p><div class="lib-foot"><button class="btn accent" data-lsmenu="close">${esc(W('keepIt'))}</button><button class="btn dark ls-danger" data-lsmenu="del-yes">${esc(W('yesDelete'))}</button></div></div>`
     :`<div class="ls-menu sheet">${mi('rename','mRename')}${mi('tags','mTags')}${mi('pin',l.pinned?'mUnpin':'mPin')}${LIB.size(l)?mi('shop','mShop'):''}${mi('export','mExport')}${menu==='copied'?`<p class="sub ls-msg">${esc(W('mCopied'))}</p>`:''}${mi('dup','mDup')}${mi('arch',l.archived?'restore':'mArchive')}${mi('del','mDelete',' style="color:var(--danger)"')}</div>`;
   const note=k=>(l.cnotes||{})[k]||'';
   const row=k=>{const c=E.BY[E.baseOf(k)],a=E.artLabel(k);
@@ -49,8 +48,7 @@ SCREENS.list=p=>{
   });
   document.addEventListener('focusout',e=>{if(e.target.id==='ls-notes'){clearTimeout(typing);store.save()}});
   document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ls-tagq'){e.preventDefault();const b=document.querySelector('#ls-sugg [data-tagid],[data-tagnew]');if(b)b.click();return}
-    if(e.key==='Enter'&&e.target.id==='ls-cnote'){e.preventDefault();document.querySelector('[data-lnotesave]').click();return}
-    if(e.key==='Enter'&&e.target.id==='ls-name'){e.preventDefault();document.querySelector('[data-lsmenu="rename-save"]').click()}});
+    if(e.key==='Enter'&&e.target.id==='ls-cnote'){e.preventDefault();document.querySelector('[data-lnotesave]').click();return}});
   document.addEventListener('click',e=>{
     const p=cur(),l=L();if(!p||!l)return;
     const b=e.target.closest('[data-lsmenu],[data-lsview],[data-lstag],[data-untag],[data-tagid],[data-tagcolor],[data-tagnew],[data-lstep],[data-lcard],[data-lnote],[data-lnotesave],[data-lsstar]');if(!b)return;e.preventDefault();
@@ -69,8 +67,7 @@ SCREENS.list=p=>{
     const m=d.lsmenu;
     if(m==='open')return nav.update({menu:'list'});
     if(m==='close')return nav.update({menu:null});
-    if(m==='rename')return nav.update({menu:'rename'});
-    if(m==='rename-save'){const v=(document.getElementById('ls-name')||{}).value||'';if(v.trim()){l.name=v.trim();store.save()}return nav.update({menu:null})}
+    if(m==='rename'){nav.update({menu:null});return nav.pop('naming',{of:l.id})}
     if(m==='tags')return nav.update({menu:null,tagging:1,tq:''});
     if(m==='pin'){l.pinned=!l.pinned;store.save();return nav.update({menu:null})}
     if(m==='cover'){nav.update({menu:null});return nav.pop('cover',{id:l.id})}

@@ -51,10 +51,9 @@ SCREENS.addto=p=>{
     const shown=pick?lists.filter(l=>(l.tags||[]).includes(pick.id)):lists;
     const drop=tags.length?`<div class="lib-drop"><button class="lib-dropbtn dark" data-addset='${esc(JSON.stringify({drop:p.drop?0:1}))}' aria-expanded="${!!p.drop}"><span class="sub">${esc(W('show'))}</span>${pick?tagChip(pick):`<b>${esc(W('allLists'))}</b>`}<span class="lib-chev${p.drop?' up':''}">⌄</span></button>
       ${p.drop?`<div class="lib-menu sheet"><button data-addset='{"tag":null,"drop":0}' class="${pick?'':'on'}"><b>${esc(W('allLists'))}</b><span class="sub">${lists.length}${pick?'':' ✓'}</span></button>${tags.map(t=>`<button data-addset='${esc(JSON.stringify({tag:t.id,drop:0}))}' class="${pick===t?'on':''}">${tagChip(t)}<span class="sub">${lists.filter(l=>(l.tags||[]).includes(t.id)).length}${pick===t?' ✓':''}</span></button>`).join('')}<div class="sub lib-note">${esc(W('tagsNote'))}</div></div>`:''}</div>`:'';
-    const mk=p.mk==='list'?`<div class="lib-new"><input class="lib-input" id="lib-name" placeholder="${esc(W('listName'))}" autocomplete="off"><button class="btn accent" data-mklist>${esc(W('makeList'))}</button></div>`:'';
-    body=drop+mk+(pick?'':`<div class="lib-row dark lib-card bb-want"><div class="lib-mid"><b class="lb-wanted">${esc(W('wanted'))}</b><span class="sub">${esc(W('bbTitle'))}</span></div>${stepper(BB.me(),c.id,true)}</div>`)+(lists.length?shown.map(l=>`<div class="lib-row dark lib-card"><div class="lib-mid"><b>${esc(l.name)}</b><span class="sub">${esc(W('nCards',LIB.size(l)))}</span>${(l.tags||[]).length?`<span class="lib-tags">${l.tags.map(id=>LIB.tag(id)).filter(Boolean).map(tagChip).join('')}</span>`:''}</div>${stepper(l,c.id,true)}</div>`).join('')
+    body=drop+(pick?'':`<div class="lib-row dark lib-card bb-want"><div class="lib-mid"><b class="lb-wanted">${esc(W('wanted'))}</b><span class="sub">${esc(W('bbTitle'))}</span></div>${stepper(BB.me(),c.id,true)}</div>`)+(lists.length?shown.map(l=>`<div class="lib-row dark lib-card"><div class="lib-mid"><b>${esc(l.name)}</b><span class="sub">${esc(W('nCards',LIB.size(l)))}</span>${(l.tags||[]).length?`<span class="lib-tags">${l.tags.map(id=>LIB.tag(id)).filter(Boolean).map(tagChip).join('')}</span>`:''}</div>${stepper(l,c.id,true)}</div>`).join('')
       +`<p class="sub">${esc(W('listArtNote'))}</p>`:`<p class="sub lib-empty">${esc(W('noLists'))}</p>`);
-    foot=`<button class="btn dark" data-addset='{"mk":"list"}'>${esc(W('newList'))}</button><button class="btn accent" data-close>${esc(W('done'))}</button>`;
+    foot=`<button class="btn dark" data-pop="naming" data-params="${esc(JSON.stringify({card:c.id,art}))}">${esc(W('newList'))}</button><button class="btn accent" data-close>${esc(W('done'))}</button>`;
   }
   return `${head}<div class="pop-body lib-body">${body}</div><div class="lib-foot">${foot}</div>`;
 };
@@ -64,18 +63,15 @@ SCREENS.addto.popup=true;
   const top=()=>{const s=nav.cur(),t=(s.pops||[]).slice(-1)[0];return t&&t.name==='addto'?t.params:null};
   document.addEventListener('click',e=>{
     const p=top();if(!p)return;
-    const t=e.target.closest('[data-addtab],[data-addset],[data-step],[data-mkdeck],[data-mklist]');if(!t)return;
+    const t=e.target.closest('[data-addtab],[data-addset],[data-step],[data-mkdeck]');if(!t)return;
     e.preventDefault();
     if(t.dataset.addtab)return nav.update({tab:t.dataset.addtab,mk:null,drop:0});
     if(t.dataset.addset){const q=JSON.parse(t.dataset.addset);if(q.open==='-')q.open='none';return nav.update(q)}
     const c=E.BY[p.id],art=p.art||c.ver[0][0];
     if(t.dataset.step){const l=LIB.byId(t.dataset.step);if(l&&LIB.step(l,c.id,art,+t.dataset.d))nav.redraw();return}
     if(t.dataset.mkdeck){const d=LIB.mkDeck(t.dataset.mkdeck);LIB.step(d,c.id,art,1);return nav.update({mk:null,open:d.leader})}
-    if('mklist' in t.dataset){const v=(document.getElementById('lib-name')||{}).value||'';if(!v.trim())return document.getElementById('lib-name').focus();
-      const l=LIB.mkList(v);LIB.step(l,c.id,art,1);return nav.update({mk:null,tag:null})}
   });
   /* typing a leader name just hides the ones that don't match (no redraw, so the keyboard stays up) */
   document.addEventListener('input',e=>{if(e.target.id!=='lib-find')return;const q=E.norm(e.target.value);
     document.querySelectorAll('#lib-leaders [data-n]').forEach(b=>{b.hidden=!!q&&!b.dataset.n.includes(q)})});
-  document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='lib-name'){e.preventDefault();document.querySelector('[data-mklist]').click()}});
 })();

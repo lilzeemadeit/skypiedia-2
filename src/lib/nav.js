@@ -16,7 +16,8 @@ const nav={
   go(name,params){this.mark();const c=this.cur();this.push({name,params:params||{},pops:[],depth:(c.depth||0)+1});
     /* e.g. search puts the cursor in its bar when you open it (not on back or refresh) */
     const d=SCREENS[name];if(d&&d.opened)d.opened()},
-  pop(name,params){this.mark();const c=this.cur();this.push({...c,pops:[...(c.pops||[]),{name,params:params||{}}],depth:(c.depth||0)+1})},
+  pop(name,params){this.mark();const c=this.cur();this.push({...c,pops:[...(c.pops||[]),{name,params:params||{}}],depth:(c.depth||0)+1});
+    const d=SCREENS[name];if(d&&d.opened)d.opened()},
   /* change the top pop-up's (or the screen's) details without a new history entry */
   update(params){const c=this.cur(),pops=[...(c.pops||[])];
     if(pops.length){const t=pops[pops.length-1];pops[pops.length-1]={...t,params:{...t.params,...params}};this.replace({...c,pops})}

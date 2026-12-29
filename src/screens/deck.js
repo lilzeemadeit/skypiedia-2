@@ -36,8 +36,7 @@ SCREENS.deck=p=>{
   const ld=E.BY[d.leader],n=LIB.size(d),iss=E.deckCheck(d),real=n!==50?iss.slice(1):iss,tab=['stats','hand'].includes(p.tab)?p.tab:'cards',grid=p.view!=='rows',menu=p.menu;
   const pic=(k,cls,extra='')=>`<img loading="lazy" referrerpolicy="no-referrer" src="${cardImg(k)}" alt="" onerror="${NOIMG}"${extra}>`;
   const mi=(k,w,extra='')=>`<button class="ls-mi" data-dkmenu="${k}"${extra}>${esc(W(w))}</button>`;
-  const menuBox=!menu?'':menu==='rename'?`<div class="ls-menu sheet"><input class="lib-input" id="dk-name" value="${esc(d.name)}" autocomplete="off"><div class="lib-foot"><button class="btn dark" data-dkmenu="close">${esc(W('back'))}</button><button class="btn accent" data-dkmenu="rename-save">${esc(W('save'))}</button></div></div>`
-    :menu==='del'?`<div class="ls-menu sheet"><b>${esc(W('delAsk',d.name))}</b><p class="sub">${esc(W('delDeckWhy'))}</p><div class="lib-foot"><button class="btn accent" data-dkmenu="close">${esc(W('keepIt'))}</button><button class="btn dark ls-danger" data-dkmenu="del-yes">${esc(W('yesDelete'))}</button></div></div>`
+  const menuBox=!menu?'':menu==='del'?`<div class="ls-menu sheet"><b>${esc(W('delAsk',d.name))}</b><p class="sub">${esc(W('delDeckWhy'))}</p><div class="lib-foot"><button class="btn accent" data-dkmenu="close">${esc(W('keepIt'))}</button><button class="btn dark ls-danger" data-dkmenu="del-yes">${esc(W('yesDelete'))}</button></div></div>`
     :`<div class="ls-menu sheet">${mi('rename','mRename')}${mi('done',d.done?'mCooking':'mCompleted')}${mi('dup','mDup')}${mi('cover','mCover')}${mi('text','mCopyDeck')}${menu==='copied'?`<p class="sub ls-msg">${esc(W('mCopied'))}</p>`:''}${mi('buy','mBuyMissing')}${mi('arch',d.archived?'restore':'mArchive')}${mi('del','mDelete',' style="color:var(--danger)"')}</div>`;
   const chip=t=>`<span class="lib-tag" style="--tc:${esc(t.color)}"><i></i>${esc(t.name)}<button class="ls-untag" data-dkuntag="${esc(t.id)}" aria-label="${esc(W('removeTag',t.name))}">×</button></span>`;
   const tabBtn=(k,w)=>`<button class="dk-tab${tab===k?' on':''}" data-dktab="${k}">${esc(W(w))}</button>`;
@@ -79,7 +78,7 @@ SCREENS.deck=p=>{
       <div class="lib-foot"><button class="btn dark" data-dkhand="new">${esc(W('drawAgain'))}</button><button class="btn dark" data-dkhand="mull" ${p.mull?'disabled':''}>${esc(W(p.mull?'mulliganUsed':'mulligan'))}</button></div>
       <p class="sub">${esc(W('mulliganHint'))}</p>`;
   }
-  return `<div class="page dk-page"><div class="top"><button class="round dark" data-back aria-label="${esc(W('back'))}">${ICON.back}</button><div class="dk-title"><h1>${esc(d.name)}</h1>${LIB.autoNamed(d)&&menu!=='rename'?`<button class="dk-nameit" data-dkmenu="rename">${esc(W('nameIt'))}</button>`:''}</div>
+  return `<div class="page dk-page"><div class="top"><button class="round dark" data-back aria-label="${esc(W('back'))}">${ICON.back}</button><div class="dk-title"><h1>${esc(d.name)}</h1>${LIB.autoNamed(d)?`<button class="dk-nameit" data-dkmenu="rename">${esc(W('nameIt'))}</button>`:''}</div>
       <button class="round dark dk-star${d.mark?' on':''}" data-dkstar aria-expanded="${!!p.marking}" aria-label="${esc(W('pickMark'))}">${esc(d.mark||'☆')}</button>
       <button class="round dark ls-more" data-dkmenu="${menu?'close':'open'}" aria-label="${esc(W('menu'))}" aria-expanded="${!!menu}">⋯</button></div>
     ${menuBox}
@@ -99,8 +98,7 @@ SCREENS.deck=p=>{
   document.addEventListener('input',e=>{const d=D();if(!d)return;
     if(e.target.id==='dk-tagq'){nav.quiet({tq:e.target.value});document.getElementById('dk-sugg').innerHTML=TAGPICK.sugg(d,e.target.value)}});
   document.addEventListener('keydown',e=>{if(!D())return;
-    if(e.key==='Enter'&&e.target.id==='dk-tagq'){e.preventDefault();const b=document.querySelector('#dk-sugg [data-tagid],#dk-sugg [data-tagnew]');if(b)b.click();return}
-    if(e.key==='Enter'&&e.target.id==='dk-name'){e.preventDefault();document.querySelector('[data-dkmenu="rename-save"]').click()}});
+    if(e.key==='Enter'&&e.target.id==='dk-tagq'){e.preventDefault();const b=document.querySelector('#dk-sugg [data-tagid],#dk-sugg [data-tagnew]');if(b)b.click();return}});
   document.addEventListener('click',e=>{
     const p=cur(),d=D();if(!p||!d)return;
     const b=e.target.closest('[data-dkmenu],[data-dkview],[data-dktab],[data-dktag],[data-dkuntag],[data-tagid],[data-tagcolor],[data-tagnew],[data-dkstep],[data-dkcard],[data-dkstar],[data-dkmark],[data-dkstamps],[data-dkstamp],[data-dkstampadd],[data-dkchk],[data-dkshow],[data-dkfc],[data-dkft],[data-dkfclear],[data-dkcurve],[data-dkhand],[data-dkhl],[data-dkfh]');if(!b)return;e.preventDefault();
@@ -131,8 +129,7 @@ SCREENS.deck=p=>{
     const m=a.dkmenu;
     if(m==='open')return nav.update({menu:'deck'});
     if(m==='close')return nav.update({menu:null});
-    if(m==='rename'){nav.update({menu:'rename'});const i=document.getElementById('dk-name');if(i){i.focus();i.select()}return}
-    if(m==='rename-save'){const v=(document.getElementById('dk-name')||{}).value||'';if(v.trim()){d.name=v.trim();save()}return nav.update({menu:null})}
+    if(m==='rename'){nav.update({menu:null});return nav.pop('naming',{of:d.id})}
     if(m==='arch'){d.archived=!d.archived;save();return nav.update({menu:null})}
     if(m==='done'){d.done=!d.done;save();return nav.update({menu:null})}
     if(m==='dup'){const c=LIB.copyList(d);nav.update({menu:null});return nav.go('deck',{id:c.id})}

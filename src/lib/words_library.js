@@ -103,8 +103,6 @@ Object.assign(WORDS,{
   pickLeader: ['pick a leader','Choose a leader'],
   cnList:     ['list','List'],
   cnListSub:  ['name it anything, add your own tags','Any name, your own tags'],
-  cnListPh:   ['name your list','List name'],
-  cnMakeList: ['make it','Create'],
   newListName:['new list','New list'],
   cnBuy:      ['bounty board','Bounty board'],
   cnBuySub:   ['the cards you\'re hunting, for store mode','Cards you\'re looking for, with store mode'],

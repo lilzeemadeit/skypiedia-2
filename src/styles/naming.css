@@ -1,0 +1,9 @@
+/* the naming pop-up: a box near the top on phones, so the keyboard never covers it */
+.pop-layer[data-pop-name="naming"]{align-items:flex-start;padding:max(72px,11vh) 14px 14px;box-sizing:border-box}
+.pop-layer[data-pop-name="naming"] .pop-sheet{height:auto;max-height:100%;max-width:440px;border-radius:28px;padding:20px 18px;gap:14px;box-sizing:border-box}
+.nm-in{height:56px;border-radius:16px;font-size:20px;font-weight:700;padding:0 16px;flex:none}
+.nm-same{margin:-4px 2px 0;font-size:13px}
+.nm-ideas{display:flex;flex-wrap:wrap;gap:8px}
+.nm-go{height:52px;font-size:17px;flex:none}
+.nm-go:disabled{opacity:.5}
+@media (min-width:900px){.pop-layer[data-pop-name="naming"]{align-items:center;padding:14px}}

@@ -68,8 +68,6 @@ const WORDS={
   done:       ['done','Done'],
   pickLeader: ['pick a leader','Choose a leader'],
   findLeader: ['type a leader :)','Search leaders'],
-  listName:   ['name your list','List name'],
-  makeList:   ['make it','Create'],
   show:       ['show','Show'],
   allLists:   ['all lists','All lists'],
   tagsNote:   ['your tags, in the colors you gave them on the lists page','Your tags, in the colors you chose'],
