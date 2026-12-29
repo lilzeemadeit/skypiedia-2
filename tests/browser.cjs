@@ -358,7 +358,7 @@ const results=[];const check=(name,ok,note)=>results.push({name,ok:!!ok,note});
     await tap('[data-flopen="block"]');await chip('3');const b3=await n();await chip('4');
     check(`block number 3 then 4 shows cards from either block, leaders too, on ${nm}`,b3===await rule('E.legal(c)&&c.blk===3')&&(await n())===await rule('E.legal(c)&&(c.blk===3||c.blk===4)')&&(await line('block'))==='block 3, block 4'&&await p.evaluate(()=>QS.run(FL.below().p,null).some(c=>c.cat==='Leader')),await btn());
     await p.reload();await p.waitForTimeout(400);check(`Refresh keeps the block numbers you picked on ${nm}`,(await pops())==='filters'&&(await line('block'))==='block 3, block 4');
-    await tap('.fl-foot [data-flclear]');await chip('x');check(`Block x finds the 40 cards that don't rotate out on ${nm}`,(await n())===40,await btn());
+    await tap('.fl-foot [data-flclear]');await chip('x');check(`Block x finds the 41 cards that don't rotate out on ${nm}`,(await n())===41,await btn());
     await chip('x');await chip('x');await chip('1');check(`Picking block 1 while on "legal" switches to all, so it finds them on ${nm}`,(await n())===await rule('c.blk===1'),await btn());
     await tap('[data-flopen="typing"]');await tap('.fl-foot [data-flclear]');await tap('[data-fltry="trigger: draw 1 card"]');
     check(`Tapping a "type it instead" example adds it on ${nm}`,(await n())===inTrg,await btn());

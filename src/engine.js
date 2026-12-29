@@ -4,7 +4,7 @@
    The only difference: nothing here reads screen state or saved data directly. Anything that came
    from the old global ST (sort choice, list being added to, TCGplayer picks, your own arts) is passed in.
    tests/engine-parity.mjs runs the old code and this file side by side to prove they agree. */
-function makeEngine(DATA) {
+function makeEngine(DATA, today = new Date()) {
   /* ---- text helpers ---- */
   /* normalised card text: "[On K.O.]" -> " on ko ", "-2000 power" -> " minus 2000 power " so players can type it loosely */
   function pn(s){return ' '+String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\b([a-z])\.(?=[a-z]\b)/g,'$1').replace(/[−–]\s*(?=\d)/g,' minus ').replace(/\+/g,' plus ').replace(/(^|\s)-(?=\d)/g,'$1 minus ').replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim()+' '}
@@ -24,9 +24,12 @@ function makeEngine(DATA) {
   const tcgPid=k=>{const m=String(k).match(/~t(\d+)$/);return m?+m[1]:0};
 
   /* ---- legality (Standard, as of DATA.asOf) ---- */
-  const STILL=new Set(DATA.still),BANNED=new Set(DATA.banned);
+  const BANNED=new Set(DATA.banned);
   const PAIRS=[['EB05-001','OP13-001'],['EB05-001','OP01-002'],['OP07-115','EB04-058'],['OP11-040','OP11-067'],['OP11-040','OP08-069']];
-  const legal=c=>!BANNED.has(c.id)&&(c.block==null||c.block>=2||STILL.has(c.id));
+  /* the oldest block still legal: 2 from April 1, 2026, then one more rotates out every April 1 (Bandai's topics/013 page).
+     Goes by the block a card counts as, so block X and the older cards moved to block 4 are covered. No number yet = legal. */
+  const FIRSTBLOCK=2+today.getFullYear()-2026-(today.getMonth()<3?1:0);
+  const legal=c=>!BANNED.has(c.id)&&(c.blk==null||c.blk==='X'||c.blk>=FIRSTBLOCK);
   /* blocks with no legal card left */
   const BLOCKSOUT=BLOCKS.filter(b=>!CARDS.some(c=>c.blk===b&&legal(c)));
   const maxCopies=c=>/you may have any number of this card in your deck/i.test(c.text||'')?Infinity:4;
@@ -293,7 +296,7 @@ function makeEngine(DATA) {
   const artLabel=v=>{if(tcgPid(v))return EXLAB[v]||'TCGplayer version';const vi=VI[v];if(!vi)return '';const base=baseOf(v);if(v===base||v.split('@')[0]===base)return 'Regular';return (EXNAME[v]||(/_r\d/.test(v)?'Reprint':'Alt art'))+' · '+vi[2]};
 
   return {DATA,CARDS,BY,VB,VI,baseOf,tcgPid,pn,norm,
-    STILL,BANNED,PAIRS,legal,maxCopies,HEX,CNAME,colorNames,
+    BANNED,PAIRS,legal,maxCopies,HEX,CNAME,colorNames,
     TYPES,ATTRS,HAS,CTYPES,RARS,SETS,FX,FXBY,
     newS,newX,hasX,tkey,inList,termLabel,termVal,textHit,termTest,verOK,baseFilter,groupTest,matches,
     BLOCKS,BLOCKSOUT,CORD,SORTS,sortCards,runSearch,expand,readsAs,suggest,range,applyTyped,

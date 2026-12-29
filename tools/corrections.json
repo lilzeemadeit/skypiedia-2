@@ -1,0 +1,14 @@
+{
+  "about": "Official corrections (errata) from Bandai that its own card list, and so punk-records, still shows the old way. tools/build_cards.py applies them on every build. [card, field, old words, corrected words, where Bandai says so]. Add new ones here.",
+  "fixes": [
+    ["OP18-005", "effect", "for every [Kung Fu Jugon]", "for each of your [Kung Fu Jugon]", "/news/notice_op18.html"],
+    ["OP16-081", "effect", "If you have a Character with a cost of 8 or more", "If there is a Character with a cost of 8 or more", "/news/notice-op16.html"],
+    ["OP14-009", "types", "The Seven Warlords of the Sea", "", "/topics/notice-op14-009.php"],
+    ["OP09-058", "effect", "Return up to 1 of your opponent's Characters with a cost of 6 or less to the owner's hand.", "Your opponent chooses 1 of their Character with a cost of 6 or less and return to the owner's hand.", "/rules/errata_card/"],
+    ["OP06-034", "types", "Fish-Man", "Merfolk", "/rules/errata_card/"],
+    ["ST14-014", "effect", "If you have a Character with a cost of 8 or more", "If there is a Character with a cost of 8 or more", "/rules/errata_card/"],
+    ["OP05-032", "effect", "you may rest up to 1 of your Characters", "you may rest 1 of your Characters", "/rules/errata_card/"],
+    ["OP01-047", "effect", "You may return 1 Character to your hand:", "You may return 1 of your Characters to the owner's hand:", "/rules/errata_card/"],
+    ["ST04-001", "effect", "Trash up to 1 of your opponent's Life cards.", "Trash up to 1 of your opponent's cards from the top of their Life cards.", "/rules/errata_card/"]
+  ]
+}
