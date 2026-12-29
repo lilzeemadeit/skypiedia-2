@@ -38,8 +38,8 @@
   SCREENS.filters=o=>{
     const {p,t}=FL.below(),ts=p.terms||[],res=QS.run(p,t);
     const groups=FL.GROUPS.filter(g=>g[0]!=='mine'||TERMS.mine().length);
-    return `<div class="pop-head"><div class="pop-title"><div class="cw-name">${esc(W('moreFilters'))}</div><div class="sub">${esc(W('flHow'))}</div></div><button class="round dark" data-close aria-label="${esc(W('close'))}">${ICON.x}</button></div>
-    ${ts.length?`<div class="sc-bar fl-tags">${SC.tags(ts,'data-flop','data-floff')}</div>`:''}
+    return `<div class="pop-head"><div class="pop-title"><div class="cw-name">${esc(W('advancedTitle'))}</div><div class="sub">${esc(W('flHow'))}</div></div><button class="round dark" data-close aria-label="${esc(W('close'))}">${ICON.x}</button></div>
+    ${SB.html({...p,q:o.bq||''},{link:1})}
     <div class="fl-list">${groups.map(([id,w])=>{const open=o.open===id,has=FL.picked(id,p);
       return `<div class="th-row"><button class="th-h" data-flopen="${id}" aria-expanded="${open}"><span>${esc(W(w))}</span><span class="sub"><span class="th-val">${esc(has)}</span> <i class="lib-chev${open?' on':''}">›</i></span></button>${open?`<div class="th-in">${BODY[id](ts,o,p,t)}</div>`:''}</div>`}).join('')}</div>
     <div class="bb-foot fl-foot">${res?`<button class="btn dark" data-flclear>${esc(W('clear'))}</button>`:''}<button class="btn accent" data-close>${esc(res?res.length?W('flShow',res.length):W('flNo'):W('done'))}</button></div>`};
@@ -52,7 +52,7 @@
     const i=ts.findIndex(x=>TERMS.same(x,t)),rest=i<0?ts:TERMS.off(ts,i);nav.under({terms:[...rest,{...t,op:yes?'and':'not'}],n:0},{q:''});box()};
   document.addEventListener('click',e=>{
     const o=top();if(!o)return;
-    const b=e.target.closest('[data-fltap],[data-flopen],[data-flwhere],[data-flw],[data-flm],[data-fladd],[data-flcost],[data-flcol],[data-flcm],[data-flop],[data-floff],[data-flclear],[data-fltry]');if(!b)return;e.preventDefault();
+    const b=e.target.closest('[data-fltap],[data-flopen],[data-flwhere],[data-flw],[data-flm],[data-fladd],[data-flcost],[data-flcol],[data-flcm],[data-flclear],[data-fltry]');if(!b)return;e.preventDefault();
     const d=b.dataset,{p,t}=FL.below(),ts=p.terms||[],set=(x,own)=>nav.under({...x,n:0},own);
     if(d.flopen){nav.update({open:o.open===d.flopen?'':d.flopen});const h=document.querySelector(`[data-flopen="${d.flopen}"]`);return h.scrollIntoView({block:'nearest'})}
     if(d.fltap){const x=JSON.parse(d.fltap),n=FL.tap(ts,x);return set({terms:n,...(FL.needsAll(x)&&FL.on(n,x)>0?{all:1}:{})})}
@@ -63,8 +63,6 @@
     if(d.flcost)return set({cost:tog(p.cost||[],+d.flcost)});
     if(d.flcol)return set({cols:tog(QS.cols(p,t),d.flcol)});
     if('flcm' in d)return set({cmode:d.flcm||null});
-    if(d.flop)return set({terms:SC.turn(ts,+d.flop)});
-    if(d.floff)return set({terms:TERMS.off(ts,+d.floff)});
     if('flclear' in d)return set(SC.NONE);
     if(d.fltry)return set({terms:[...ts,...TERMS.read(d.fltry).filter(x=>!ts.some(y=>TERMS.same(x,y)))]});
   });

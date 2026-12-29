@@ -303,3 +303,21 @@ Last full run 2026-12-28 with the big leader card: 114/114 plain, 1,051/1,051 en
 | New set, new set line (PEB-01), new type and new rarity reach search and filters with no edits | plain | ✓ |
 | Every set is in exactly one group of the set filter; a set the release order doesn't know counts as newest | plain | ✓ |
 | The updater adds missing cards and writes down the day; does nothing when nothing is new; stops and restores if a card is missing from the source | run by hand on old / same / broken data | ✓ |
+
+## The new search (test version, 2026-12-29)
+Checks: `tests/pieces/search.cjs`, plus the older search checks in `tests/browser.cjs`.
+
+| Check | Last run | Result |
+|---|---|---|
+| Words in any order find the same cards; "4 cost blocker", "straw hat blocker" and "rush or blocker not trigger" find exactly the right ones | 2026-12-29 | ✓ |
+| A card number works with a dash, a space or neither; full names find every card with that name; "did you mean" for misspellings | 2026-12-29 | ✓ |
+| One shared bar and drop-down on the search page, add cards, advanced search and pick a leader; the number beside a suggestion is what tapping it gives | 2026-12-29 | ✓ |
+| Full search opens first on the search page and for decks, quick search first for lists; tabs switch and keep what you typed | 2026-12-29 | ✓ |
+| Add buttons sit under the pictures; status tags are small, see-through and clear of cost, power, life and name | 2026-12-29 | ✓ |
+| Cards locked to another leader: 18 known cards read right (all of it, one part, none), no "if your leader…" skipped, every leader asked for exists | 2026-12-29 | ✓ |
+| In a deck those cards are faded, say which leader they need, can still be added, and one checkbox hides them; refresh keeps it; lists don't show it | 2026-12-29 | ✓ |
+| Card types: untick any kind to hide it, tick to bring it back; decks browse everything at once; refresh keeps it | 2026-12-29 | ✓ |
+| Sort is plain text above the cards, apart from the filters; the size buttons beside it switch two / three / four across or a list, and each place remembers its own | 2026-12-29 | ✓ |
+| Three across is the start for browsing and decks; a list is the start only when adding to a list; every filter is there in every view | 2026-12-29 | ✓ |
+
+Older checks changed with the design (same strength): cost on the search page is a drop-down; suggestions come in groups; the "nami" count now checks whole-word starts in names, types and text; pick a leader uses the shared bar; "more filters" is "advanced".
