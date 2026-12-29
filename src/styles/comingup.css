@@ -1,0 +1,30 @@
+/* extras on home: the row of new cards (gallery.js) and the dates (calendar.js) */
+.home-part{display:flex;flex-direction:column}
+.up-box,.da-box{border-radius:28px;padding:16px 0 18px;overflow:hidden}.da-box{padding:14px 18px 8px}
+.up-h{display:flex;align-items:center;gap:10px;min-height:28px}.up-h>b{flex:1;font-size:16px}.up-box .up-h{padding:0 18px 10px}.up-no{margin:0;padding:4px 18px}.da-box .up-no{padding:4px 0 10px}
+.up-row{display:flex;gap:10px;overflow-x:auto;padding:0 18px;scroll-padding:0 18px;scroll-snap-type:x proximity;scrollbar-width:none}.up-row::-webkit-scrollbar{display:none}
+.up-c{flex:none;padding:0;background:none;width:96px;scroll-snap-align:start}
+.up-ph{position:relative;width:100%;aspect-ratio:600/838;border-radius:9px;color:#1d1b22}.up-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.up-alt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px;font-size:11px;text-align:center;overflow-wrap:anywhere;background:rgba(255,255,255,.6)}.up-alt b{font-size:13px}
+/* one of them, big */
+.pop-layer[data-pop-name="upcard"]{background:rgba(10,9,14,.96);align-items:stretch;--t:#fff;--i:255 255 255}
+.pop-layer[data-pop-name="upcard"] .pop-sheet{background:none;backdrop-filter:none;-webkit-backdrop-filter:none;max-width:none;height:100%;max-height:none;border-radius:0;padding:0;gap:0;position:relative;--t:#fff}
+.up-big{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:none;padding:66px 16px 12px}
+.up-big .up-ph{width:min(100%,calc((100vh - 170px) * .716));width:min(100%,calc((100dvh - 170px) * .716));border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.5)}.up-big .up-alt{font-size:15px}.up-big .up-alt b{font-size:22px}
+.up-cap{display:flex;flex-direction:column;align-items:center;gap:3px;padding:0 16px 28px;color:#fff;font-size:14px;text-align:center}.up-cap b{font-size:19px}.up-gone{margin:auto;color:#fff}
+/* dates */
+.da-all{background:none;padding:8px 0 8px 12px;margin:-8px 0;font-size:14px;font-weight:700;color:var(--accent2)}
+.da-row{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;padding:8px 0;background:none;text-align:left;font:inherit;color:var(--t)}
+.da-box .da-row+.da-row{border-top:1px solid rgb(var(--i)/.14)}
+.da-day{width:38px;flex:none;display:flex;flex-direction:column;align-items:center;line-height:1.1}.da-day b{font-size:20px;font-weight:700;letter-spacing:-.02em}.da-day.now b{font-size:15px}.da-day small{font-size:12px;color:var(--sub)}
+.da-mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.da-mid>b{font-size:15px;font-weight:600}.da-mid .sub{line-height:1.35}
+.da-dot{display:inline-block;width:7px;height:7px;border-radius:50%;flex:none}.da-mid .da-dot{margin-right:6px;vertical-align:1px}
+.da-ks{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:0 18px;flex:none}.da-ks::-webkit-scrollbar{display:none}.da-ks .chip{gap:6px;flex:none;height:38px;padding:0 13px}
+.da-cal{border-radius:20px;padding:10px 12px 12px}.da-mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.da-mh .round{background:none;backdrop-filter:none;-webkit-backdrop-filter:none}.da-mh .round:disabled{opacity:.3;cursor:default}
+.da-g{display:grid;grid-template-columns:repeat(7,1fr);justify-items:center}.da-g>small{font-size:12px;color:var(--sub);padding:4px 0}
+.da-c{width:100%;max-width:46px;height:42px;border-radius:12px;padding:5px 0 0;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px;color:var(--sub)}button.da-c{color:var(--t);font-weight:700}
+.da-c.today>span:first-child{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}.da-c.on{background:rgb(var(--i)/.16)}.da-dots{display:flex;gap:3px;height:7px}
+.da-list{display:flex;flex-direction:column;gap:8px}.da-list .da-row{border-radius:16px;padding:10px 14px}.da-foot{margin:2px;line-height:1.4}
+/* the switches in themes */
+.ex-row{display:flex;align-items:center;gap:12px;min-height:44px}.ex-row>span{flex:1;display:flex;flex-direction:column;gap:2px;font-size:15px}.ex-row b{font-weight:600}
+@media (min-width:900px){.home-part{width:760px;align-self:center}.up-c{width:120px}}
