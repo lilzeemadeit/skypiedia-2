@@ -1,5 +1,6 @@
 /* bounty board, buy lists, change version, and checking a pasted list */
-.by-h{display:flex;align-items:baseline;gap:16px;margin-top:6px}.by-h h2{flex:1;margin:0;font-size:20px;font-weight:800;text-align:left}.by-h h2.lb-wanted{font-size:22px;font-weight:400;height:auto;letter-spacing:.04em}
+.by-h{display:flex;align-items:baseline;gap:16px;margin-top:6px}.by-h h2{flex:1;margin:0;font-size:20px;font-weight:800;text-align:left}.by-h h2.lb-wanted{font-size:22px;font-weight:400;height:auto;letter-spacing:.04em;color:inherit}
+.cw-name .lib-dots{display:inline-flex;vertical-align:1px;margin-right:4px}
 .by-link{background:none;padding:6px 0;color:var(--accent2);font:inherit;font-weight:700;font-size:14.5px}
 .by-top,.vr-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px}
 .by-t,.vr-t{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:13.5px}.by-t>b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.by-t .ls-tile,.vr-t .ls-tile{width:100%}
@@ -13,7 +14,7 @@
 .by-acts{flex-basis:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:-2px}
 .by-ver{background:none;border:1.5px solid rgb(var(--i)/.4);border-radius:999px;color:var(--t);font:inherit;font-weight:650;font-size:13px;padding:6px 13px;align-self:flex-start}
 .by-note,.st-note{margin:0;font-size:14px;line-height:1.35;overflow-wrap:anywhere}.by-note{flex-basis:100%;border-top:1px solid rgb(var(--i)/.14);padding-top:8px}
-.st-note{background:rgb(var(--i)/.1);border-radius:8px;padding:6px 9px;font-size:13.5px}
+.st-note{border-left:3px solid rgb(var(--i)/.35);padding:1px 0 1px 9px;font-size:14px;color:var(--t)}
 .by-row .ls-noteedit{flex-basis:100%}
 .by-filter{display:flex;align-items:center;gap:10px}.by-filter .qs-dots{gap:7px;flex:1;justify-content:flex-start}.by-filter .qs-dots .qs-dot{width:32px;height:32px;font-size:13px}.by-filter .qs-num{flex:none;max-width:130px}
 .by-all{align-self:flex-start;text-decoration:underline;text-underline-offset:3px;padding:0}
@@ -21,6 +22,8 @@
 .vr-t.on .ph{outline:3px solid var(--accent);outline-offset:1px}.vr-n{font-size:13.5px;font-weight:650;align-self:flex-start;text-align:left;overflow-wrap:anywhere}.vr-t .ls-tile{align-items:stretch}
 .st-need{font-size:18px;line-height:1.2}.st-name{line-height:1.3;overflow-wrap:anywhere}.ss-n{font-size:20px}
 .ic-link{display:flex;justify-content:space-between;align-items:center;border:1.5px dashed rgb(var(--i)/.45);border-radius:14px;background:none;color:var(--t);font:inherit;font-weight:700;font-size:14.5px;padding:11px 15px;text-align:left}.ic-link i{font-style:normal}
+.ic-line .by-link{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .ic-t{font-size:19px}.ic-line{display:flex;align-items:center;gap:14px}.ic-line span{flex:1;min-width:0;overflow-wrap:anywhere}
 .dk-tobuy{align-self:flex-start}
 .dk-foot .btn{padding:0 8px;font-size:14px;line-height:1.15}
+.ic-t~.sub{margin:0}

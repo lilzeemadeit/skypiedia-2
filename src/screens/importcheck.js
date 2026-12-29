@@ -47,9 +47,10 @@ const FINDL={
   q:p=>p.q!=null?p.q:FINDL.words(FINDL.line(p)||''),
   hits(p){const o=CHK.at(2),q=FINDL.q(p),ok=c=>o.l.type!=='deck'||FROM.ok(o.l,c);if(!q.trim())return [];
     const name=E.norm(q),all=E.CARDS.filter(ok),a=all.filter(c=>c.id.toLowerCase()===q.trim().toLowerCase()||E.norm(c.name).includes(name));if(a.length)return a.slice(0,40);
-    /* nothing has all of it: names that share the most with it, letter by letter, so "zorro" still finds Zoro */
-    const two=s=>{const t=E.norm(s).replace(/[^a-z0-9]+/g,' ').split(' ').filter(w=>w.length>1);return new Set(t.flatMap(w=>[...w].map((_,i)=>(' '+w).slice(i,i+2))))},Q=two(q);
-    return all.map(c=>{const n=two(c.name);let k=0;n.forEach(x=>{if(Q.has(x))k++});return [k/Math.max(4,n.size),c]}).filter(x=>x[0]>=.4).sort((x,y)=>y[0]-x[0]||x[1].id.localeCompare(y[1].id)).slice(0,40).map(x=>x[1])},
+    /* nothing has all of it: names with the word that looks most like one of yours, so "zorro" still finds Zoro */
+    const ws=t=>String(t).toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,' ').split(' ').filter(w=>w.length>2&&w!=='the'),two=w=>[...w+' '].map((_,i)=>(' '+w+' ').slice(i,i+2)),Q=ws(q).map(two),like=(a,b)=>2*a.filter(x=>b.includes(x)).length/(a.length+b.length),seen={};
+    const best=n=>seen[n]??(seen[n]=Math.max(0,...ws(n).map(two).flatMap(w=>Q.map(x=>like(x,w)))));
+    return all.map(c=>[best(c.name),c]).filter(x=>x[0]>=.6).sort((x,y)=>y[0]-x[0]||x[1].id.localeCompare(y[1].id)).slice(0,40).map(x=>x[1])},
   list(p){const h=FINDL.hits(p);return h.length?h.map(c=>`<button class="qs-row qs-src" data-flpick="${esc(c.id)}"><span class="ph qs-pic">${picImg(c.ver[0][0])}</span><span class="lib-mid"><b>${esc(c.name)}</b><span class="sub">${esc([c.id,c.cost!=null&&c.cat!=='Leader'?W('costN',c.cost):'',c.power!=null?c.power:''].filter(x=>x!=='').join(' · '))}</span></span></button>`).join(''):`<p class="sub lib-empty">${esc(W('icNoHit'))}</p>`},
 };
 SCREENS.findline=p=>{const line=FINDL.line(p);return `<div class="pop-head"><div class="pop-title"><div class="cw-name">${esc(W('icFindTitle'))}</div><div class="sub">${esc(line||'')}</div></div><button class="round dark" data-close aria-label="${esc(W('close'))}">${ICON.x}</button></div>
