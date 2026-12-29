@@ -33,6 +33,13 @@ function makeEngine(DATA, today = new Date()) {
   /* blocks with no legal card left */
   const BLOCKSOUT=BLOCKS.filter(b=>!CARDS.some(c=>c.blk===b&&legal(c)));
   const maxCopies=c=>/you may have any number of this card in your deck/i.test(c.text||'')?Infinity:4;
+  /* four Leaders limit what their deck may hold ("you cannot include cards with a cost of 5 or more", "you can only include {East Blue} type cards"):
+     {takes(card), say} read from the Leader's text, or null. New in Skypiedia 2 (2026-12-29); Skypiedia 1 didn't know these. */
+  const DECKRULE={};
+  const deckRule=id=>{if(id in DECKRULE)return DECKRULE[id];const c=BY[id],t=c&&c.cat==='Leader'&&c.text||'';let r=null,m;
+    if(m=t.match(/you cannot include (cards|Events|Characters|Stages) with a cost of (\d+) or more in your deck/)){const kind=m[1]==='cards'?null:m[1].slice(0,-1),n=+m[2];r={takes:x=>!((!kind||x.cat===kind)&&x.cost>=n),say:`this Leader can't have ${m[1]} with a cost of ${n} or more`}}
+    else if(m=t.match(/you can only include \{([^}]+)\} type cards in your deck/)){const k=norm(m[1]);r={takes:x=>x.types.some(y=>norm(y)===k),say:`this Leader can only have ${m[1]} cards`}}
+    return DECKRULE[id]=r};
 
   /* ---- colors ---- */
   const HEX={R:'#D92D20',Y:'#E8B400',G:'#2E9E5B',B:'#2F6FD6',P:'#8A4FC7',K:'#1D1D1F'};
@@ -235,10 +242,11 @@ function makeEngine(DATA, today = new Date()) {
   function deckCheck(d){
     const issues=[];const n=listCount(d);const ld=BY[d.leader];
     if(n!==50)issues.push(`${n} of 50 cards${n<50?` — ${50-n} to go`:` — ${n-50} too many`}`);
-    const lc=ld.col.split('');
+    const lc=ld.col.split(''),rule=deckRule(d.leader);
     Object.entries(d.cards).forEach(([id,k])=>{const c=BY[id];
       if(k>maxCopies(c))issues.push(`${c.name}: ${k} copies (the limit is 4)`);
       if(!c.col.split('').some(x=>lc.includes(x)))issues.push(`${c.name} (${colorNames(c)}) doesn't match the Leader's colors`);
+      if(rule&&!rule.takes(c))issues.push(`${c.name}: ${rule.say}`);
       if(BANNED.has(id))issues.push(`${c.name} is banned`);else if(!legal(c))issues.push(`${c.name} isn't legal in Standard`)});
     const ids=new Set([d.leader,...Object.keys(d.cards)]);
     PAIRS.forEach(([a,b])=>{if(ids.has(a)&&ids.has(b))issues.push(`Banned pair: ${BY[a]?.name} + ${BY[b]?.name}`)});
@@ -296,7 +304,7 @@ function makeEngine(DATA, today = new Date()) {
   const artLabel=v=>{if(tcgPid(v))return EXLAB[v]||'TCGplayer version';const vi=VI[v];if(!vi)return '';const base=baseOf(v);if(v===base||v.split('@')[0]===base)return 'Regular';return (EXNAME[v]||(/_r\d/.test(v)?'Reprint':'Alt art'))+' · '+vi[2]};
 
   return {DATA,CARDS,BY,VB,VI,baseOf,tcgPid,pn,norm,
-    BANNED,PAIRS,legal,maxCopies,HEX,CNAME,colorNames,
+    BANNED,PAIRS,legal,maxCopies,deckRule,HEX,CNAME,colorNames,
     TYPES,ATTRS,HAS,CTYPES,RARS,SETS,FX,FXBY,
     newS,newX,hasX,tkey,inList,termLabel,termVal,textHit,termTest,verOK,baseFilter,groupTest,matches,
     BLOCKS,BLOCKSOUT,CORD,SORTS,sortCards,runSearch,expand,readsAs,suggest,range,applyTyped,

@@ -33,7 +33,7 @@ SCREENS.addto=p=>{
     const groups={};decks.forEach(d=>(groups[d.leader]=groups[d.leader]||[]).push(d));
     const recent=L=>Math.max(...groups[L].map(d=>d.ts||0));
     const keys=Object.keys(groups).sort((a,b)=>recent(b)-recent(a));
-    const fit=keys.filter(L=>LIB.fits(L,c.id)), other=keys.filter(L=>!LIB.fits(L,c.id));
+    const fit=keys.filter(L=>LIB.fits(L,c.id)), other=keys.filter(L=>!LIB.fits(L,c.id)), ruled=other.some(L=>LIB.colorFits(L,c.id));
     const open=p.open||fit.find(L=>groups[L].some(d=>LIB.count(d,c.id)))||fit[0];
     const row=(d,ok)=>{const n=LIB.size(d),k=LIB.count(d,c.id);
       return `<div class="lib-row"><div class="lib-mid"><b>${esc(d.name)}</b><span class="sub">${n} / 50${n>=50?' · '+esc(W('deckFull')):''}${k?' · '+esc(W('hasAlready',k)):''}${k>=E.maxCopies(c)?' · '+esc(W('maxCopies',k)):''}</span></div>${stepper(d,c.id,ok&&LIB.room(d,c.id))}</div>`};
@@ -42,7 +42,7 @@ SCREENS.addto=p=>{
         ${on?groups[L].sort((a,b)=>(b.ts||0)-(a.ts||0)).map(d=>row(d,ok)).join(''):''}</div>`};
     body=!keys.length?`<p class="sub lib-empty">${esc(W('noDecks'))}</p>`
       :(fit.length?`<div class="lib-label">${esc(W('fits',colsWord))}</div>`+fit.map(L=>grp(L,true)).join(''):'')
-      +(other.length?`<button class="lib-head dark lib-other" data-addset='${esc(JSON.stringify({other:p.other?0:1}))}'><b>${esc(W('otherColors',other.reduce((a,L)=>a+groups[L].length,0)))}</b><span class="sub">${esc(W('cantHold',colsWord))} ›</span></button>`
+      +(other.length?`<button class="lib-head dark lib-other" data-addset='${esc(JSON.stringify({other:p.other?0:1}))}'><b>${esc(W(ruled?'otherRule':'otherColors',other.reduce((a,L)=>a+groups[L].length,0)))}</b><span class="sub">${esc(ruled?W('otherRuleWhy'):W('cantHold',colsWord))} ›</span></button>`
         +(p.other?other.map(L=>grp(L,false)).join(''):''):'');
     foot=`<button class="btn dark" data-addset='{"mk":"deck"}'>${esc(W('newDeck'))}</button><button class="btn accent" data-close>${esc(W('done'))}</button>`;
   }else{

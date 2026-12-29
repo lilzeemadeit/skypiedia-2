@@ -230,7 +230,11 @@ const results=[];const check=(name,ok,note)=>results.push({name,ok:!!ok,note});
     await p.keyboard.press('Escape');await p.waitForTimeout(400);
     const subs=await p.$$eval('.sc-tile .sub',a=>a.map(x=>x.textContent));
     check(`Each picture shows its card number and its own price, never a broken one on ${nm}`,subs.some(x=>/^OP\d\d-\d{3} · \$\d+\.\d\d$/.test(x))&&!subs.some(x=>/NaN|undefined|null|object/.test(x)),subs.slice(0,3).join(' | '));
+    check(`Every price under a picture is a link to that exact version on TCGplayer, and never inside a button, on ${nm}`,await p.$$eval('.sc-tile',a=>{let n=0;const ok=a.every(x=>{const q=PRICES.of(x.dataset.scart),l=x.querySelector('a.px');if(!q||q.m==null)return !l;if(!l)return !q.pid;n++;return l.href.includes('/'+q.pid)&&l.target==='_blank'&&l.textContent===money(q.m)&&!l.closest('button')});return ok&&n>5}));
+    {const h0=await p.evaluate(()=>{window.__go=0;addEventListener('click',e=>{const a=e.target.closest('a.px');if(a){window.__go++;e.preventDefault()}},true);return document.querySelector('.sc-tile a.px').textContent});await p.click('.sc-tile a.px');await p.waitForTimeout(200);
+      check(`Tapping a price goes to TCGplayer and doesn't open the card on ${nm}`,!!h0&&(await p.evaluate(()=>window.__go))===1&&(await pops())==='')}
     await p.click('.sc-page [data-qsset=\'{"arts":0}\']');await p.waitForTimeout(150);
+    check(`"1 art": the "from" price opens the cheapest version on TCGplayer on ${nm}`,await p.$$eval('.sc-tile',a=>{let n=0;const ok=a.every(x=>{const l=x.querySelector('a.px');if(!l)return true;n++;const c=E.BY[E.baseOf(x.dataset.scart)],v=PRICES.all(c.id).find(y=>y[2]!=null);return l.href.includes('/'+v[0])&&l.textContent===money(v[2])});return ok&&n>5}));
     check(`"1 art" shows each card once, with its lowest price and how many arts it has on ${nm}`,(await p.$$('.sc-tile')).length===Math.min(60,nW[0])&&/from \$\d+\.\d\d · \d+ arts/.test((await p.$$eval('.sc-tile .sub',a=>a.map(x=>x.textContent))).join('|'))&&(await scN())===`${nW[0]} cards · nami · clear`,await scN());
     await p.reload();await p.waitForTimeout(400);
     check(`Refresh keeps what you typed and "1 art" on ${nm}`,(await scr())==='search'&&(await p.inputValue('#qs-q'))==='nami'&&(await t('.sc-page .qs-seg:nth-child(2) .on'))==='1 art'&&(await p.$$('.sc-tile')).length>10);
