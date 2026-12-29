@@ -31,3 +31,10 @@ const CONFIG={
   extrasUrl:'extras.json',
 };
 CONFIG.cardImg=CONFIG.supabaseUrl+'/functions/v1/card-img?id=';
+
+/* The test version (built with --test, served from its own folder): the same app with its own saved data, so nothing you
+   do there can reach your real decks. Every key goes from skypiedia2.x to skypiedia2.test.x, and prices are read from
+   the real site's folder. It starts with a copy of your decks (lib/testver.js). */
+const REALKEYS={...CONFIG.keys};
+if(window.TESTVER){for(const k in CONFIG.keys)CONFIG.keys[k]=CONFIG.keys[k].replace('skypiedia2.','skypiedia2.test.');
+  CONFIG.pricesUrl='../prices.json';CONFIG.extrasUrl='../extras.json'}
