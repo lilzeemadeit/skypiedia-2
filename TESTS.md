@@ -268,7 +268,7 @@ Last full run 2026-12-28 with own stamps: 71/71 plain, 1,051/1,051 engine, safet
 | Cost, power from / to, counter, leader life, colors (any / all / only), kind, attribute, rarity, set, banned / rotated out / pair ban | 2026-12-28 | ✓ both |
 | A set or rarity shows only those printings | 2026-12-28 | ✓ both |
 | Refresh keeps it open; ×, back and "show" all keep the picks; clear leaves the pop-up open | 2026-12-28 | ✓ both |
-| Block number (Z, 2026-12-28): pick one or several, blocks 1 to 5 and x; numbers follow Bandai's list (40 block X, 15 older cards that count as block 4); block 1 switches to all; "block 3" can be typed too; refresh keeps it | 2026-12-28 | ✓ both |
+| Block number (Z, 2026-12-28): pick one or several, blocks 1 to 5 and x; numbers follow Bandai's list (41 block X: the 40 listed plus EB04-061, reprinted as X in OP-17; 15 older cards that count as block 4); block 1 switches to all; "block 3" can be typed too; refresh keeps it | 2026-12-28 | ✓ both |
 
 Last full run 2026-12-28 with more filters: 82/82 plain, 1,051/1,051 engine, safety, 573/573 phone + 573/573 desktop.
 
@@ -317,3 +317,11 @@ Checks in `tests/pieces/comingup.cjs` (phone).
 | Cards leave the row when their set comes out, passed dates hide, and nothing breaks when nothing is left | 2026-12-29 | ✓ |
 | Readable in all six themes, casual and formal, nothing spills off the side | 2026-12-29 | ✓ |
 | All 18 card pictures load and match their names (looked at each) | 2026-12-29 | ✓ |
+
+### Bandai's card rules (2026-12-29, test version; compared with Bandai's own pages)
+| Check | Last run | Result |
+|---|---|---|
+| Block X list, block 4 list, 6 bans, 5 banned pairs, and every card and version match Bandai's site | 2026-12-29 | ✓ |
+| EB04-061 counts as block X (its OP-17 printing says X) | 2026-12-29 | ✓ |
+| Rotation goes by the date: block 2 leaves on April 1, 2027, then one block every April 1; block X stays | 2026-12-29 | ✓ |
+| The 9 corrected cards Bandai's own list still shows the old way (tools/corrections.json) show the corrected words | 2026-12-29 | ✓ |
