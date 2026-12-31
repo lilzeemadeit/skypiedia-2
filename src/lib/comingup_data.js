@@ -7,7 +7,7 @@
      w = [casual, formal] small line, u = the page it came from. Local events: only LA, Washington, Georgia, North Carolina (Z, 2026-12-29).
    All checked 2026-12-29 on the page in u. Collect-A-Con lists One Piece but hasn't announced promos, so the line never says promo. */
 const COMING={
-  checked:'2026-12-29',
+  checked:'2026-12-31',
   SETS:{EB06:['East Blue','2027-01-29']},
   CARDS:[
     ['EB06-001','Monkey.D.Luffy','EB06-001-a6043fec870849c0'],['EB06-003','Shanks','EB06-003-d83d6f053e830bf9'],
@@ -37,6 +37,7 @@ const COMING={
     {id:'nikesign4',k:'sign',d:'2027-03-18',t:['nike tournament, april','Nike tournament, April'],w:['opens 11 am pacific on TCG+','Opens at 11 AM Pacific on TCG+'],u:'https://en.onepiece-cardgame.com/events/02_573.html'},
     {id:'peb01',k:'drop',d:'2027-04-23',t:['The Drawing of Your Dreams · PEB-01','The Drawing of Your Dreams (PEB-01)'],w:['premium set, $7.99 a pack','Premium extra booster, $7.99 per pack'],u:'https://en.onepiece-cardgame.com/products/peb01.html'},
     {id:'la1',k:'event',d:'2027-04-24',to:'2027-04-25',t:['Collect-A-Con los angeles','Collect-A-Con Los Angeles'],w:['LA · big card show with one piece','Los Angeles. Card show featuring One Piece'],u:'https://collectaconusa.com/losangeles/'},
+    {id:'ib11',k:'drop',d:'2027-06-04',t:['illustration boxes 11 + 12','Illustration Boxes 11 & 12'],w:['date from a distributor, not from bandai yet','Date from a distributor. Not yet announced by Bandai'],u:'https://www.southernhobby.com/products_recent.php'},
     {id:'eb07',k:'drop',d:'2027-07-23',t:['EB-07 extra booster','EB-07 extra booster'],w:['date from a distributor, not from bandai yet','Date from a distributor. Not yet announced by Bandai'],u:'https://www.southernhobby.com/bandai-one-piece-card-game-extra-booster-box-eb-07-/p85148/'},
     {id:'clt',k:'event',d:'2027-08-14',to:'2027-08-15',t:['Collect-A-Con charlotte','Collect-A-Con Charlotte'],w:['north carolina · big card show with one piece','North Carolina. Card show featuring One Piece'],u:'https://collectaconusa.com/charlotte/'},
     {id:'atl2',k:'event',d:'2027-09-11',to:'2027-09-12',t:['Collect-A-Con atlanta, again','Collect-A-Con Atlanta (second show)'],w:['georgia · big card show','Georgia. Card show'],u:'https://collectaconusa.com/'},
