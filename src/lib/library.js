@@ -40,7 +40,7 @@ const LIB={
       else{if(!l.cards[cid])return false;const v=VSET.of(l,cid);if(v.length>1)return VSET.step(l,cid,v.some(x=>x[0]===art)?art:v[v.length-1][0],-1);if(--l.cards[cid]<=0){if(l.alts)delete l.alts[cid];delete l.cards[cid];if(l.vers)delete l.vers[cid];if(l.hl)delete l.hl[cid]}}
     }else{
       if(d>0)l.cards[art]=(l.cards[art]||0)+1;
-      else{const k=l.cards[art]?art:Object.keys(l.cards).find(k=>E.baseOf(k)===cid);if(!k)return false;if(--l.cards[k]<=0)delete l.cards[k]}
+      else{const k=l.cards[art]?art:Object.keys(l.cards).find(k=>E.baseOf(k)===cid);if(!k)return false;if(--l.cards[k]<=0){delete l.cards[k];if(l.hl&&!LIB.count(l,cid))delete l.hl[cid]}}
     }
     l.ts=Date.now();store.save();return true;
   },

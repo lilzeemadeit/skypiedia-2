@@ -106,6 +106,7 @@ Object.assign(WORDS,{
   noHl:       ['no highlight','No highlight'],
   addNCards:  [n=>`add ${plural(n,'card','cards')}`,n=>`Add ${plural(n,'card','cards')}`],
   highlights: ['highlights','Highlights'],
+  hlCard:     [n=>`highlight ${n}`,n=>`Highlight ${n}`],
   highlight:  ['highlight','Highlight'],
   clearHl:    ['clear','Clear'],
   onlyColor:  ['show only this color','Show only this color'],

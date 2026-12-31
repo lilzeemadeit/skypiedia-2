@@ -5,12 +5,18 @@
 .g4 .dk-n,.pk-strip .dk-n{font-size:12.5px}
 .lp-c,.pk-c{display:flex;flex-direction:column;align-items:center;gap:3px;flex-shrink:0}
 .od-now{outline:0}.od-now .ph{outline:3px solid var(--accent2);outline-offset:2px}
-/* the count and a small "version" button side by side; the smallest pictures show only its arrows */
+/* the count and a small "version" button side by side; smaller pictures show only its arrows */
 .ls-open{display:block;width:100%;padding:0;background:none;color:inherit}.ls-open .ph{display:block}
 .ls-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 7px;width:100%}
 .ls-ver{position:relative;display:flex;align-items:center;justify-content:center;height:26px;padding:0 9px;border-radius:999px;background:none;border:1.5px solid rgb(var(--i)/.4);color:var(--t);font:inherit;font-size:12px;font-weight:650;line-height:1}
 .ls-ver::after{content:"";position:absolute;inset:-7px -5px}
-.ls-ver svg{display:none}.g4 .ls-ver span{display:none}.g4 .ls-ver svg{display:block}.g4 .ls-ver{width:30px;padding:0}.g4 .ls-foot{gap:2px 5px}
+.ls-ver svg{display:none}.g4 .ls-ver span{display:none}.g4 .ls-ver svg{display:block}.g4 .ls-ver{width:28px;padding:0}.g4 .ls-foot{gap:2px 4px}
+@media(max-width:899px){.g3 .ls-ver span{display:none}.g3 .ls-ver svg{display:block}.g3 .ls-ver.ls-ver{width:30px;padding:0}}
 .g3 .ls-ver{padding:0 7px;font-size:11.5px}.g3 .ls-foot{gap:2px 5px}
 .ls-sum{font-size:16px;font-weight:800;padding:0 10px}
 .vr-step{margin-top:auto;padding-top:6px;justify-content:space-between}
+/* highlight button, and the row of colors that opens under the card (dense: the other cards close up around it) */
+.hl-btn{position:relative;flex:none;width:26px;height:26px;padding:0;border-radius:50%;background:none;border:1.5px solid rgb(var(--i)/.4);color:var(--t);display:flex;align-items:center;justify-content:center}
+.hl-btn::after{content:"";position:absolute;inset:-7px -3px}.hl-btn.set{border-color:rgb(var(--i)/.75)}
+.g4 .hl-btn{width:24px;height:24px}.ls-row .hl-btn{width:30px;height:30px}
+.gal{grid-auto-flow:dense}.hl-tray{grid-column:1/-1;display:flex;flex-direction:column;gap:8px;padding:10px 14px;border-radius:14px}.hl-tray .cw-hl-dots{gap:10px}

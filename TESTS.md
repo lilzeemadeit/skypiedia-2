@@ -376,3 +376,4 @@ Checks: `tests/pieces/versionbtn.cjs` (28), plus everything above run again.
 | A small version button beside every amount on lists and decks, in all three picture sizes | 2026-12-31 | ✓ |
 | Several versions of one card are one card with split art and one total; − / + under each version sets how many | 2026-12-31 | ✓ |
 | A deck still never holds more than 4 copies; notes stay; refresh and back lose nothing; copying brings every version | 2026-12-31 | ✓ |
+| Highlight button beside the amount on every card, lists and decks: colors open in a row under the card, one tap sets it (`tests/pieces/hlbtn.cjs`) | 2026-12-31 | ✓ |
