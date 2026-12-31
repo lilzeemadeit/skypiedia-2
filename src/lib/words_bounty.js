@@ -68,7 +68,7 @@ Object.assign(WORDS,{
   byText:     ['text','Text'],
   byShowNotes:['show notes','Show notes'],
   // change version
-  vrChange:   ['change version','Change version'],
+  vrChange:   ['change version','Change version'], vrHow: ['− and + set how many of each','Use − and + to set how many of each'], vrAll: ['switch all to this','Switch all to this'], vrDone: ['done','Done'], vrFull: ['this deck can\'t take another copy. use − on one version, then + on another','This deck cannot take another copy. Use − on one version, then + on another'], vrShort: ['version','Version'], vrChangeOf: [n=>`change the version of ${n}`,n=>`Change the version of ${n}`],
   vrMany:     ['tap every version you\'d be happy with','Select every version you would accept'],
   vrOne:      ['pick a version','Choose a version'],
   vrUse:      [n=>n>1?`use these ${n}`:'use this one',n=>n>1?`Use these ${n}`:'Use this one'],

@@ -12,10 +12,10 @@ const LTOOLS={
     if(notes.length)l.notes=notes.join('\n\n');store.save();return l},
   /* the different cards in these lists that could go in a deck (no leaders) */
   cids:ls=>[...new Set(ls.flatMap(l=>Object.keys(l.cards).map(E.baseOf)))].filter(c=>E.BY[c]&&E.BY[c].cat!=='Leader'),
-  toDeck(d,ls,col){LTOOLS._was=JSON.stringify({id:d.id,cards:d.cards,vers:d.vers,hl:d.hl,pk:d.pk});const n=LIB.size(d);
+  toDeck(d,ls,col){LTOOLS._was=JSON.stringify({id:d.id,cards:d.cards,vers:d.vers,alts:d.alts,hl:d.hl,pk:d.pk});const n=LIB.size(d);
     ls.forEach(l=>PK.add(d,{id:l.id,name:l.name,cards:Object.fromEntries(Object.entries(l.cards).filter(([k])=>E.BY[E.baseOf(k)]&&LIB.fits(d.leader,E.baseOf(k))))},col));return LIB.size(d)-n},
   undo(){const w=LTOOLS._was&&JSON.parse(LTOOLS._was),d=w&&LIB.byId(w.id);LTOOLS._was=null;if(!d)return;
-    ['cards','vers','hl','pk'].forEach(k=>{if(w[k]===undefined)delete d[k];else d[k]=w[k]});store.save()},
+    ['cards','vers','alts','hl','pk'].forEach(k=>{if(w[k]===undefined)delete d[k];else d[k]=w[k]});store.save()},
 };
 const ltHead=(t,s)=>`<div class="pop-head"><div class="pop-title"><div class="cw-name">${esc(t)}</div><div class="sub">${esc(s)}</div></div><button class="round dark" data-close aria-label="${esc(W('close'))}">${ICON.x}</button></div>`;
 SCREENS.todeck=p=>{

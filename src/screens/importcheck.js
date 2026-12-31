@@ -37,7 +37,7 @@ document.addEventListener('click',e=>{const x=e.target.closest('[data-ic],[data-
   if(d.icdrop){l.later=l.later.filter((_,i)=>i!==+d.icdrop);if(!l.later.length)delete l.later;store.save();return nav.redraw()}
   if(d.icfind)return nav.pop('findline',{i:+d.icfind,from:d.icfrom});
   if(d.ic==='keep')return nav.update({ask:0});if(d.ic==='replace')return nav.update({ask:1});
-  if(d.ic==='replace-yes'){l.cards={};const v=l.vers||{};l.vers={};if(v[l.leader])l.vers[l.leader]=v[l.leader];if(l.hl)delete l.hl}
+  if(d.ic==='replace-yes'){l.cards={};const v=l.vers||{};l.vers={};if(v[l.leader])l.vers[l.leader]=v[l.leader];if(l.hl)delete l.hl;delete l.alts}
   nav.update({chk:null,txt:'',ask:0,done:CHK.add(l,k)})});
 /* find the card a pasted line meant: starts from the line's own words */
 const FINDL={

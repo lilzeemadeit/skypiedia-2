@@ -368,3 +368,11 @@ Checks: `tests/checks.mjs`, `tests/browser.cjs` (phone and desktop), `tests/piec
 | Store mode by list, notes switch, got one / undo; what you got counts as yours and can be undone | 2026-12-29 | ✓ both |
 | Pasting: check every card first, "find it" / "later", nothing goes in until "add", replace asks | 2026-12-29 | ✓ both |
 | Lvl5.5 finds: two separate readers agree on every card in the game; every name in the texts is a real card | 2026-12-29 | ✓ |
+
+### Card versions (Z, 2026-12-31, /test only)
+Checks: `tests/pieces/versionbtn.cjs` (28), plus everything above run again.
+| Check | Last run | Result |
+|---|---|---|
+| A small version button beside every amount on lists and decks, in all three picture sizes | 2026-12-31 | ✓ |
+| Several versions of one card are one card with split art and one total; − / + under each version sets how many | 2026-12-31 | ✓ |
+| A deck still never holds more than 4 copies; notes stay; refresh and back lose nothing; copying brings every version | 2026-12-31 | ✓ |

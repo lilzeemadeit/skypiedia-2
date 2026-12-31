@@ -82,7 +82,7 @@ const BB={
   about(rows){const c=BB.cost(rows);return PRICES.P&&rows.some(r=>r.left)?W('stAbout',money(c.sum),c.no):''},
   SORT:(a,b)=>a.c.id.localeCompare(b.c.id)||a.art.localeCompare(b.art),
   /* the picture; two or more okay versions share it, split corner to corner */
-  pic:r=>picImg(r.arts[0])+(r.arts[1]?`<span class="by-split">${picImg(r.arts[1])}</span><i class="by-slash"></i>`:''),
+  pic:r=>VSET.pic(r.arts),
   /* each okay version with its own price, a link to its page */
   prices:r=>r.arts.map(a=>{const t=BB.tcg(a);return `<span class="sub by-v">${esc(BB.label(a))}${t&&t.m!=null?' · '+px(t.pid,t.m):''}</span>`}).join(''),
   title(ids){return ids.map(BB.name).join(' + ')},

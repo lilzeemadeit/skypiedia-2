@@ -7,6 +7,7 @@
    - every card with −/+ and an optional little note under it (tap its name; Z, 2026-12-11)
      (lists take any number; at 0 the card leaves the list, the list stays)
    - add cards opens the add cards pop-up (quick search)
+   Several versions of one card show as one card with its art split; the version button sets how many of each (Z, 2026-12-31).
    Tapping a card opens the same card window as everywhere, on that exact art; ‹ › follow this list's order. */
 const LS={
   keys(l){return Object.keys(l.cards).filter(k=>E.BY[E.baseOf(k)]).sort((a,b)=>E.BY[E.baseOf(a)].name.localeCompare(E.BY[E.baseOf(b)].name)||a.localeCompare(b))},
@@ -20,11 +21,11 @@ SCREENS.list=p=>{
   const mi=(k,w,extra='')=>`<button class="ls-mi" data-lsmenu="${k}"${extra}>${esc(W(w))}</button>`;
   const menuBox=!menu?'':menu==='del'?`<div class="ls-menu sheet"><b>${esc(W('delAsk',l.name))}</b><p class="sub">${esc(W('delWhy'))}</p><div class="lib-foot"><button class="btn accent" data-lsmenu="close">${esc(W('keepIt'))}</button><button class="btn dark ls-danger" data-lsmenu="del-yes">${esc(W('yesDelete'))}</button></div></div>`
     :`<div class="ls-menu sheet">${mi('rename','mRename')}${mi('tags','mTags')}${mi('pin',l.pinned?'mUnpin':'mPin')}${LIB.size(l)?mi('todeck','ltToDeck')+mi('own','owMenu')+mi('pic','pcList'):''}${mi('export','mExport')}${menu==='copied'?`<p class="sub ls-msg">${esc(W('mCopied'))}</p>`:''}${mi('dup','mDup')}${mi('arch',l.archived?'restore':'mArchive')}${mi('del','mDelete',' style="color:var(--danger)"')}</div>`;
-  const note=k=>(l.cnotes||{})[k]||'';
-  const row=k=>{const c=E.BY[E.baseOf(k)],a=E.artLabel(k);
-    return `<div class="lib-row dark lib-card ls-row"><button class="ph ls-pic" data-lcard="${esc(k)}" aria-label="${esc(c.name)}"><img loading="lazy" referrerpolicy="no-referrer" src="${cardImg(k)}" alt="" onerror="${NOIMG}"></button><div class="lib-mid"><button class="ls-name" data-lnote="${esc(k)}" aria-label="${esc(W('editNote',c.name))}"><b>${esc(c.name)}</b></button><span class="sub">${esc([c.id,a&&a!=='Regular'?a.toLowerCase():''].filter(Boolean).join(' · '))}</span>${p.noting===k?`<span class="ls-noteedit"><input class="lib-input" id="ls-cnote" value="${esc(note(k))}" placeholder="${esc(W('notePh'))}" maxlength="80" autocomplete="off"><button class="btn accent" data-lnotesave="${esc(k)}">${esc(W('save'))}</button></span>`:note(k)?`<button class="ls-cn" data-lnote="${esc(k)}">✎ ${esc(note(k))}</button>`:''}<button class="by-ver" data-pop="version" data-params="${esc(JSON.stringify({for:'own',id:l.id,k}))}">${esc(W('vrChange'))}</button></div>
-      <span class="lib-step"><button class="dark" data-lstep="${esc(k)}" data-d="-1" aria-label="${esc(W('oneLess'))}">−</button><b>${l.cards[k]}</b><button class="accent" data-lstep="${esc(k)}" data-d="1" aria-label="${esc(W('oneMore'))}">+</button></span></div>`};
-  const tile=k=>cardTile({k,c:E.BY[E.baseOf(k)],n:l.cards[k],attr:`data-lcard="${esc(k)}"`});
+  const groups=VSET.groups(l),note=k=>VSET.note(l,E.baseOf(k));
+  const row=g=>{const k=g.arts[0],c=g.c,a=E.artLabel(k),two=g.v.length>1;
+    return `<div class="lib-row dark lib-card ls-row"><button class="ph ls-pic" data-lcard="${esc(k)}" aria-label="${esc(c.name)}">${VSET.pic(g.arts)}</button><div class="lib-mid"><button class="ls-name" data-lnote="${esc(k)}" aria-label="${esc(W('editNote',c.name))}"><b>${esc(c.name)}</b></button><span class="sub">${esc([c.id,two?VSET.words(g.v):a&&a!=='Regular'?a.toLowerCase():''].filter(Boolean).join(' · '))}</span>${p.noting===k?`<span class="ls-noteedit"><input class="lib-input" id="ls-cnote" value="${esc(note(k))}" placeholder="${esc(W('notePh'))}" maxlength="80" autocomplete="off"><button class="btn accent" data-lnotesave="${esc(k)}">${esc(W('save'))}</button></span>`:note(k)?`<button class="ls-cn" data-lnote="${esc(k)}">✎ ${esc(note(k))}</button>`:''}<button class="by-ver" data-pop="version" data-params="${esc(JSON.stringify({for:'own',id:l.id,k}))}">${esc(W('vrChange'))}</button></div>
+      ${two?`<b class="ls-sum">×${g.n}</b>`:`<span class="lib-step"><button class="dark" data-lstep="${esc(k)}" data-d="-1" aria-label="${esc(W('oneLess'))}">−</button><b>${l.cards[k]}</b><button class="accent" data-lstep="${esc(k)}" data-d="1" aria-label="${esc(W('oneMore'))}">+</button></span>`}</div>`};
+  const tile=g=>{const k=g.arts[0];return cardTile({arts:g.arts,c:g.c,n:g.n,attr:`data-lcard="${esc(k)}"`,ver:{for:'own',id:l.id,k}})};
   return `<div class="page ls-page"><div class="top"><button class="round dark" data-back aria-label="${esc(W('back'))}">${ICON.back}</button><h1>${esc(l.name)}</h1>${l.archived?`<span class="dk-done-pill">${esc(W('archived'))}</span>`:''}<button class="round dark dk-star${LIB.isFav(l)?' on':''}" data-lsstar aria-pressed="${LIB.isFav(l)}" aria-label="${esc(W('favorite'))}">${LIB.isFav(l)?'★':'☆'}</button><button class="round dark ls-more" data-lsmenu="${menu?'close':'open'}" aria-label="${esc(W('menu'))}" aria-expanded="${!!menu}">⋯</button></div>
     ${menuBox}
 
@@ -32,7 +33,7 @@ SCREENS.list=p=>{
       <div class="ls-tags">${(l.tags||[]).map(id=>LIB.tag(id)).filter(Boolean).map(chip).join('')}<button class="ls-plus" data-lstag="${p.tagging?'0':'1'}" aria-label="${esc(W('addTag'))}" aria-expanded="${!!p.tagging}">+</button></div>
       ${p.tagging?`<div class="ls-pop sheet"><input class="lib-input" id="ls-tagq" value="${esc(p.tq||'')}" placeholder="${esc(W('tagFind'))}" autocomplete="off"><div id="ls-sugg">${TAGPICK.sugg(l,p.tq||'')}</div></div>`:''}</div>
     ${keys.length?GAL.line(esc(W('sName')),'list'):''}
-    ${keys.length?(grid?`<div class="${GAL.cls('list')}">${keys.map(tile).join('')}</div>`:`<div class="lib-col">${keys.map(row).join('')}</div>`):`<p class="sub lib-empty">${esc(W('listEmpty'))}</p>`}
+    ${keys.length?(grid?`<div class="${GAL.cls('list')}">${groups.map(tile).join('')}</div>`:`<div class="lib-col">${groups.map(row).join('')}</div>`):`<p class="sub lib-empty">${esc(W('listEmpty'))}</p>`}
     <button class="btn accent ls-add" data-pop="addcards" data-id="${esc(l.id)}">${ICON.plus}${esc(W('addCards'))}</button>
     ${keys.length?`<button class="btn dark" data-lsmenu="shop">${esc(W('byShow'))}</button>`:''}${toBuy?`<button class="dk-own dk-tobuy" data-lsmenu="buyview">${esc(W('byToGet',toBuy))} ›</button>`:''}
     <p class="sub">${esc(W('listHint'))}</p></div>`;
@@ -62,7 +63,7 @@ SCREENS.list=p=>{
     if('tagnew' in d){const q=(document.getElementById('ls-tagq')||{}).value||'';if(!q.trim())return;const t=LIB.mkTag(q,LIB.TAGCOLORS[TAGPICK.color]);l.tags=[...(l.tags||[]),t.id];TAGPICK.color=(TAGPICK.color+1)%LIB.TAGCOLORS.length;store.save();return nav.update({tq:'',tagging:0})}
     if(d.lstep){const k=d.lstep;if(+d.d>0)l.cards[k]=(l.cards[k]||0)+1;else if(l.cards[k]&&--l.cards[k]<=0){delete l.cards[k];if(l.cnotes)delete l.cnotes[k]}l.ts=Date.now();store.save();return nav.redraw()}
     if(d.lnote)return nav.update({noting:p.noting===d.lnote?null:d.lnote});
-    if(d.lnotesave){const v=((document.getElementById('ls-cnote')||{}).value||'').trim();l.cnotes=l.cnotes||{};if(v)l.cnotes[d.lnotesave]=v;else delete l.cnotes[d.lnotesave];store.save();return nav.update({noting:null})}
+    if(d.lnotesave){const v=((document.getElementById('ls-cnote')||{}).value||'').trim();VSET.setNote(l,E.baseOf(d.lnotesave),v);store.save();return nav.update({noting:null})}
     if(d.lcard){CARDSEQ.set([...new Set(LS.keys(l).map(E.baseOf))]);return nav.pop('card',artParams(d.lcard))}
     const m=d.lsmenu;
     if(m==='open')return nav.update({menu:'list'});

@@ -5,16 +5,16 @@
 const FROM={
   sources(t,kind){return (kind==='decks'?LIB.decks():LIB.lists()).filter(l=>l.id!==t.id&&LIB.size(l)).sort((a,b)=>(b.ts||0)-(a.ts||0))},
   /* [card, art, copies], cheapest first */
-  rows(s){return (s.type==='deck'?Object.entries(s.cards).map(([id,n])=>[E.BY[id],DK.art(s,id),n]):Object.entries(s.cards).map(([k,n])=>[E.BY[E.baseOf(k)],k,n]))
+  rows(s){return (s.type==='deck'?Object.keys(s.cards).filter(id=>E.BY[id]).flatMap(id=>VSET.of(s,id).map(([a,n])=>[E.BY[id],a,n])):Object.entries(s.cards).map(([k,n])=>[E.BY[E.baseOf(k)],k,n]))
     .filter(x=>x[0]).sort((a,b)=>(a[0].cost??99)-(b[0].cost??99)||a[0].name.localeCompare(b[0].name)||a[1].localeCompare(b[1]))},
   ok(t,c){return t.type!=='deck'||c.cat!=='Leader'&&LIB.fits(t.leader,c.id)},
   /* a deck is topped up to the copies the other one has; a list gets them on top of what's there */
-  addAll(t,s){const was=JSON.stringify({cards:t.cards,vers:t.vers,hl:t.hl});let n=0,left=0;
+  addAll(t,s){const was=JSON.stringify({cards:t.cards,vers:t.vers,alts:t.alts,hl:t.hl});let n=0,left=0;const all={};
     this.rows(s).forEach(([c,k,q])=>{if(!this.ok(t,c)){left+=q;return}
-      let want=t.type==='deck'?Math.max(0,q-LIB.count(t,c.id)):q;while(want>0&&LIB.step(t,c.id,k,1)){want--;n++}left+=want});
+      all[c.id]=(all[c.id]||0)+q;let want=t.type==='deck'?Math.min(q,Math.max(0,all[c.id]-LIB.count(t,c.id))):q;while(want>0&&LIB.step(t,c.id,k,1)){want--;n++}left+=want});
     this._undo={id:t.id,was,ts:t.ts};return {n,left,src:s.id}},
   canUndo(t){const u=this._undo;return !!u&&u.id===t.id&&u.ts===t.ts},
-  undo(t){if(!this.canUndo(t))return;const w=JSON.parse(this._undo.was);['cards','vers','hl'].forEach(k=>{if(w[k])t[k]=w[k];else delete t[k]});this._undo=null;t.ts=Date.now();store.save()},
+  undo(t){if(!this.canUndo(t))return;const w=JSON.parse(this._undo.was);['cards','vers','alts','hl'].forEach(k=>{if(w[k])t[k]=w[k];else delete t[k]});this._undo=null;t.ts=Date.now();store.save()},
   html(p,t,kind){
     const s=p.src&&LIB.byId(p.src);
     if(!s||s.type!==(kind==='decks'?'deck':'list')){const all=this.sources(t,kind);if(!all.length)return `<p class="sub lib-empty">${esc(W(kind==='decks'?'fromNoDecks':'fromNoLists'))}</p>`;

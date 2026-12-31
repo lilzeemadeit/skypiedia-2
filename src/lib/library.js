@@ -33,11 +33,11 @@ const LIB={
   /* its colors, and the leader's own deck rule if it has one ("no cards that cost 5 or more") */
   fits(leader,cid){const r=E.deckRule(leader);return LIB.colorFits(leader,cid)&&(!r||r.takes(E.BY[cid]))},
   colorFits(leader,cid){const lc=E.BY[leader].col;return E.BY[cid].col.split('').some(x=>lc.includes(x))},
-  /* add (+1) or take away (-1) one copy; adding keeps the art you were looking at */
+  /* add (+1) or take away (-1) one copy; adding keeps the art you were looking at, next to any other version already there */
   step(l,cid,art,d){
     if(l.type==='deck'){
-      if(d>0){if(!this.room(l,cid))return false;l.cards[cid]=(l.cards[cid]||0)+1;l.vers=l.vers||{};l.vers[cid]=art}
-      else{if(!l.cards[cid])return false;if(--l.cards[cid]<=0){delete l.cards[cid];if(l.vers)delete l.vers[cid];if(l.hl)delete l.hl[cid]}}
+      if(d>0){if(!this.room(l,cid))return false;if(l.cards[cid])return VSET.step(l,cid,art||DK.art(l,cid),1);l.cards[cid]=(l.cards[cid]||0)+1;l.vers=l.vers||{};l.vers[cid]=art}
+      else{if(!l.cards[cid])return false;const v=VSET.of(l,cid);if(v.length>1)return VSET.step(l,cid,v.some(x=>x[0]===art)?art:v[v.length-1][0],-1);if(--l.cards[cid]<=0){if(l.alts)delete l.alts[cid];delete l.cards[cid];if(l.vers)delete l.vers[cid];if(l.hl)delete l.hl[cid]}}
     }else{
       if(d>0)l.cards[art]=(l.cards[art]||0)+1;
       else{const k=l.cards[art]?art:Object.keys(l.cards).find(k=>E.baseOf(k)===cid);if(!k)return false;if(--l.cards[k]<=0)delete l.cards[k]}

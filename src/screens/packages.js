@@ -13,7 +13,7 @@ const PK={
   /* the list's cards as deck cards: {cid: [count, art]} (leaders and unknown cards left out) */
   cards(l){const out={};Object.entries(l.cards).forEach(([k,n])=>{const cid=E.baseOf(k),c=E.BY[cid];if(!c||c.cat==='Leader')return;if(!out[cid])out[cid]=[0,k];out[cid][0]+=n});return out},
   add(d,l,col){const cs=this.cards(l);d.vers=d.vers||{};
-    Object.entries(cs).forEach(([cid,[n,k]])=>{const max=E.maxCopies(E.BY[cid]);d.cards[cid]=Math.max(d.cards[cid]||0,Math.min(n,max));if(!d.vers[cid])d.vers[cid]=k;if(col!=null)HL.set(d,cid,col,l.name)});
+    Object.entries(cs).forEach(([cid,[n,k]])=>{const max=E.maxCopies(E.BY[cid]),v=!d.cards[cid]&&VSET.of(l,cid);if(v&&v.length>1){let left=max;VSET.put(d,cid,v.map(([a,x])=>{x=Math.min(x,left);left-=x;return [a,x]}))}else d.cards[cid]=Math.max(d.cards[cid]||0,Math.min(n,max));if(!d.vers[cid])d.vers[cid]=k;if(col!=null)HL.set(d,cid,col,l.name)});
     d.pk=[...new Set([...(d.pk||[]),l.id])];d.ts=Date.now();store.save()},
 };
 SCREENS.packages=p=>{

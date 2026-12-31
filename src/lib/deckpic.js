@@ -8,7 +8,7 @@ const DECKPIC={
   /* what goes in: {title, sub, lead: art, items:[{art,c,n,note}]} */
   spec(l){if(l.spec)return l.spec;const deck=l.type==='deck';
     return {id:l.id,title:l.name,sub:deck?`${E.BY[l.leader].name} · ${LIB.size(l)} / 50`:W('nCards',LIB.size(l)),lead:deck?DK.art(l,l.leader):null,
-      items:deck?E.deckCards(l).map(({c,n})=>({c,n,art:DK.art(l,c.id)})):LS.keys(l).map(k=>({c:E.BY[E.baseOf(k)],n:l.cards[k],art:k,note:(l.cnotes||{})[k]}))}},
+      items:deck?E.deckCards(l).map(({c,n})=>{const v=VSET.of(l,c.id);return {c,n,art:v[0][0],art2:(v[1]||[])[0],note:v[1]?VSET.words(v):''}}):VSET.groups(l).map(g=>({c:g.c,n:g.n,art:g.arts[0],art2:g.arts[1],note:g.note||(g.arts[1]?VSET.words(g.v):'')}))}},
   /* the art to draw: Bandai's own picture of it, or the regular one when only TCGplayer has it */
   art(k){return E.tcgPid(k)?{id:E.baseOf(k),swap:true}:{id:String(k).split('@')[0]}},
   img(k){const get=id=>new Promise(ok=>{const i=new Image(),t=setTimeout(()=>ok(null),12000);i.crossOrigin='anonymous';i.onload=()=>{clearTimeout(t);ok(i)};i.onerror=()=>{clearTimeout(t);ok(null)};i.src=CONFIG.cardImg+encodeURIComponent(id)});
