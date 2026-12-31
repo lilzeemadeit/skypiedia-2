@@ -4,8 +4,8 @@ module.exports=async({open,check})=>{
   const p=await open({test:1,seed}),w=(n=150)=>p.waitForTimeout(n),pops=()=>p.evaluate(()=>(nav.cur().pops||[]).length),hl=id=>p.evaluate(id=>LIB.byId(id).hl||{},id),b='[data-hlopen="OP01-016"]';
   for(const [size,kind] of [['g2','big'],['g3','middle'],['g4','small']])for(const [pg,id] of [['list','l1'],['deck','d1']]){
     await p.evaluate(([s,pg,id])=>{GAL.save('list',s);GAL.save('browse',s);nav.go(pg,{id})},[size,pg,id]);await w();
-    const r=await p.evaluate(()=>[...document.querySelectorAll('.ls-tile:not(:has([data-lhbig]))')].map(x=>{const q=s=>x.querySelector(s).getBoundingClientRect(),h=q('.hl-btn'),v=q('.ls-ver'),n=q('.dk-n'),c=x.getBoundingClientRect();return h.left>=v.right&&v.left>=n.right&&h.right<=c.right+2&&Math.abs(h.top+h.height/2-v.top-v.height/2)<3}));
-    check(`on a ${pg} with ${kind} pictures: amount, version and highlight sit in one line under the card`,r.length>=3&&r.every(Boolean),r.join())}
+    const r=await p.evaluate(()=>[...document.querySelectorAll('.ls-tile')].map(x=>{const q=s=>x.querySelector(s).getBoundingClientRect(),h=q('.hl-btn'),v=q('.ls-ver'),n=q('.dk-n'),c=x.getBoundingClientRect();return h.left>=v.right&&v.top>=n.bottom-1&&h.right<=c.right+2&&Math.abs(h.top+h.height/2-v.top-v.height/2)<3}));
+    check(`on a ${pg} with ${kind} pictures: version and highlight sit in one line, under the amount`,r.length>=4&&r.every(Boolean),r.join())}
   for(const [pg,id] of [['list','l1'],['deck','d1']]){
     await p.evaluate(([pg,id])=>{GAL.save('list','g3');GAL.save('browse','g3');nav.go(pg,{id})},[pg,id]);await w();
     await p.click(b);await w();const a=await p.evaluate(()=>{const t=document.querySelector('.hl-tray').getBoundingClientRect(),c=document.querySelector('.ls-tile:has([data-hlopen="OP01-016"])').getBoundingClientRect(),z=[...document.querySelectorAll('.ls-tile')].filter(x=>Math.abs(x.getBoundingClientRect().top-c.top)<2).length;return {below:t.top>=c.bottom-1&&t.top<c.bottom+40,row:z,in:t.bottom<=innerHeight+1,dots:document.querySelectorAll('[data-hlset]').length}});

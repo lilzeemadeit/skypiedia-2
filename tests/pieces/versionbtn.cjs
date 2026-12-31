@@ -4,8 +4,8 @@ module.exports=async({open,check})=>{
   const p=await open({test:1,seed}),w=(n=150)=>p.waitForTimeout(n),pops=()=>p.evaluate(()=>(nav.cur().pops||[]).map(x=>x.name).join()),L=()=>p.evaluate(()=>LIB.byId('l1').cards),tile='.gal .ls-tile:has([data-lcard="OP01-016"])';
   for(const [size,kind] of [['g2','big'],['g3','middle'],['g4','small']])for(const [pg,id] of [['list','l1'],['deck','d1']]){
     await p.evaluate(([s,pg,id])=>{GAL.save('list',s);GAL.save('browse',s);nav.go(pg,{id})},[size,pg,id]);await w();
-    const r=await p.evaluate(()=>[...document.querySelectorAll('.ls-tile')].map(x=>{const b=q=>x.querySelector(q).getBoundingClientRect(),v=b('.ls-ver'),n=b('.dk-n'),c=x.getBoundingClientRect();return v.top>=b('.ph').bottom-1&&Math.abs(v.top+v.height/2-n.top-n.height/2)<4&&v.left>=n.right&&v.right<=c.right+1&&n.left>=c.left-1&&v.width>=26}));
-    check(`on a ${pg} with ${kind} pictures, a version button sits right beside every amount, under the picture`,r.length>=2&&r.every(Boolean),r.join());
+    const r=await p.evaluate(()=>[...document.querySelectorAll('.ls-tile')].map(x=>{const b=q=>x.querySelector(q).getBoundingClientRect(),v=b('.ls-ver'),n=b('.dk-n'),c=x.getBoundingClientRect();return v.top>=b('.ph').bottom-1&&v.top>=n.bottom-1&&v.right<=c.right+1&&v.left>=c.left-1&&v.width>=26}));
+    check(`on a ${pg} with ${kind} pictures, a version button sits right under every amount, under the picture`,r.length>=2&&r.every(Boolean),r.join());
   }
   await p.evaluate(()=>{GAL.save('list','g2');nav.go('list',{id:'l1'})});await w();
   await p.click(tile+' .ls-open');await w();check('tapping the picture still opens the card',(await pops())==='card');await p.goBack();await w();
