@@ -33,6 +33,8 @@ a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;border:0;
   .two{gap:16px}.two .tile{border-radius:32px;padding:34px 16px;gap:6px}.two .t1{font-size:22px}.two .t2{font-size:15px}}
 /* plain pages */
 .page{flex:1;display:flex;flex-direction:column;gap:14px;padding:22px 18px;width:100%;max-width:800px;margin:0 auto}
+/* sits on the title's line, and stays put when the page scrolls */
+.top-nav{position:sticky;top:max(12px,env(safe-area-inset-top));z-index:4;align-self:flex-start;display:flex;align-items:center;gap:8px;height:46px;margin-bottom:-60px}.top-nav+.top{padding-left:98px}
 .top{display:flex;align-items:center;gap:10px;min-height:46px}.top h1{margin:0;flex:1;font-size:24px;font-weight:800;letter-spacing:-.02em;text-shadow:var(--shadow)}
 .round{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .card{border-radius:20px;padding:16px}.soon-note{font-size:15px;line-height:1.5}

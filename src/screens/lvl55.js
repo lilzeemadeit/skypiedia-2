@@ -39,7 +39,7 @@ SCREENS.lvl55=p=>{
       <div class="lib-label">${esc(W('jbFit'))}</div>
       ${hs.length?hs.map(h=>`<div class="od-help">${pic(h.c)}<div class="lib-mid"><b>${esc(h.c.name)}</b><span class="sub">${esc(W('odLook',h.look))} · ${esc(W('jbHits',h.n,h.N,LAB.pc(h.p)))}</span></div></div>`).join(''):`<p class="sub">${esc(W('jbNoSearch'))}</p>`}
       <div class="lib-label">${esc(W('jbTypes'))}</div><div>${ty.map(([x,n])=>`<div class="jb-row"><span>${esc(lc(x))}</span><i><u style="width:${Math.round(n/N*100)}%"></u></i><b>${esc(W('jbTypeN',n,N))}</b></div>`).join('')}</div>`};
-  return `<div class="page lb-page"><div class="top"><button class="round dark" data-back aria-label="${esc(W('back'))}">${ICON.back}</button><h1>Lvl5.5 ◇</h1><span class="od-beta">${esc(W('labBeta'))}</span></div>
+  return `<div class="page lb-page">${topNav()}<div class="top"><h1>Lvl5.5 ◇</h1><span class="od-beta">${esc(W('labBeta'))}</span></div>
     <div class="lb-panel od-panel"><select class="qs-num od-deck" id="lab-deck" aria-label="${esc(W('labDeck'))}">${decks.map(x=>`<option value="${esc(x.id)}"${x.id===d.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select>
     <div class="lb-tabs">${[['odds','labOdds'],['finds','labFinds'],['jobs','labJobs']].map(([k,w])=>`<button class="lb-tab${tab===k?' on':''}" data-lab='${esc(JSON.stringify({tab:k}))}'>${esc(W(w))}</button>`).join('')}</div>
     ${N<5?`<p class="sub lib-empty">${esc(W('labNeeds'))}</p>`:tab==='jobs'?jobs():tab==='finds'?finds():odds()}</div></div>`;

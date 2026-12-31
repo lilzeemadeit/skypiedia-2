@@ -14,6 +14,7 @@ const WORDS={
   library:    ['your library','Your Library'],
   libCount:   [(d,l)=>`${plural(d,'deck','decks')} · ${plural(l,'list','lists')}`,(d,l)=>`${plural(d,'deck','decks')} · ${plural(l,'list','lists')}`],
   account:    ['your account','Your account'],
+  goHome:     ['home','Home'],
   back:       ['back','Back'],
   soon:       ['this part is being rebuilt. back soon!','This screen is being rebuilt.'],
   close:      ['close','Close'],

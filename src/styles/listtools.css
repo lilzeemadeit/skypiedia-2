@@ -12,3 +12,5 @@
 .pc-img{width:100%;height:auto;border-radius:16px;display:block}
 .pc-box a.btn{text-decoration:none}
 .dk-own{background:none;padding:0;color:var(--sub);font-weight:600;font-size:14px}
+.ex-seg{align-self:flex-start}.ex-seg button{height:38px;padding:0 20px;font-size:15px}
+.pc-asof{display:block;margin-top:2px}

@@ -39,6 +39,6 @@ module.exports=async({open,check})=>{
   await p.route(/card-img/,r=>r.fulfill({contentType:'image/png',headers:{'Access-Control-Allow-Origin':'*'},body:Buffer.from(png,'base64')}));
   await p.click('.ls-more');await p.click('[data-lsmenu=pic]');await p.waitForSelector('.pc-img');
   const px=await p.evaluate(async()=>{const i=document.querySelector('.pc-img');await i.decode();const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const g=c.getContext('2d');g.drawImage(i,0,0);const a=g.getImageData(130,300,1,1).data;return [i.naturalWidth,a[0]>200&&a[1]<60]});
-  check('send as a picture makes one real picture with the card art in it',px[0]===1080&&px[1],px.join());
+  check('send as a picture makes one real picture with the card art in it',px[0]===2160&&px[1],px.join());
   check('it can be saved as a file named after the list',(await p.getAttribute('.pc-box a','download'))==='all red.jpg');
 };

@@ -8,7 +8,7 @@ SCREENS.buyshare=p=>{
       :DECKPIC.html(BB.forPic(['buy',notes?1:0,...ids].join('|')))}</div>`};
 SCREENS.buyshare.popup=true;SCREENS.buyshare.ready=DECKPIC.ready;
 /* what the picture maker needs (deckpic.js), from "buy|notes|id|id" */
-BB.forPic=key=>{const [,notes,...ids]=key.split('|');return {id:key,name:BB.title(ids),spec:{id:key,title:BB.title(ids),sub:W('byToGet',BB.left(ids)),lead:null,items:BB.rows(ids).filter(r=>r.left).sort(BB.SORT).map(r=>({art:r.arts[0],art2:r.arts[1],c:r.c,n:r.left,note:+notes?r.notes.join('; '):''}))}}};
+BB.forPic=key=>{const [,notes,...ids]=key.split('|');return {id:key,name:BB.title(ids),spec:{id:key,title:BB.title(ids),sub:W('byToGet',BB.left(ids)),lead:null,items:BB.rows(ids).filter(r=>r.left).sort(BB.SORT).map(r=>({arts:r.arts,art:r.arts[0],art2:r.arts[1],c:r.c,n:r.left,note:+notes?r.notes.join('; '):''}))}}};
 document.addEventListener('click',e=>{const p=BUY.top('buyshare');if(!p)return;const x=e.target.closest('[data-bhfmt],[data-bhnotes],[data-bhcopy],[data-bhshare]');if(!x)return;e.preventDefault();const d=x.dataset;
   if(d.bhfmt)return nav.update({f:d.bhfmt,copied:0});if('bhnotes' in d)return nav.update({nonotes:p.nonotes?0:1,copied:0});
   const text=document.getElementById('by-exp').value;if('bhshare' in d)return navigator.share({text}).catch(()=>{});

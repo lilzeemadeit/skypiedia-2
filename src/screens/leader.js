@@ -49,7 +49,7 @@ SCREENS.leader=p=>{
         <p class="sub">${esc(W('lpCardsHint'))}</p>`
       :`<p class="sub lib-empty">${esc(W('lpNoCards',L.name))}</p>`}`;
   }
-  return `<div class="page lp-page"><div class="top"><button class="round dark" data-back aria-label="${esc(W('back'))}">${ICON.back}</button>
+  return `<div class="page lp-page">${topNav()}<div class="top">
       <div class="lp-title"><h1>${esc(L.name)}</h1><div class="sub">${L.col.split('').map(k=>`<i class="dk-dot" style="background:${E.HEX[k]}"></i>`).join('')}${esc(E.colorNames(L).toLowerCase().replace(/ · /g,' / '))} · ${esc(L.id)} · ${esc(W('lifeN',L.cost))}${L.power?' · '+L.power:''}</div></div>
       <button class="round dark ls-more" data-lpmenu="${p.menu?0:1}" aria-label="${esc(W('menu'))}" aria-expanded="${!!p.menu}">⋯</button></div>
     ${p.menu?`<div class="ls-menu sheet"><button class="ls-mi" data-lpnew>${esc(W('buildWith',L.name))}</button><button class="ls-mi" data-lpcard="${esc(L.id)}">${esc(W('seeLeaderCard'))}</button></div>`:''}

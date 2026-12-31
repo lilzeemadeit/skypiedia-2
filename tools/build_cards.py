@@ -14,7 +14,12 @@ by=collections.defaultdict(list)
 for f in sorted(glob.glob(R+'cards/*/*.json')):
     d=json.load(open(f)); base=re.sub(r'_[pr]\d+$','',d['id']); by[base].append(d)
 # Bandai's corrections (tools/corrections.json); one whose old words are gone and whose new words aren't there needs a person
-for cid,field,old,new,src in json.load(open(os.path.join(ROOT,'tools','corrections.json'),encoding='utf-8'))['fixes']:
+FIX=json.load(open(os.path.join(ROOT,'tools','corrections.json'),encoding='utf-8'))
+for base,vs in by.items():
+    n=FIX['blocks'].get(base.split('-')[0])
+    if n:
+        for d in vs: d['block_number']=n
+for cid,field,old,new,src in FIX['fixes']:
     done=False
     for d in by.get(cid,[]):
         v=d.get(field)

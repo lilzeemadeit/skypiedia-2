@@ -59,7 +59,7 @@ SCREENS.deck=p=>{
       ${n?GAL.line(esc(W('sCost')),'browse'):''}
       ${n||!filt?(grid?`<div class="${GAL.cls('browse')} dk-grid">${filt?'':lead}${rows.map(tile).join('')}</div>`:`<div class="lib-col">${filt?'':leadRow}${rows.map(row).join('')}</div>`):''}
       ${n?'':`<p class="sub lib-empty">${esc(W('deckEmpty'))}</p>`}
-      <div class="dk-foot"><button class="btn accent" data-pop="addcards" data-id="${esc(d.id)}">${ICON.plus}${esc(W('addCards'))}</button><button class="btn dark" data-pop="deckimport" data-id="${esc(d.id)}">${esc(W('import'))}</button><button class="btn dark" data-pop="deckshare" data-id="${esc(d.id)}">${esc(W('share'))}</button>${n?`<button class="btn dark" data-dkmenu="buy">${esc(W('byShow'))}</button>`:''}</div>`;
+      <div class="dk-foot"><button class="btn accent" data-pop="addcards" data-id="${esc(d.id)}">${ICON.plus}${esc(W('addCards'))}</button><button class="btn dark" data-pop="deckimport" data-id="${esc(d.id)}">${esc(W('import'))}</button><button class="btn dark" data-pop="deckshare" data-id="${esc(d.id)}">${esc(W('export')).replace('/','/<wbr>')}</button>${n?`<button class="btn dark" data-dkmenu="buy">${esc(W('byShow'))}</button>`:''}</div>`;
   }else if(tab==='stats'){
     const s=E.deckNumbers(d),mx=Math.max(1,...s.curve);
     const pill=(w,v)=>`<span class="chip dk-stat">${esc(W(w))} ${v}</span>`;
@@ -79,7 +79,7 @@ SCREENS.deck=p=>{
       <div class="lib-foot"><button class="btn dark" data-dkhand="new">${esc(W('drawAgain'))}</button><button class="btn dark" data-dkhand="mull" ${p.mull?'disabled':''}>${esc(W(p.mull?'mulliganUsed':'mulligan'))}</button></div>
       <p class="sub">${esc(W('mulliganHint'))}</p>`;
   }
-  return `<div class="page dk-page"><div class="top"><button class="round dark" data-back aria-label="${esc(W('back'))}">${ICON.back}</button><div class="dk-title"><h1>${esc(d.name)}</h1>${LIB.autoNamed(d)?`<button class="dk-nameit" data-dkmenu="rename">${esc(W('nameIt'))}</button>`:''}</div>
+  return `<div class="page dk-page">${topNav()}<div class="top"><div class="dk-title"><h1>${esc(d.name)}</h1>${LIB.autoNamed(d)?`<button class="dk-nameit" data-dkmenu="rename">${esc(W('nameIt'))}</button>`:''}</div>
       <button class="round dark dk-star${d.mark?' on':''}" data-dkstar aria-expanded="${!!p.marking}" aria-label="${esc(W('pickMark'))}">${esc(d.mark||'☆')}</button>
       <button class="round dark ls-more" data-dkmenu="${menu?'close':'open'}" aria-label="${esc(W('menu'))}" aria-expanded="${!!menu}">⋯</button></div>
     ${menuBox}

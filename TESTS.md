@@ -378,3 +378,6 @@ Checks: `tests/pieces/versionbtn.cjs` (28), plus everything above run again.
 | A deck still never holds more than 4 copies; notes stay; refresh and back lose nothing; copying brings every version | 2026-12-31 | ✓ |
 | Highlight button beside the amount on every card, lists and decks: colors open in a row under the card, one tap sets it (`tests/pieces/hlbtn.cjs`) | 2026-12-31 | ✓ |
 | − and + under every picture on decks and lists, in all three sizes; with two versions in they open the version pop-up (`tests/pieces/tilestep.cjs`) | 2026-12-31 | ✓ |
+| All 119 OP05 cards are block 2 (Bandai's card list types 1 for 55 of them, but the cards are printed 2); one block number per set; the daily update keeps it | 2026-12-31 | ✓ |
+| "export/share" on the deck page: text in three formats, or a picture to save, send or print, sharp enough for paper, with TCGplayer prices, the total and the date on it if you switch them on (`tests/pieces/export.cjs`) | 2026-12-31 | ✓ |
+| Back and home at the top left of every page, still there when you scroll (`tests/pieces/homebtn.cjs`) | 2026-12-31 | ✓ |
