@@ -1,5 +1,7 @@
 {
   "about": "Official corrections (errata) from Bandai that its own card list, and so punk-records, still shows the old way. tools/build_cards.py applies them on every build. [card, field, old words, corrected words, where Bandai says so]. Add new ones here.",
+  "blocksAbout": "Block numbers Bandai's card list types wrongly, by set. All of OP05 is printed with a 2 (checked on Bandai's own pictures of the 55 cards it lists as 1, 2026-12-31), and /topics/013.php says booster packs 5 to 8 are block 2.",
+  "blocks": {"OP05": 2},
   "fixes": [
     ["OP18-005", "effect", "for every [Kung Fu Jugon]", "for each of your [Kung Fu Jugon]", "/news/notice_op18.html"],
     ["OP16-081", "effect", "If you have a Character with a cost of 8 or more", "If there is a Character with a cost of 8 or more", "/news/notice-op16.html"],

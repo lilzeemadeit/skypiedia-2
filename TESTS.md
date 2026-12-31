@@ -377,3 +377,4 @@ Checks: `tests/pieces/versionbtn.cjs` (28), plus everything above run again.
 | Several versions of one card are one card with split art and one total; − / + under each version sets how many | 2026-12-31 | ✓ |
 | A deck still never holds more than 4 copies; notes stay; refresh and back lose nothing; copying brings every version | 2026-12-31 | ✓ |
 | Highlight button beside the amount on every card, lists and decks: colors open in a row under the card, one tap sets it (`tests/pieces/hlbtn.cjs`) | 2026-12-31 | ✓ |
+| All 119 OP05 cards are block 2 (Bandai's card list types 1 for 55 of them, but the cards are printed 2); one block number per set; the daily update keeps it | 2026-12-31 | ✓ |
