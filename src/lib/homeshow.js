@@ -9,6 +9,6 @@ const HOMESHOW={
     for(const x of mine)for(const [k] of HOMESHOW.ROWS)delete x[k];store.save()},
   on(k){return !!(store.get().homeShow||{})[k]},
   set(k,v){const s=store.get();s.homeShow={...s.homeShow,[k]:!!v};store.save()},
-  draw(){return HOMESHOW.ROWS.map(([k,a,b])=>`<div class="ex-row"><span><b>${esc(W(a))}</b><span class="sub">${esc(W(b))}</span></span><button class="dk-switch${HOMESHOW.on(k)?' on':''}" data-homeshow="${k}" role="switch" aria-checked="${HOMESHOW.on(k)}" aria-label="${esc(W(a))}"><i></i></button></div>`).join('')},
+  draw(){return HOMESHOW.ROWS.map(([k,a,b])=>`<div class="ex-row"><span><b>${esc(W(a))}</b><span class="sub">${esc(W(b))}</span>${k==='calendar'&&HOMESHOW.on(k)?`<button class="by-link" data-go="dates">${esc(W('acDates'))}</button>`:''}</span><button class="dk-switch${HOMESHOW.on(k)?' on':''}" data-homeshow="${k}" role="switch" aria-checked="${HOMESHOW.on(k)}" aria-label="${esc(W(a))}"><i></i></button></div>`).join('')},
 };
 document.addEventListener('click',e=>{const x=e.target.closest('[data-homeshow]');if(!x)return;e.preventDefault();const k=x.dataset.homeshow;HOMESHOW.set(k,!HOMESHOW.on(k));nav.redraw()});

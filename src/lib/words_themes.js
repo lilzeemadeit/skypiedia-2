@@ -3,6 +3,7 @@
 Object.assign(WORDS,{
   acHome:   ['home page','Home page'],
   acHomeSub:['these are yours. changing themes won\'t change them.','These are your own settings. Changing themes doesn\'t affect them.'],
+  acDates:  ['choose which dates ›','Choose which dates'],
   acThemes: ['pick one, change it or make your own','Choose, edit or create a theme'],
   thAll:    ['for everyone','For everyone'],
   lkPlace:  ['where it sits','Picture position'],

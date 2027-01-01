@@ -336,9 +336,9 @@ Older checks changed with the design (same strength): cost on the search page is
 Checks in `tests/pieces/comingup.cjs` (phone).
 | Check | Last run | Result |
 |---|---|---|
-| Both off on a fresh home; one line in the theme editor holds both switches; each works alone; off again brings back the simple home; refresh keeps them | 2026-12-29 | ✓ |
+| Both off on a fresh home; both switches sit on your account page under "home page" (in themes until 2027-01-01); each works alone; off again brings back the simple home; refresh keeps them | 2026-12-29 | ✓ |
 | New cards row: tap shows the card big, arrows, refresh, back, × and tapping it; the row stays where you left it; a missing picture shows the card's name | 2026-12-29 | ✓ |
-| Dates: next four on home; month calendar, days, kinds, months; every date opens its own page; back and × close only it | 2026-12-29 | ✓ |
+| Calendar page: five kinds to check, several at once, remembered for you (not the theme) after refresh; by month or everything; tap a day; every date opens its own page; back and the home button go home; home shows only checked kinds | 2027-01-01 | ✓ |
 | Cards leave the row when their set comes out, passed dates hide, and nothing breaks when nothing is left | 2026-12-29 | ✓ |
 | Readable in all six themes, casual and formal, nothing spills off the side | 2026-12-29 | ✓ |
 | All 18 card pictures load and match their names (looked at each) | 2026-12-29 | ✓ |
@@ -382,3 +382,20 @@ Checks: `tests/pieces/versionbtn.cjs` (28), plus everything above run again.
 | "export/share" on the deck page: text in three formats, or a picture to save, send or print, sharp enough for paper, with TCGplayer prices, the total and the date on it if you switch them on (`tests/pieces/export.cjs`) | 2026-12-31 | ✓ |
 | Back and home at the top left of every page, still there when you scroll (`tests/pieces/homebtn.cjs`) | 2026-12-31 | ✓ |
 | Themes for everyone, kept online: only the admin's sign-in can change them, everyone can pick them (`tests/pieces/pubthemes.cjs`, against a stand-in database). The test version now shares the real site's sign-in for this only; it still never syncs decks. The account page says who is signed in, with the email, and can switch account or sign out | 2026-12-31 | ✓ |
+
+## Account page, saving a theme, pop-up picture, tapping beside a pop-up (Z, 2026-12-31 and 2027-01-01, test version)
+
+Checks: `tests/pieces/themesave.cjs`, plus the theme parts of `tests/browser.cjs`, `themes.cjs`, `pubthemes.cjs` and `comingup.cjs`.
+The older theme checks changed on purpose: Z asked that a change sticks only once it's saved, and that themes get their own page.
+
+| What | When | Result |
+|---|---|---|
+| Account page in parts: who you are, home page switches, themes on their own page, the admin's part | 2027-01-01 | ✓ |
+| What shows on home belongs to the person, not the theme; what a theme had on came along | 2027-01-01 | ✓ |
+| A change to a theme is a preview until "save" or "save as new copy"; undo; refresh keeps it; with five of your own it asks which to replace | 2027-01-01 | ✓ |
+| Leaving with unsaved changes asks (back, swipe, home button, another theme); nothing is lost whichever you pick | 2027-01-01 | ✓ |
+| A change to one of everyone's themes reaches nobody until the admin saves it | 2027-01-01 | ✓ |
+| The pop-up picture fills the pop-up or sits smaller in any spot: nine spots, or drag it on the sample | 2027-01-01 | ✓ |
+| "soften the picture" is a real blur that starts gently and grows with every step, no blocks | 2027-01-01 | ✓ |
+| The same picture, faint, behind menus and search suggestions; readable in every theme | 2027-01-01 | ✓ |
+| Tapping beside a pop-up closes the top one only; a drag doesn't; typed words are asked about first | 2027-01-01 | ✓ |
