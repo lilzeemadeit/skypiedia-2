@@ -49,7 +49,7 @@ const SB={
 
   /* nothing found: say why, and offer the way to see them */
   none(p,t){
-    const ts=SB.terms(p),n=x=>E.CARDS.filter(c=>QS.keep(x,t)(c)&&TERMS.pass(ts,c)).length,out=[],fix=(w,x)=>`<button class="btn accent" data-sbfix='${esc(JSON.stringify(x))}'>${esc(W(w))}</button>`;
+    const ts=SB.terms(p),n=x=>(QS.run(x,t)||[]).length,out=[],fix=(w,x)=>`<button class="btn accent" data-sbfix='${esc(JSON.stringify(x))}'>${esc(W(w))}</button>`;
     const sg=ts.length&&p.q?SB.b.suggest(p.terms,p.q,null):null;
     if(sg&&sg.meant)out.push(`<button class="btn accent" data-sbfix='${esc(JSON.stringify({q:sg.meant.q}))}'>${esc(W('sbInstead',sg.meant.word))}</button>`);
     else{

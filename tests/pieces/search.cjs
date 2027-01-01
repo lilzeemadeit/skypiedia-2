@@ -15,13 +15,25 @@ module.exports=async({open,check})=>{
     const number=cards.filter((c,i)=>i%7===0).filter(c=>ids(c.id)!==c.id||ids(c.id.toLowerCase().replace('-',' '))!==c.id||ids(c.id.replace('-',''))!==c.id).map(c=>c.id);
     const names=[...new Set(cards.map(c=>c.name))].filter((x,i)=>i%9===0&&/[a-z]/i.test(x)&&!/["“”è]/.test(x)).filter(x=>{const got=new Set(ids(x).split(','));return !cards.filter(c=>c.name===x).every(c=>got.has(c.id))});
     /* the number beside every suggestion is what you get when you tap it */
-    let told=0,wrong=[];for(const s of ['thr','straw','nam','blo','red bl','cost 4','4','op05','rush or bl','draw 2','luf','navy no tr','zo','counter','k.o']){const g=SB.b.suggest([],s,null);g.groups.forEach(x=>x.items.forEach(y=>{told++;const ts=[...(y.whole?[]:g.pre),y.t],r=cards.filter(c=>TERMS.pass(ts,c)).length;if(r!==y.n)wrong.push(s+' > '+TERMS.label(y.t))}))}
+    let told=0,wrong=[];for(const s of ['thr','straw','nam','blo','red bl','cost 4','4','op05','rush or bl','draw 2','luf','navy no tr','zo','counter','k.o']){const g=SB.b.suggest([],s,null);g.groups.forEach(x=>x.items.forEach(y=>{told++;const ts=[...(y.whole?[]:g.pre),y.t],r=QS.run({all:1,terms:ts},null).length;if(r!==y.n)wrong.push(s+' > '+TERMS.label(y.t))}))}
     return {order:order===mixed&&mixed>60,bad:bad.slice(0,5).join(' | '),cost:eq('4 cost blocker',c=>chr(c)&&c.cost===4&&has(c,'Blocker'))&&ids('4 cost blocker')===ids('blocker cost 4'),straw:eq('straw hat blocker',c=>sh(c)&&has(c,'Blocker')),
       ops:eq('rush or blocker not trigger',c=>(has(c,'Rush')||has(c,'Blocker'))&&!has(c,'Trigger')),number:number.slice(0,5).join(),names:names.slice(0,5).join(' | '),told,wrong:wrong.join(' | '),meant:[['zorro','zoro'],['lufy','luffy'],['bloker','blocker']].filter(([a,b])=>(SB.b.suggest([],a,null).meant||{}).word!==b).map(x=>x[0]).join()}});
   check('words in any order find the same cards',R.order,R.bad);check('"4 cost blocker" and "blocker cost 4" both find every 4 cost blocker and nothing else',R.cost);
   check('"straw hat blocker" finds every straw hat card with blocker',R.straw);check('"rush or blocker not trigger" finds exactly those',R.ops);
   check('a card number finds its card with a dash, a space or nothing between',!R.number,R.number);check('typing a full name finds every card with that name',!R.names,R.names);
   check(`the number beside each of ${R.told} suggestions is what tapping it gives`,R.told>40&&!R.wrong,R.wrong);check('zorro, lufy and bloker ask "did you mean"',!R.meant,R.meant);
+
+  const S=await p.evaluate(()=>{const ids=(x,t)=>(QS.run({all:1,...x},t)||[]).map(c=>c.id),say=(c,w)=>new RegExp(w,'i').test(c.text+' '+c.trig),d=LIB.mkDeck('OP10-099'),dk=LIB.byId(d.id),all=E.CARDS,tr=ids({q:'trash'}),sa=ids({q:'sanji'}),
+      inDeck=ids({id:dk.id,tab:'full',q:'leader'},dk),o={trash:all.filter(c=>say(c,'\\btrash')).every(c=>tr.includes(c.id))&&/trash/i.test(E.BY[tr[0]].name+E.BY[tr[0]].types.join()),sanji:sa.length,
+      cannot:ids({q:'cannot attack'}).length,cannotAll:ids({q:'cannot attack'}).every(i=>say(E.BY[i],'cannot attack')),num:ids({q:'060'}).every(i=>i.endsWith('-060'))&&ids({q:'060'}).length===all.filter(c=>c.id.endsWith('-060')).length&&ids({q:'060'}).length>10,
+      part:ids({q:'op05-0'}).length===all.filter(c=>c.id.startsWith('OP05-0')).length,lead:inDeck.length>20&&inDeck.every(i=>E.BY[i].cat!=='Leader'&&say(E.BY[i],'leader'))};
+    const few=[];for(const q of ['trash','sanji blo','enel ru','vivi dr'])SB.b.suggest([],q,null).groups.forEach(g=>g.items.forEach(y=>{const ts=[...(y.whole?[]:SB.b.suggest([],q,null).groups.pre||SB.b.suggest([],q,null).pre),y.t],r=(QS.run({all:1,terms:ts})||[]).length;if(r!==y.n)few.push(q+' > '+TERMS.label(y.t)+' '+y.n+'/'+r)}));
+    const ko=ids({id:0,q:'on k.o.',cols:['P']});
+    return {...o,few:few.join(' | '),ko:ko.length>25&&ko.every(i=>/\[On K\.?O\.?\]/i.test(E.BY[i].text))}});
+  check('typing "trash" finds every card that says trash, the one named that first',S.trash);
+  check('"cannot attack" finds the cards that say so',S.cannot>20&&S.cannotAll,S.cannot);check('"060" finds every card numbered 060, and "op05-0" every number that starts that way',S.num&&S.part);
+  check('in a deck, "leader" finds cards that talk about a leader',S.lead);check('suggestion numbers still hold when only a few cards have the name',!S.few,S.few);
+  check('purple cards with on k.o. all have it written on them',S.ko);
 
   /* ---- the bar ---- */
   await p.evaluate(()=>nav.go('search'));await w();await fill('thrill');

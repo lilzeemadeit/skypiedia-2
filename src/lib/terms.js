@@ -30,7 +30,7 @@ const TERMS={
       case 'mine':return CTAGS.of(c.id).includes(t.v);
       case 'any':return TERMS.words(t.v,c)||!!t.tx&&TERMS.inText(t.v,c);
       /* what the shared search bar makes from typing (brain.js) */
-      case 'id':case 'idset':case 'word':case 'inname':case 'said':return SB.b.test(t,c);
+      case 'id':case 'idset':case 'idpart':case 'wide':case 'word':case 'inname':case 'said':return SB.b.test(t,c);
       default:return E.termTest(t.k==='name'?{k:'nameinc',v:t.v}:t,c);
     }
   },
@@ -56,6 +56,7 @@ const TERMS={
       case 'set':return TERMS.setName(t.v);
       case 'ncol':return W(t.v===1?'oneColor':'twoColors');
       case 'id':return `${lc(E.BY[t.v].name)} ${t.v}`;
+      case 'idpart':return W('numberIs',lc(t.v));
       case 'inname':return W('sbAny',lc(t.v));
       case 'said':return `“${t.v}”`;
       case 'mine':{const g=LIB.tag(t.v);return W('trMine',g?lc(g.name):t.v)}

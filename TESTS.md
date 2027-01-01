@@ -4,6 +4,8 @@ Run every check after each change: `sh tests/run-all.sh` (build, plain checks, e
 The checks themselves live in `tests/checks.mjs` and `tests/browser.cjs`; this file is the human-readable record.
 
 ## Latest full run
+2027-01-01 (searches that skipped cards, cost buttons back in full search; test version only, NOT live): ALL CHECKS PASS — 152/152 plain checks, 1,051/1,051 engine-vs-v1, safety, 1,338/1,338 browser (669 phone + 669 desktop), 403/403 piece checks.
+
 2027-01-01 (promo arts priced by picture; test version only, NOT live): ALL CHECKS PASS — 146/146 plain checks, 1,051/1,051 engine-vs-v1, safety, 1,338/1,338 browser (669 phone + 669 desktop), 389/389 piece checks.
 
 2027-01-01 (color dots in the pop-up from card text, the price of the art you opened; test version only, NOT live): ALL CHECKS PASS — 145/145 plain checks, 1,051/1,051 engine-vs-v1, safety, 1,338/1,338 browser (669 phone + 669 desktop), 385/385 piece checks.
@@ -441,3 +443,16 @@ Checks: the "card data" part of `tests/checks.mjs` and `tests/pieces/promos.cjs`
 | The daily card update keeps them, and the official card takes over by itself once it's listed | 2027-01-01 | ✓ |
 | A promo opens in the card window, stays on refresh, shows all its printings, and has a picture in a deck | 2027-01-01 | ✓ |
 | Searching by ability (on K.O., on play, blocker…) finds every card that has it, not only those that start with it (643 cards were skipped) | 2027-01-01 | ✓ |
+
+## Missing cards, second look: searches that skipped cards (Z, 2027-01-01, test version)
+
+Checks: "Missing cards" in `tests/checks.mjs`, the rules part of `tests/pieces/search.cjs`, and full search in `tests/browser.cjs`.
+Changed on purpose: cost in full search is the 0 to 10 buttons again, as on the real site (it had become a drop-down), so the checks that used the drop-down now tap the buttons.
+
+| What | When | Result |
+|---|---|---|
+| Purple + on K.O. finds all 24 legal cards (31 with "all") that have it written on them, on the search page and in add cards | 2027-01-01 | ✓ |
+| Cards that give themselves blocker, rush or banish are found however it's worded (8 cards were skipped, like EB03-018 Tashigi) | 2027-01-01 | ✓ |
+| A word few names have ("trash", "sanji") also finds the cards that say it, names first; suggestion numbers include them | 2027-01-01 | ✓ |
+| "cannot attack", "060", "op05-0", and "leader" while adding to a deck find their cards | 2027-01-01 | ✓ |
+| Cost 0 to 10: one tap each, as many as you like, in quick and full search | 2027-01-01 | ✓ both |
