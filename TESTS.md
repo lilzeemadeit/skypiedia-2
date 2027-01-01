@@ -399,3 +399,17 @@ The older theme checks changed on purpose: Z asked that a change sticks only onc
 | "soften the picture" is a real blur that starts gently and grows with every step, no blocks | 2027-01-01 | ✓ |
 | The same picture, faint, behind menus and search suggestions; readable in every theme | 2027-01-01 | ✓ |
 | Tapping beside a pop-up closes the top one only; a drag doesn't; typed words are asked about first | 2027-01-01 | ✓ |
+
+## Logging out and switching accounts (Z's yes, 2027-01-01; in the test version, not on the real site yet)
+
+Checks: the sign-in part of `tests/browser.cjs` (against a stand-in database) and `tests/pieces/testver.cjs` (the practice account).
+Changed on purpose: "keep a copy on this device?" is gone, and decks made before signing in now wait for a yes.
+
+| What | When | Result |
+|---|---|---|
+| Log out saves to the account first, then clears the device; logging in brings everything back | 2027-01-01 | ✓ both |
+| If anything didn't reach the account, nothing is cleared, you stay logged in and it says why | 2027-01-01 | ✓ both |
+| Switch account: each account sees only its own decks; changes that never reached the first account are asked about, never lost | 2027-01-01 | ✓ both |
+| Decks made while logged out are offered at sign-in; left out, they come back when you log out | 2027-01-01 | ✓ both |
+| The test version's practice account lives on the device; nothing goes online, the real decks stay exactly as they were | 2027-01-01 | ✓ |
+

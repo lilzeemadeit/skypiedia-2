@@ -13,13 +13,13 @@ module.exports=async({open,check})=>{
     LOG.other.push(t);return j([])});
   let p;const w=n=>p.waitForTimeout(n||200),start=async seed=>{p=await open({test:1,seed});await rules(p);await p.reload();await w(400);await p.evaluate(()=>nav.go('account'));await w()},txt=s=>p.textContent(s),ev=f=>p.evaluate(f);
   // nobody signed in, and a friend
-  await start({});check('signed out, there is no admin part, and a sign-in button that says what it is for',!(await p.$('[data-pop="pubthemes"]'))&&/only opens the admin's part/.test(await txt('.ac-card'))&&!!(await p.$('.ac-g')));
-  await start(me('friend','Nami'));check('a friend who signs in gets no admin part',!(await p.$('[data-pop="pubthemes"]'))&&/signed in as Nami/.test(await txt('#tv-in'))&&!/admin/.test(await txt('#tv-in')));
+  await start({});check('signed out, there is no admin part, and a sign-in button that says what it is for',!(await p.$('[data-pop="pubthemes"]'))&&/not signed in/.test(await txt('.ac-card'))&&!!(await p.$('.ac-g')));
+  await start(me('friend','Nami'));check('a friend who signs in gets no admin part',!(await p.$('[data-pop="pubthemes"]'))&&/signed in asNami/.test(await txt('#ac-in'))&&!/admin/.test(await txt('#ac-in')));
   // the admin, with one that was put up on this device before
   const pic=await ev(()=>{const c=document.createElement('canvas');c.width=600;c.height=900;const g=c.getContext('2d');g.fillStyle='#c33';g.fillRect(0,0,600,900);return c.toDataURL('image/jpeg')});
   const old={id:'pold',name:'from before',pub:true,bg:['#16405c','#0f2c47','#0a1c30'],glow:'#2f7f96',shade:'#06121f',accent:'#4fd1c5',panel:'dark',look:'glass',word:'casual',title:{k:'app'},hl:['#f2c14e','#3cc8b4','#e8607a','#5b9cf0','#a77cf0','#f0904a','#7ccf6a'],photo:5,tone:['#222222','#333333','#444444','#555555','#666666']};
   await start({...me('boss','Zee'),'skypiedia2.test.v1':{v:1,lists:[],tags:[],pub:{off:[],add:[old]},themes:{cur:'pold',mine:[]}},'skypiedia2.test.photo.pold':pic});await w(500);
-  check('the admin sees the admin part, and it says so on the card',!!(await p.$('[data-pop="pubthemes"]'))&&/· admin/.test(await txt('#tv-in')));
+  check('the admin sees the admin part, and it says so on the card',!!(await p.$('[data-pop="pubthemes"]'))&&/· admin/.test(await txt('#ac-in')));
   check('themes put up on this device before go online by themselves, picture and all, and stay the one in use',DB.themes.length===1&&DB.themes[0].name==='from before'&&DB.themes[0].photo===pic&&DB.themes[0].spec.thumb.length<14000&&await ev(()=>!store.get().pub&&THEME.cur().name==='from before'&&THEME.photo(THEME.cur()).length>500),JSON.stringify(DB.themes.map(x=>x.name)));
   await ev(()=>{THEME.use('sky');THEME.copy(THEME.cur(),'crew');THEME.edit({accent:'#ff0000'});nav.redraw()});
   await p.click('[data-pop="pubthemes"]');await w();await p.click('[data-pu="up"]');await p.click('[data-puup]');await w(300);

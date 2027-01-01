@@ -23,11 +23,13 @@ const AUTH={
     let v=null;try{v=localStorage.getItem(CONFIG.keys.authv);localStorage.removeItem(CONFIG.keys.authv)}catch(e){}
     if(bad||!v){AUTH.msg=AUTH.on()?'':bad==='access_denied'?'siStopped':'siFailed';return null}
     AUTH.busy=true;
-    return AUTH.ask('token?grant_type=pkce',{auth_code:code,code_verifier:v}).then(j=>{AUTH.keep(j)},()=>{AUTH.msg='siFailed'}).then(()=>{AUTH.busy=false;nav.redraw()})},
+    return AUTH.ask('token?grant_type=pkce',{auth_code:code,code_verifier:v}).then(j=>{AUTH.keep(j,1);SYNC.arrived()},()=>{AUTH.msg='siFailed'}).then(()=>{AUTH.busy=false;nav.redraw()})},
   async ask(path,body,token){const r=await fetch(`${CONFIG.supabaseUrl}/auth/v1/${path}`,{method:'POST',headers:{apikey:CONFIG.supabaseKey,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body)});
     if(!r.ok){const e=new Error('auth '+r.status);e.status=r.status;throw e}return r.status===204?null:r.json()},
-  keep(j){const u=j.user,m=u.user_metadata||{},full=m.full_name||m.name||(u.email||'').split('@')[0];
-    localStorage.setItem(CONFIG.keys.auth,JSON.stringify({access:j.access_token,refresh:j.refresh_token,until:Date.now()+j.expires_in*1000,user:{id:u.id,email:u.email,name:full.trim().split(/\s+/)[0]}}))},
+  /* fresh: you've just signed in, so decks already on this device may still need a yes before they join your account (sync.js) */
+  keep(j,fresh=(AUTH.cur()||{}).fresh){const u=j.user,m=u.user_metadata||{},full=m.full_name||m.name||(u.email||'').split('@')[0];
+    localStorage.setItem(CONFIG.keys.auth,JSON.stringify({access:j.access_token,refresh:j.refresh_token,until:Date.now()+j.expires_in*1000,user:{id:u.id,email:u.email,name:full.trim().split(/\s+/)[0]},...(fresh?{fresh:1}:{})}))},
+  settled(){const a=AUTH.cur();if(a&&a.fresh){delete a.fresh;localStorage.setItem(CONFIG.keys.auth,JSON.stringify(a))}},
   /* a working key for the database, renewed when it's about to run out (one tab at a time) */
   async token(){const fresh=a=>a&&a.until-Date.now()>60000;let a=AUTH.cur();if(!a)return null;if(fresh(a))return a.access;
     const renew=async()=>{a=AUTH.cur();if(!a)return null;if(fresh(a))return a.access;

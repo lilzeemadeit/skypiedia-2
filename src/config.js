@@ -12,6 +12,7 @@ const CONFIG={
     authv:'skypiedia2.auth.v',    // the secret half of a sign-in that's on its way
     synced:'skypiedia2.synced',   // how things were when this device and your account last matched
     before:'skypiedia2.before',   // another account's decks that were put aside, never deleted
+    local:'skypiedia2.local',     // decks made on this device while logged out, put aside while an account is open here
     defTheme:'skypiedia2.deftheme',
     photo:'skypiedia2.photo.',    // + a theme's id: that theme's background photo
     pub:'skypiedia2.pub',         // the last copy of the themes for everyone

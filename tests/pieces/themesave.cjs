@@ -5,7 +5,7 @@ module.exports=async({open,check})=>{
   const themes=async()=>{await ev(()=>{nav.go('home');nav.go('account')});await p.click('#go-themes');await w()},pick=async c=>{if(!(await p.$('[data-thacc]')))await p.click('[data-thopen="accent"]');await p.click(`[data-thacc="${c}"]`);await w(80)},css=k=>ev(k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim(),k);
   // the account page
   await p.click('#namepill');await w();
-  check('your account shows who you are first, then the home page switches, then themes, with the theme editor on its own page',await ev(()=>{const y=s=>document.querySelector(s).getBoundingClientRect().top;return y('#tv-in')<y('#ac-home')&&y('#ac-home')<y('#go-themes')&&!document.querySelector('.th-tile')}));
+  check('your account shows who you are first, then the home page switches, then themes, with the theme editor on its own page',await ev(()=>{const y=s=>document.querySelector(s).getBoundingClientRect().top;return y('#ac-in')<y('#ac-home')&&y('#ac-home')<y('#go-themes')&&!document.querySelector('.th-tile')}));
   await p.click('#go-themes');await w();await p.reload();await w(300);const on=await at();await p.goBack();await w();check('the themes page survives refresh, and back goes to your account',on==='themes|'&&(await at())==='account|');
   // save
   await themes();await pick('#e8607a');await p.reload();await w(300);

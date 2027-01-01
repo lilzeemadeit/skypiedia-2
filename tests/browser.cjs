@@ -1474,16 +1474,19 @@ await p.click('.ls-more');await p.click('[data-dkmenu="dup"]');await p.waitForTi
       const enter=async(g,x='A')=>{as=x;await g.evaluate(()=>nav.go('account'));await g.click('[data-acdo="in"]');await g.waitForURL(/authorize/);await g.goto(FILE()+'?code='+x);await g.waitForTimeout(500)},sync=async g=>{await g.evaluate(()=>SYNC.run());await g.waitForTimeout(120)};
       const mk=(g,n)=>g.evaluate(n=>{const d=LIB.mkDeck('OP01-001');d.name=n;d.cards['OP01-016']=4;store.save();return d.id},n),names=g=>g.evaluate(()=>LIB.decks(true).map(d=>d.name).sort().join()),tx=async(g,s)=>((await g.textContent(s))||'').trim();
       const P1=await dev(),P2=await dev();await mk(P1,'phone deck');await P1.evaluate(()=>nav.go('account'));
-      check(`Signed out, your account has a "continue with Google" button on ${nm}`,/continue with Google/.test(await tx(P1,'.ac-g'))&&/on this device/.test(await tx(P1,'.ac-card')));
+      check(`Signed out, your account has a "continue with Google" button on ${nm}`,/continue with Google/.test(await tx(P1,'.ac-g'))&&/not signed in/.test(await tx(P1,'.ac-card'))&&/on this device/.test(await tx(P1,'.ac-card')));
       await enter(P1);const q0=LOG.asked[0];
       check(`The button goes to Google through the skypiedia project, asks which account, and comes back to this same address on ${nm}`,q0.get('provider')==='google'&&q0.get('prompt')==='select_account'&&FILE().startsWith(q0.get('redirect_to'))&&q0.get('code_challenge_method')==='s256');
-      check(`Coming back from Google signs you in on your account page, with your name and "synced just now", and a clean address on ${nm}`,/Nico/.test(await tx(P1,'.ac-nm'))&&(await tx(P1,'#ac-sync'))==='synced just now'&&!/code=/.test(P1.url()));
+      /* since 2027-01-01 (Z) decks made before signing in are offered to the account instead of joining it by themselves */
+      check(`Decks made before signing in wait for your yes: nothing goes to your account until you tap "add them" on ${nm}`,/before logging in\. add them to your account/.test(await tx(P1,'.ac-ask'))&&!DB.states.aaaa&&(await names(P1))==='phone deck');
+      await P1.reload();await P1.waitForTimeout(400);const still=!!(await P1.$('[data-acdo="mix"]'))&&!DB.states.aaaa;await P1.click('[data-acdo="mix"]');await P1.waitForTimeout(400);check(`…and refresh still asks on ${nm}`,still);
+      check(`Coming back from Google signs you in on your account page, with your name, email and "synced just now", and a clean address on ${nm}`,/Nico/.test(await tx(P1,'.ac-nm'))&&(await tx(P1,'#ac-sync'))==='synced just now'&&/a@test\.invalid/.test(await tx(P1,'.ac-mail'))&&!/code=/.test(P1.url()));
       check(`Decks you made before signing in are kept and saved to your account on ${nm}`,(await names(P1))==='phone deck'&&DB.states.aaaa.data.lists[0].name==='phone deck');
       await P1.click('.top-nav [data-back]');await P1.waitForTimeout(200);
       check(`After signing in, back goes home (not to Google), and the name pill has your name on ${nm}`,(await P1.getAttribute('#app','data-screen'))==='home'&&(await tx(P1,'#namepill'))==='Nico');
       await P1.reload();await P1.waitForTimeout(400);
       check(`Refresh keeps you signed in on ${nm}`,(await tx(P1,'#namepill'))==='Nico');
-      await mk(P2,'computer deck');await enter(P2);await sync(P1);
+      await mk(P2,'computer deck');await enter(P2);await P2.click('[data-acdo="mix"]');await P2.waitForTimeout(300);await sync(P1);
       check(`Signing in on a second device puts both devices' decks on both on ${nm}`,(await names(P2))==='computer deck,phone deck'&&(await names(P1))==='computer deck,phone deck');
       await P1.evaluate(()=>{const d=LIB.decks().find(d=>d.name==='phone deck');LIB.step(d,'OP01-017','OP01-017',1)});await P2.evaluate(()=>{const d=LIB.decks().find(d=>d.name==='phone deck');LIB.step(d,'OP01-016','OP01-016',-1)});await sync(P1);await sync(P2);await sync(P1);
       const cards=g=>g.evaluate(()=>{const c=LIB.decks().find(d=>d.name==='phone deck').cards;return c['OP01-016']+','+c['OP01-017']});
@@ -1494,8 +1497,8 @@ await p.click('.ls-more');await p.click('[data-dkmenu="dup"]');await p.waitForTi
       check(`A deck deleted on one device goes away on the other, which stays on the page it was on, on ${nm}`,(await names(P2))==='by itself,phone deck'&&(await P2.getAttribute('#app','data-screen'))==='deck');
       LOG.sneak=row=>{const d=JSON.parse(JSON.stringify(row.data));d.lists.push({...d.lists[0],id:'dsneak',name:'third device'});DB.states.aaaa={data:d,v:row.v+1}};await mk(P1,'same moment');await sync(P1);await P1.waitForTimeout(150);
       check(`If another device saves at the very same moment, both saves are kept on ${nm}`,['third device','same moment'].every(n=>DB.states.aaaa.data.lists.some(l=>l.name===n))&&/third device/.test(await names(P1)));
-      LOG.down=true;await mk(P1,'no signal');await P1.evaluate(()=>nav.go('account'));await sync(P1);const off=/not synced yet/.test(await tx(P1,'#ac-sync'));await P1.click('[data-acdo="out"]');await P1.waitForTimeout(250);
-      check(`With no internet it says "not synced yet", keeps your decks, and signing out won't offer to take them off on ${nm}`,off&&/no signal/.test(await names(P1))&&!(await P1.$('[data-acdo="take"]'))&&/haven't reached your account/.test(await tx(P1,'.ac-ask')));
+      LOG.down=true;await mk(P1,'no signal');await P1.evaluate(()=>nav.go('account'));await sync(P1);const off=/not synced yet/.test(await tx(P1,'#ac-sync'));await P1.click('[data-acdo="out"]');await P1.waitForTimeout(350);
+      check(`With no internet it says "not synced yet", and logging out keeps you logged in with every deck here, and says why on ${nm}`,off&&/no signal/.test(await names(P1))&&!(await P1.$('[data-acdo="leave"]'))&&await P1.evaluate(()=>AUTH.on()&&!SYNC.leave()&&AUTH.on())&&/haven't reached your account/.test(await tx(P1,'.ac-ask')));
       await P1.click('[data-acdo="stay"]');LOG.down=false;await P1.evaluate(()=>dispatchEvent(new Event('online')));await P1.waitForTimeout(300);
       check(`When the internet comes back it saves by itself on ${nm}`,DB.states.aaaa.data.lists.some(l=>l.name==='no signal')&&(await tx(P1,'#ac-sync'))==='synced just now');
       await P1.click('[data-acdo="name"]');await P1.fill('#ac-name','Zee');await P1.press('#ac-name','Enter');await P1.waitForTimeout(100);await sync(P1);await sync(P2);
@@ -1506,15 +1509,22 @@ await p.click('.ls-more');await p.click('[data-dkmenu="dup"]');await p.waitForTi
       check(`A newer photo replaces the older one on both, never the other way around, on ${nm}`,early===11&&Object.values(DB.photos)[0].stamp===12&&await P1.evaluate(()=>THEME.photo(THEME.cur()))===await P2.evaluate(()=>THEME.photo(THEME.cur())));
       // signing out, and somebody else on the same device
       await sync(P1);await P1.evaluate(()=>nav.go('account'));await P1.click('[data-acdo="out"]');await P1.waitForTimeout(300);
-      check(`Signing out asks whether to keep a copy on this device on ${nm}`,/keep a copy on this device too\?/.test(await tx(P1,'.ac-ask'))&&!!(await P1.$('[data-acdo="keep"]'))&&!!(await P1.$('[data-acdo="stay"]'))&&await P1.evaluate(()=>AUTH.on()));
-      const all1=await names(P1);await P1.click('[data-acdo="keep"]');await P1.waitForTimeout(150);
-      check(`"keep a copy" signs out and leaves every deck here on ${nm}`,!(await P1.evaluate(()=>AUTH.on()))&&(await names(P1))===all1&&!!(await P1.$('.ac-g')));
-      const before=JSON.stringify(DB.states.aaaa.data);await enter(P1,'B');
-      check(`Somebody else signing in here is asked before any of the first person's decks are added on ${nm}`,/came from another account/.test(await tx(P1,'.ac-ask'))&&!DB.states.bbbb);
+      /* Z, 2027-01-01: logging out saves, then clears this device. It used to offer "keep a copy" */
+      check(`Logging out saves first, then says your decks leave this device and come back, and waits for your yes on ${nm}`,/saved in your account.*come back when you log in/.test(await tx(P1,'.ac-ask'))&&!!(await P1.$('[data-acdo="stay"]'))&&await P1.evaluate(()=>AUTH.on()));
+      await P1.click('[data-acdo="stay"]');await P1.waitForTimeout(80);const all1=await names(P1),before=JSON.stringify(DB.states.aaaa.data);
+      await P1.click('[data-acdo="switch"]');await P1.waitForURL(/authorize/);const sw=LOG.asked.slice(-1)[0].get('prompt')==='select_account';await P1.goto(FILE()+'?code=B');await P1.waitForTimeout(500);
+      check(`"switch account" opens Google's list, and the other account sees only its own decks, with the first one's untouched on ${nm}`,sw&&(await names(P1))===''&&!(await P1.$('[data-acdo="mix"]'))&&/b@test/.test(await tx(P1,'.ac-mail'))&&(DB.states.bbbb.data.lists||[]).length===0&&JSON.stringify(DB.states.aaaa.data)===before);
+      await P1.click('[data-acdo="switch"]');await P1.waitForURL(/authorize/);await P1.goto(FILE()+'?code=A');await P1.waitForTimeout(600);check(`…and switching back brings every deck of the first one back on ${nm}`,(await names(P1))===all1);
+      /* a change that never reached the first account (Google signed it out meanwhile), then somebody else signs in */
+      delete DB.states.bbbb;await P1.evaluate(()=>{localStorage.removeItem('skypiedia2.auth')});await mk(P1,'never sent');await enter(P1,'B');
+      check(`Somebody else signing in here is asked before any of the first person's decks are added on ${nm}`,/came from another account/.test(await tx(P1,'.ac-ask'))&&!DB.states.bbbb&&/never sent/.test(await names(P1)));
       await P1.click('[data-acdo="not"]');await P1.waitForTimeout(300);
-      check(`"just use this account's" puts the others aside, kept on the device, and leaves the first account alone on ${nm}`,(await names(P1))===''&&(DB.states.bbbb.data.lists||[]).length===0&&JSON.stringify(DB.states.aaaa.data)===before&&await P1.evaluate(()=>/phone deck/.test(localStorage.getItem('skypiedia2.before'))));
-      await sync(P2);await P2.evaluate(()=>nav.go('account'));await P2.click('[data-acdo="out"]');await P2.waitForTimeout(300);await P2.click('[data-acdo="take"]');await P2.waitForTimeout(150);const gone=await names(P2),left=await P2.evaluate(()=>Object.keys(localStorage).join());await enter(P2);
-      check(`"take them off" clears this device, and signing in again brings every deck back on ${nm}`,gone===''&&!/photo|synced|auth/.test(left)&&(await names(P2))===all1,left);
+      check(`"just use this account's" puts the others aside, kept on the device, and leaves the first account alone on ${nm}`,(await names(P1))===''&&(DB.states.bbbb.data.lists||[]).length===0&&JSON.stringify(DB.states.aaaa.data)===before&&await P1.evaluate(()=>/never sent/.test(localStorage.getItem('skypiedia2.before'))));
+      await sync(P2);await P2.evaluate(()=>nav.go('account'));await P2.click('[data-acdo="out"]');await P2.waitForTimeout(300);await P2.click('[data-acdo="leave"]');await P2.waitForTimeout(150);const gone=await names(P2),left=await P2.evaluate(()=>Object.keys(localStorage).join());await enter(P2);
+      check(`Logging out clears this device, and signing in again brings every deck back on ${nm}`,gone===''&&!/photo|synced|auth/.test(left)&&(await names(P2))===all1,left);
+      await P2.click('[data-acdo="out"]');await P2.waitForTimeout(300);await P2.click('[data-acdo="leave"]');await P2.waitForTimeout(150);await mk(P2,'just here');await enter(P2);await P2.click('[data-acdo="not"]');await P2.waitForTimeout(400);const inside=await names(P2);await P2.click('[data-acdo="out"]');await P2.waitForTimeout(300);await P2.click('[data-acdo="leave"]');await P2.waitForTimeout(150);const outside=await names(P2);
+      check(`Decks made while logged out can be left out of your account, and show again when you log out on ${nm}`,inside===all1&&outside==='just here'&&!JSON.stringify(DB.states.aaaa).includes('just here'),inside+' / '+outside);
+      await P2.evaluate(()=>LIB.decks().forEach(d=>LIB.remove(d)));await enter(P2);
       await P2.evaluate(()=>localStorage.removeItem('skypiedia2.v1'));await P2.reload();await P2.waitForTimeout(500);
       check(`If a browser loses its saved decks, your account brings them back and is never emptied by it on ${nm}`,(await names(P2))===all1&&DB.states.aaaa.data.lists.length>4);
       // things going wrong
@@ -1525,7 +1535,7 @@ await p.click('.ls-more');await p.click('[data-dkmenu="dup"]');await p.waitForTi
       await enter(P2);const bad=/that sign in didn't work/.test(await tx(P2,'#ac-msg'));LOG.badSecret=false;await P2.goto(FILE()+'?error=access_denied&error_description=x');await P2.waitForTimeout(300);
       check(`A sign in that fails or is cancelled says so in plain words, with the button right there, on ${nm}`,bad&&/you didn't finish signing in/.test(await tx(P2,'#ac-msg'))&&await P2.isEnabled('.ac-g')&&!/error/.test(P2.url()));
       check(`Signing in only ever saves skypiedia2.* keys on ${nm}`,await P1.evaluate(()=>Object.keys(localStorage).every(k=>k.startsWith('skypiedia2.')))&&await P2.evaluate(()=>Object.keys(localStorage).every(k=>k.startsWith('skypiedia2.'))));
-      await enter(P2);const sr=await P2.evaluate(()=>{const out=[];for(const wd of ['casual','formal'])for(const t of THEME.READY){store.get().themes={cur:t.id,mine:[]};THEME.apply();W.word=wd;for(const s of ['out','in','nm']){const o=SYNC.other;SYNC.other=()=>s==='in';nav.show({name:'account',params:{out:s==='out'?1:0,nm:s==='nm'?1:0},pops:[]});SYNC.other=o;out.push(...READABLE().map(x=>t.name+' '+s+' '+x));if(document.documentElement.scrollWidth>innerWidth)out.push('wide '+t.name+s)}}return out}).catch(e=>['error '+e.message]);
+      await enter(P2);const sr=await P2.evaluate(()=>{const out=[];for(const wd of ['casual','formal'])for(const t of THEME.READY){store.get().themes={cur:t.id,mine:[]};THEME.apply();W.word=wd;for(const s of ['ask','no','in','here','nm']){const o=SYNC.other;SYNC.other=()=>s==='in'?'theirs':s==='here'?s:'';nav.show({name:'account',params:{out:s==='ask'||s==='no'?s:0,nm:s==='nm'?1:0},pops:[]});SYNC.other=o;out.push(...READABLE().map(x=>t.name+' '+s+' '+x));if(document.documentElement.scrollWidth>innerWidth)out.push('wide '+t.name+s)}}return out}).catch(e=>['error '+e.message]);
       check(`The sign-in card is easy to read in every ready-made theme and never spills off the side on ${nm}`,sr.length===0,sr.slice(0,4).join(' | '));
       await P1.context().close();await P2.context().close();
       check(`Nothing breaks behind the scenes while signing in and syncing on ${nm}`,!errs.some(x=>x.startsWith('sync: ')),errs.filter(x=>x.startsWith('sync: ')).join(' | '))}
