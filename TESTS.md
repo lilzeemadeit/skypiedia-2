@@ -32,7 +32,7 @@ Mark each run with the date. A screen is "finished" only after Z signs it off.
 ## Engine (set up 2026-12-09)
 | Check | Last run | Result |
 |---|---|---|
-| 3,004 cards, 5,188 versions, 64 sets load | 2026-12-28 | ✓ |
+| 3,031 cards, 5,215 versions, 64 sets load | 2027-01-01 | ✓ |
 | 240 random searches (colors, cost, power, counter, legal, typed shortcuts) give the same cards in the same order as v1, for all 4 sorts | 2026-12-09 | ✓ |
 | Typed shortcuts change the search the same way, and reject the same words | 2026-12-09 | ✓ |
 | "Reads as" summaries match | 2026-12-09 | ✓ |
@@ -430,3 +430,14 @@ Checks: `tests/pieces/builder.cjs`. The little sample pop-up in "pop-up look" be
 | Example home, deck and pop-up: tapping a part opens its settings under it, and changes show on it right away | 2027-01-01 | ✓ |
 | Dragging the background or pop-up picture on the example moves it; pulling a corner resizes it; a drag is never taken for a tap | 2027-01-01 | ✓ |
 | Same save / save as new copy; the list of settings still works on its own; readable in every theme | 2027-01-01 | ✓ |
+
+## Missing cards (Z, 2027-01-01, test version)
+
+Checks: the "card data" part of `tests/checks.mjs` and `tests/pieces/promos.cjs`.
+
+| What | When | Result |
+|---|---|---|
+| The 27 English promos Bandai's own list leaves out are in, typed from the printed cards, with block numbers and TCGplayer's pictures | 2027-01-01 | ✓ |
+| The daily card update keeps them, and the official card takes over by itself once it's listed | 2027-01-01 | ✓ |
+| A promo opens in the card window, stays on refresh, shows all its printings, and has a picture in a deck | 2027-01-01 | ✓ |
+| Searching by ability (on K.O., on play, blocker…) finds every card that has it, not only those that start with it (643 cards were skipped) | 2027-01-01 | ✓ |

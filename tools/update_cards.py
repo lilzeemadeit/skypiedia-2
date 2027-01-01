@@ -20,8 +20,10 @@ before_text = open(DATA, encoding='utf-8').read()
 old = cards()
 subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'build_cards.py'), sys.argv[1]], check=True)
 new = cards()
+# a promo we typed in ourselves may come back under another picture number; only the card itself must stay
+hand = {c['id'] for c in json.load(open(os.path.join(ROOT, 'tools', 'extra-cards.json'), encoding='utf-8'))['cards']}
 versions = lambda d: {v[0] for c in d.values() for v in c[14]}
-lost = sorted(set(old) - set(new)) + sorted(versions(old) - versions(new))
+lost = sorted(set(old) - set(new)) + sorted(versions(old) - versions(new) - hand)
 if lost:
     open(DATA, 'w', encoding='utf-8').write(before_text)
     sys.exit(f'STOPPED: {len(lost)} cards or versions went missing from the source: {lost[:20]}')

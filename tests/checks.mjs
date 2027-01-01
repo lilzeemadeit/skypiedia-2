@@ -4,6 +4,8 @@
 // Run everything with: sh tests/run-all.sh
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
+import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const ROOT = path.join(path.dirname(new URL(import.meta.url).pathname), '..');
@@ -23,6 +25,21 @@ const n = x => x.toLocaleString('en-US');
 check('The card data has at least 3,004 cards', () => [E.CARDS.length >= 3004, n(E.CARDS.length)]);
 check('The card data has more than 5,000 versions (alt arts, reprints)', () => { const v = E.CARDS.reduce((a, c) => a + c.ver.length, 0); return [v > 5000, n(v)]; });
 check('Every card has a number, name and card type', () => E.CARDS.every(c => c.id && c.name && ['Leader', 'Character', 'Event', 'Stage'].includes(c.cat)));
+const EXTRA = JSON.parse(read('tools/extra-cards.json')).cards, ABILS = ['On Play', 'When Attacking', 'On K.O.', 'Activate: Main', 'Main', 'Counter', 'End of Your Turn', "On Your Opponent's Attack"];
+check('The 27 promos Bandai\'s list leaves out are in the card data, each with a block number and a picture', () => { const ids = 'P-038 P-040 P-064 P-066 P-067 P-080 P-086 P-108 P-114 P-116 P-118 P-136 P-137 P-138 P-139 P-140 P-141 P-142 P-143 P-144 P-145 P-146 P-147 P-148 P-149 P-160 P-161'.split(' '), bad = ids.map(id => ({ id })).filter(x => { const c = E.BY[x.id]; return !c || !c.block || !c.types.length || !(DATA.pics[x.id] ? DATA.pics[x.id][0][0] > 0 : true); }); return [!bad.length, bad.map(x => x.id).join(', ') || ids.length + ' promos']; });
+check('Promos read as printed: P-161 Luffy is yellow with no effect, P-086 Law is a red/purple leader with 4 life, P-142 Merry Go is a stage', () => { const l = E.BY['P-161'], w = E.BY['P-086'], m = E.BY['P-142']; return l.col === 'Y' && l.power === 9000 && l.text === '-' && w.cat === 'Leader' && w.col === 'RP' && w.cost === 4 && m.cat === 'Stage' && m.power == null; });
+check('Searching finds the new promos: "kaido" in purple finds P-040, and legal cards leave out P-038 (block 1)', () => { const k = search('kaido', { legal: false }).map(c => c.id), law = o => search('trafalgar law', { legal: o }).map(c => c.id).includes('P-038'); return k.includes('P-040') && !law(true) && law(false); });
+check('A rebuild keeps the hand-added promos, and the official card takes over once the source has it', () => {
+  const one = EXTRA[0].id, t = fs.mkdtempSync(path.join(os.tmpdir(), 'sky-')), w = (f, x) => { fs.mkdirSync(path.dirname(path.join(t, f)), { recursive: true }); fs.writeFileSync(path.join(t, f), x); };
+  try {
+    for (const f of ['tools/build_cards.py', 'tools/corrections.json', 'tools/extra-cards.json', 'src/data.js']) w(f, read(f));
+    w('en/packs.json', JSON.stringify({ 1: { raw_title: 'Promotion card' } }));
+    w('en/cards/1/' + one + '.json', JSON.stringify({ id: one, pack_id: '1', name: 'x', category: 'Character', colors: ['Purple'], cost: 8, power: 10000, effect: 'official words', rarity: 'Promo', types: [], attributes: [], block_number: 2 }));
+    execFileSync('python3', [path.join(t, 'tools/build_cards.py'), path.join(t, 'en')], { stdio: 'pipe' });
+    const s = fs.readFileSync(path.join(t, 'src/data.js'), 'utf8'), D = JSON.parse(s.slice(s.indexOf('{'), s.lastIndexOf('}') + 1)), k = D.cards.find(c => c[0] === one);
+    return [D.cards.length === EXTRA.length && k[8] === 'official words' && !D.pics[one] && Object.keys(D.pics).length === EXTRA.length - 1, D.cards.length + ' cards'];
+  } finally { fs.rmSync(t, { recursive: true }); } });
+check('Searching by ability misses no card: every ability tag after a full stop or beside another tag counts, not only the first', () => { const miss = E.CARDS.flatMap(c => ABILS.filter(a => !c.has.includes(a) && (c.text.startsWith('[' + a + ']') || ['. ', '.) ', '] ', ']/'].some(b => c.text.includes(b + '[' + a + ']')))).map(a => c.id + ' ' + a)); return [!miss.length && E.BY['OP01-074'].has.includes('On K.O.') && E.BY['OP12-021'].has.includes('Blocker'), miss.slice(0, 8).join(', ') || E.CARDS.filter(c => c.has.includes('On K.O.')).length + ' cards with On K.O.']; });
 check('OP-18 is in the card data', () => E.SETS.includes('OP-18'));
 check('ST-37 and ST-38 are in the card data with all 17 cards each', () => ['ST37', 'ST38'].every(p => E.CARDS.filter(c => c.id.startsWith(p + '-')).length === 17));
 check('A brand-new set counts as the newest without anyone editing the release order', () => { const d = JSON.parse(JSON.stringify(DATA)); const c = JSON.parse(JSON.stringify(d.cards.find(r => r[0] === 'OP18-001'))); c[0] = 'OP99-001'; c[14] = [['OP99-001', 'L', 'OP-99']]; d.cards.push(c); const N = makeEngine(d); return N.setRank('OP-99') === 0 && N.setRank('OP-18') > 0; });
