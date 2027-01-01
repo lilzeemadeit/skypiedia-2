@@ -29,7 +29,12 @@ function makeBrain(E,OURTAGS,more={}){
 
   /* ---- is this one thing true of the card? ---- */
   const STATUS={legal:c=>E.legal(c),banned:c=>E.BANNED.has(c.id),'rotated out':c=>!E.legal(c)&&!E.BANNED.has(c.id),'pair ban':c=>E.PAIRS.some(p=>p.includes(c.id))};
-  function test(t,c){switch(t.k){
+  /* "rush", "banish"… also finds cards that give it to another card ("Up to 1 of your Characters gains [Rush]"), and [Rush: Character];
+     not cards that only name it ("your opponent cannot activate [Blocker]"). Leaving it out ("not blocker") leaves out only cards that have it. */
+  const GIVEN={};['Rush','Blocker','Banish','Double Attack','Unblockable'].forEach(k=>{const r=new RegExp(`\\bgains? [^.[]*(?:\\[[^\\]]+\\](?:, or |, | and | or | ))*\\[${k}(?:: Character)?\\]`,'i');
+    GIVEN[k]=new Set(E.CARDS.filter(c=>r.test(c.text+' '+c.trig)||k==='Rush'&&/\[Rush: Character\]/.test(c.text)).map(c=>c.id))});
+  const gets=(c,k)=>c.has.includes(k)||!!GIVEN[k]&&GIVEN[k].has(c.id);
+  function test(t,c,not){switch(t.k){
     case 'id':return c.id===t.v;
     case 'idset':return c.id.split('-')[0]===t.v;
     /* part of a card number: 060 is every card numbered 060, op05-0 every number starting that way */
@@ -40,7 +45,7 @@ function makeBrain(E,OURTAGS,more={}){
     case 'color':return c.col.includes(t.v);
     case 'ncol':return t.v===1?c.col.length===1:c.col.length>1;
     case 'ctype':return c.cat===t.v;
-    case 'has':return E.termTest({k:'has',v:t.v},c);
+    case 'has':return not?c.has.includes(t.v):gets(c,t.v);
     case 'attr':return c.attrs.includes(t.v);
     case 'status':return STATUS[t.v](c);
     case 'our':{const o=OURTAGS.find(o=>o.id===t.v);return (o.cards||[]).includes(c.id)||(o.fx||[]).some(v=>E.termTest({k:'fx',v},c))||!!o.rx&&o.rx.test(c.text+' '+c.trig)}
@@ -53,7 +58,7 @@ function makeBrain(E,OURTAGS,more={}){
     case 'said':{const q=E.pn(t.v).trim();return !!q&&(c.pe+' '+c.pt).includes(' '+q)}
   }return more.test?more.test(t,c):false}
   const groups=ts=>{const g=[];ts.forEach((t,i)=>{if(i&&t.op==='or')g[g.length-1].ts.push(t);else g.push({not:t.op==='not',ts:[t]})});return g};
-  const pass=(ts,c)=>groups(ts).every(g=>g.not!==g.ts.some(t=>test(t,c)));
+  const pass=(ts,c)=>groups(ts).every(g=>g.not!==g.ts.some(t=>test(t,c,g.not)));
 
   /* every card that fits, in two lots: the ones that fit as named, then, when a typed word leaves fewer than FEW, the ones that say it in their text */
   const FEW=15,isNot=(ts,i)=>{while(i&&ts[i].op==='or')i--;return ts[i].op==='not'};
@@ -193,5 +198,5 @@ function makeBrain(E,OURTAGS,more={}){
     return {pre:before.map(x=>x.t),op,groups:gs,lost:lost?lost.s:null,meant:m?{word:m,q:q.replace(lost.s,m)}:null}}
   /* the search in plain words, so you can see how it was read */
   const says=ts=>groups(ts).map(g=>{const s=g.ts.map(labelOf).join(' or ');return g.not?'no '+s:s}).join(' · ');
-  return {test,pass,find,read,terms,run,suggest,label:labelOf,says,known,fits,tail,meant,num};
+  return {test,gets,pass,find,read,terms,run,suggest,label:labelOf,says,known,fits,tail,meant,num};
 }

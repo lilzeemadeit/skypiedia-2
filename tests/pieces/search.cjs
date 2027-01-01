@@ -11,7 +11,7 @@ module.exports=async({open,check})=>{
     /* any order gives the same cards */
     const words=['blocker','red','4 cost','straw hat','nami','rush','navy','no trigger','2000 counter','character','7000 power','slash'];let mixed=0,order=0;
     for(let i=0;i<90;i++){const a=words[seed(words.length)],b=words[seed(words.length)],c=words[seed(words.length)];if(new Set([a,b,c]).size<3)continue;mixed++;const all=[`${a} ${b} ${c}`,`${c} ${a} ${b}`,`${b} ${c} ${a}`].map(ids);if(all[0]===all[1]&&all[1]===all[2])order++;else bad.push([a,b,c].join('+'))}
-    const eq=(s,f)=>ids(s)===cards.filter(f).map(c=>c.id).sort().join(),chr=c=>c.cat!=='Leader',has=(c,k)=>c.has.includes(k),sh=c=>c.types.some(t=>/^straw hat/i.test(t));
+    const eq=(s,f)=>ids(s)===cards.filter(f).map(c=>c.id).sort().join(),chr=c=>c.cat!=='Leader',has=(c,k)=>SB.b.gets(c,k),sh=c=>c.types.some(t=>/^straw hat/i.test(t));
     const number=cards.filter((c,i)=>i%7===0).filter(c=>ids(c.id)!==c.id||ids(c.id.toLowerCase().replace('-',' '))!==c.id||ids(c.id.replace('-',''))!==c.id).map(c=>c.id);
     const names=[...new Set(cards.map(c=>c.name))].filter((x,i)=>i%9===0&&/[a-z]/i.test(x)&&!/["“”è]/.test(x)).filter(x=>{const got=new Set(ids(x).split(','));return !cards.filter(c=>c.name===x).every(c=>got.has(c.id))});
     /* the number beside every suggestion is what you get when you tap it */
@@ -23,6 +23,14 @@ module.exports=async({open,check})=>{
   check('a card number finds its card with a dash, a space or nothing between',!R.number,R.number);check('typing a full name finds every card with that name',!R.names,R.names);
   check(`the number beside each of ${R.told} suggestions is what tapping it gives`,R.told>40&&!R.wrong,R.wrong);check('zorro, lufy and bloker ask "did you mean"',!R.meant,R.meant);
 
+  const B=await p.evaluate(()=>{const ids=(x,t)=>(QS.run(x,t)||[]).map(c=>c.id),d=LIB.byId(LIB.mkDeck('OP16-079').id),y=LIB.byId(LIB.mkDeck('OP09-022').id),T={k:'has',v:'Banish',op:'and'},K=['Rush','Blocker','Banish','Double Attack','Unblockable'],skip=[];
+    const gy=ids({terms:[T],cols:['G','Y']}),all=ids({terms:[T],all:1});
+    /* every card whose own words name the ability is found, unless it only speaks of blocking ("cannot activate", "activates", "without", "opponent's") */
+    K.forEach(k=>{const f=new Set(ids({terms:[{k:'has',v:k,op:'and'}],all:1}));E.CARDS.forEach(c=>{const t=c.text+' '+c.trig,only=new RegExp('(?:activates?(?: the| a| up to 1| an Event or)?|without|opponent\'s) \\['+k);if(t.includes('['+k)&&!f.has(c.id)&&!only.test(t))skip.push(k+' '+c.id)})});
+    const no=ids({terms:[{k:'has',v:'Blocker',op:'not'}],all:1}),hb=E.CARDS.filter(c=>!c.has.includes('Blocker')).length;
+    return {gy:['OP06-101','OP18-023','ST28-002','OP10-030','OP18-104','OP17-024'].every(i=>gy.includes(i)),n:all.length,raw:E.CARDS.filter(c=>/\[Banish\]/.test(c.text)).length,skip:skip.join(' | '),no:no.length===hb&&no.includes('OP12-012')}});
+  check('banish in green and yellow finds cards that have it and cards that give it (O-Nami, Gaimon, Izo)',B.gy);check('banish finds every card that says banish',B.n===B.raw&&B.n>30,B.n+' / '+B.raw);
+  check('rush, blocker, banish, double attack and unblockable skip no card that has, gains or gives it',!B.skip,B.skip);check('"not blocker" leaves out only cards that have blocker, not ones that give it',B.no);
   const S=await p.evaluate(()=>{const ids=(x,t)=>(QS.run({all:1,...x},t)||[]).map(c=>c.id),say=(c,w)=>new RegExp(w,'i').test(c.text+' '+c.trig),d=LIB.mkDeck('OP10-099'),dk=LIB.byId(d.id),all=E.CARDS,tr=ids({q:'trash'}),sa=ids({q:'sanji'}),
       inDeck=ids({id:dk.id,tab:'full',q:'leader'},dk),o={trash:all.filter(c=>say(c,'\\btrash')).every(c=>tr.includes(c.id))&&/trash/i.test(E.BY[tr[0]].name+E.BY[tr[0]].types.join()),sanji:sa.length,
       cannot:ids({q:'cannot attack'}).length,cannotAll:ids({q:'cannot attack'}).every(i=>say(E.BY[i],'cannot attack')),num:ids({q:'060'}).every(i=>i.endsWith('-060'))&&ids({q:'060'}).length===all.filter(c=>c.id.endsWith('-060')).length&&ids({q:'060'}).length>10,
