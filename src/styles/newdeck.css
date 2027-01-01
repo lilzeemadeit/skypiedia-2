@@ -1,0 +1,4 @@
+/* making a deck or list while adding a card: the leaders to pick from, and "it's made" (screens/addto.js) */
+.nd-row .lib-pic{width:38px;height:53px;flex:none}.nd-row{padding:7px 12px 7px 8px}.nd-row.off{opacity:.62}
+.nd-made{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 14px;border-radius:14px;background:color-mix(in srgb,#4fb07a 26%,var(--menu));border:1px solid color-mix(in srgb,#4fb07a 65%,transparent)}
+.nd-made .lib-mid{flex:1;min-width:0}.nd-made b{overflow-wrap:anywhere}.nd-made .btn{height:40px;flex:none}

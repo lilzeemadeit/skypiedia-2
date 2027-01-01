@@ -11,7 +11,10 @@ const OWN={
   /* "i have all of these": only ever raises a number, and can be undone */
   allOf(l){OWN._was=JSON.stringify(OWN.all());const s=store.get();s.owned=s.owned||{};OWN.needs(l).forEach(([cid,n])=>{s.owned[cid]=Math.max(OWN.of(cid),n)});store.save()},
   undo(){if(OWN._was==null)return;store.get().owned=JSON.parse(OWN._was);OWN._was=null;store.save()},
-  stepper(cid){const n=OWN.of(cid);return `<span class="lib-step"><button class="dark" data-own="${esc(cid)}" data-d="-1" ${n?'':'disabled'} aria-label="${esc(W('oneLess'))}">−</button><b>${n}</b><button class="accent" data-own="${esc(cid)}" data-d="1" aria-label="${esc(W('oneMore'))}">+</button></span>`},
+  /* in the card window: one quiet line, and a small edit that opens − / + right there, so adding to a deck stands out (Z, 2027-01-01) */
+  line(cid,open){return `<div class="cw-own"><span class="sub">${esc(W('owHave',OWN.of(cid)))}</span>${open?OWN.stepper(cid):''}<button class="cw-own-b" data-ownedit="${open?0:1}" aria-expanded="${!!open}">${esc(W(open?'done':'owEdit'))}</button></div>`},
+  stepper(cid){const n=OWN.of(cid);return `<span class="lib-step"><button class="dark" data-own="${esc(cid)}" data-d="-1" ${n?'':'disabled'} aria-label="${esc(W('oneLess'))}">−</button><b>${n}</b><button class="dark" data-own="${esc(cid)}" data-d="1" aria-label="${esc(W('oneMore'))}">+</button></span>`},
 };
 document.addEventListener('click',e=>{const t=e.target.closest('[data-own]');if(!t)return;e.preventDefault();e.stopPropagation();
   OWN.set(t.dataset.own,OWN.of(t.dataset.own)+(+t.dataset.d));nav.redraw()},true);
+document.addEventListener('click',e=>{const t=e.target.closest('[data-ownedit]');if(!t)return;e.preventDefault();nav.update({own:+t.dataset.ownedit})});

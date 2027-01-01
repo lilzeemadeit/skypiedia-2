@@ -599,15 +599,17 @@ const results=[];const check=(name,ok,note)=>results.push({name,ok:!!ok,note});
     check(`"add to deck" opens the add pop-up on top of the card window, on the decks tab on ${nm}`,(await pops())==='card addto'&&/decks/.test(await LT('.lib-tabs .chip.on')));
     check(`The add pop-up names the card and the art you were looking at on ${nm}`,/add Monkey\.D\.Luffy/.test(await LT('.cw-name'))&&/alt(ernate)? art/.test(await LT('.pop-head .sub')),await LT('.pop-head .sub'));
     check(`With no decks yet it says so and offers "+ new deck" on ${nm}`,/no decks yet/.test(await LT('.lib-body'))&&/\+ new deck/.test(await LT('.lib-foot')));
-    await p.click('.pop-layer[data-pop-name=addto] [data-addset*=deck]');await p.waitForTimeout(200);
+    await p.click('.pop-layer[data-pop-name=addto] .lib-foot [data-pop=addto]');await p.waitForTimeout(200);
     const nLead=(await p.$$('#lib-leaders [data-mkdeck]')).length,purpleOnly=await p.$$eval('#lib-leaders [data-mkdeck]',a=>a.every(x=>E.BY[x.dataset.mkdeck].col.includes('P')));
     check(`"+ new deck" lists only leaders this card can go with (${nLead} purple leaders) on ${nm}`,nLead>5&&purpleOnly);
     await p.fill('#lib-find','luffy');await p.waitForTimeout(100);
     const shownL=await p.$$eval('#lib-leaders [data-mkdeck]',a=>a.filter(x=>!x.hidden).map(x=>x.dataset.mkdeck)),shownN=await p.evaluate(ids=>ids.map(id=>E.BY[id].name),shownL);
     check(`Typing "luffy" leaves only Luffy leaders, and the box keeps what you typed on ${nm}`,shownL.length>0&&shownN.every(n=>/luffy/i.test(n))&&(await p.inputValue('#lib-find'))==='luffy',shownL.join(' '));
     await p.click(`#lib-leaders [data-mkdeck="${shownL[0]}"]`);await p.waitForTimeout(250);
+    check(`Picking a leader asks for the deck's name, and nothing is made yet on ${nm}`,(await pops())==='card addto addto naming'&&!((await saved()).lists||[]).length);
+    await p.click('.pop-layer[data-pop-name=naming] [data-nmgo]');await p.waitForTimeout(300);
     let st=await saved(),dk=(st.lists||[])[0];
-    const md=new Date();check(`Picking a leader makes a deck named the Skypiedia 1 way ("… v1 ${md.getMonth()+1}/${md.getDate()}") with 1 copy in it on ${nm}`,!!dk&&dk.type==='deck'&&dk.leader===shownL[0]&&new RegExp(`v1 ${md.getMonth()+1}/${md.getDate()}$`).test(dk.name)&&dk.cards['OP05-119']===1,JSON.stringify(dk));
+    const md=new Date();check(`Keeping the suggested name makes a deck named the Skypiedia 1 way ("… v1 ${md.getMonth()+1}/${md.getDate()}") with 1 copy in it on ${nm}`,!!dk&&dk.type==='deck'&&dk.leader===shownL[0]&&new RegExp(`v1 ${md.getMonth()+1}/${md.getDate()}$`).test(dk.name)&&dk.cards['OP05-119']===1,JSON.stringify(dk));
     check(`The deck keeps the art you were looking at (the alternate art) on ${nm}`,dk&&dk.vers['OP05-119']===altKey,dk&&dk.vers['OP05-119']);
     check(`The new deck shows under its leader, leader shaded, deck plain, with the count on ${nm}`,!!(await L('.lib-head.dark[aria-expanded=true]'))&&!!(await L('.lib-row:not(.dark)'))&&(await LT('.lib-step b'))==='1');
     for(let i=0;i<5;i++){await p.$eval('.pop-layer[data-pop-name=addto] .lib-row [data-d="1"]',x=>x.click());await p.waitForTimeout(60)}
@@ -1365,8 +1367,8 @@ await p.click('.ls-more');await p.click('[data-dkmenu="dup"]');await p.waitForTi
     check(`remove tag on a color-tagged card takes it off this leader but keeps its color tag on ${nm}`,!(await p.$(`.lp-ct[data-cid="${lpx.ys[4]}"]`))&&await p.evaluate(([c,k])=>CTAGS.of(c).includes('C:'+k),[lpx.ys[4],lpx.col0]));
     await p.click(`[data-lpsel="${lpx.ys[1]}"]`);await p.click('[data-lpuntag]');await p.waitForTimeout(150);
     check(`remove tag on a leader-tagged card takes the tag off on ${nm}`,!(await p.$(`.lp-ct[data-cid="${lpx.ys[1]}"]`))&&await p.evaluate(c=>!CTAGS.of(c).length,lpx.ys[1]));
-    await p.click('[data-lpmenu="1"]');await p.click('.ls-menu [data-lpnew]');await p.waitForTimeout(250);
-    check(`⋯ › build a deck makes a new deck for this leader and opens it on ${nm}`,(await scr())==='deck'&&await p.evaluate(()=>LIB.decks().filter(d=>d.leader==='OP05-002').length)===3);
+    await p.click('[data-lpmenu="1"]');await p.click('.ls-menu [data-lpnew]');await p.waitForTimeout(250);await p.click('.pop-layer[data-pop-name=naming] [data-nmgo]');await p.waitForTimeout(300);
+    check(`⋯ › build a deck asks for a name, makes a new deck for this leader and opens it on ${nm}`,(await scr())==='deck'&&await p.evaluate(()=>LIB.decks().filter(d=>d.leader==='OP05-002').length)===3);
     await p.evaluate(()=>localStorage.removeItem('skypiedia2.v1'));
     // ---- create new + pick a leader (2026-12-11) ----
     await p.evaluate(()=>{localStorage.removeItem('skypiedia2.v1');sessionStorage.removeItem('skypiedia2.nav');history.replaceState(null,'')});
@@ -1421,12 +1423,14 @@ await p.click('.ls-more');await p.click('[data-dkmenu="dup"]');await p.waitForTi
     await p.click(`[data-plpick="${L3[1]}"]`);await p.waitForTimeout(200);await p.click('.pop-layer .cw-th:nth-child(3)');await p.waitForTimeout(200);const art=await p.getAttribute('#lc-img','data-t');await p.reload();await p.waitForTimeout(500);
     check(`Tapping another art shows it big, and refresh keeps the leader and the art on ${nm}`,!!art&&(await pops())==='leadercard'&&(await p.getAttribute('#lc-img','data-t'))===art);
     await p.click('[data-lcbuild]');await p.waitForTimeout(250);
-    check(`"build this deck" makes one deck that names itself, and opens it on ${nm}`,(await scr())==='deck'&&(await nd())===1&&await p.evaluate(id=>{const d=LIB.decks()[0];return d.leader===id&&new RegExp(' v1 \\d+/\\d+$').test(d.name)},L3[1]));
+    check(`"build this deck" asks for its name with one suggested, and nothing is made yet on ${nm}`,(await pops())==='leadercard naming'&&/ v1 \d+\/\d+$/.test(await p.inputValue('#nm-name'))&&(await nd())===0);
+    await p.click('.pop-layer[data-pop-name=naming] [data-nmgo]');await p.waitForTimeout(300);
+    check(`Keeping that name makes one deck, and opens it on ${nm}`,(await scr())==='deck'&&(await nd())===1&&await p.evaluate(id=>{const d=LIB.decks()[0];return d.leader===id&&new RegExp(' v1 \\d+/\\d+$').test(d.name)},L3[1]));
     await p.click('.dk-lpic');await p.waitForTimeout(250);
     check(`The deck uses the art you picked on ${nm}`,await p.evaluate(a=>{const d=LIB.decks()[0],k=DK.art(d,d.leader);return String(E.tcgPid(k)||(PRICES.of(k)||{}).pid)===a},art));
     await p.goBack();await p.waitForTimeout(200);await p.goBack();await p.waitForTimeout(250);
     check(`Back from the new deck returns to that leader's card on ${nm}`,(await scr())==='pickleader'&&(await pops())==='leadercard');
-    await p.click('[data-lcbuild]');await p.waitForTimeout(250);
+    await p.click('[data-lcbuild]');await p.waitForTimeout(250);await p.click('.pop-layer[data-pop-name=naming] [data-nmgo]');await p.waitForTimeout(300);
     check(`Building it again opens the same empty deck, not a second one on ${nm}`,(await scr())==='deck'&&(await nd())===1);
     await p.click('.dk-nameit');await p.waitForTimeout(150);
     check(`"name it ✎" opens the name box, ready to type on ${nm}`,await p.evaluate(()=>document.activeElement.id)==='nm-name');
@@ -1454,8 +1458,8 @@ await p.click('.ls-more');await p.click('[data-dkmenu="dup"]');await p.waitForTi
     await p.click('.pop-layer [data-close].round');await p.waitForTimeout(200);
     check(`× closes create new, back on home on ${nm}`,(await pops())===''&&(await scr())==='home');
     await p.evaluate(()=>nav.pop('card',{id:'OP01-001'}));await p.waitForTimeout(250);
-    await p.click('[data-buildwith]');await p.waitForTimeout(250);
-    check(`A leader's card window "build a deck" makes a deck for it and opens it on ${nm}`,(await scr())==='deck'&&await p.evaluate(()=>LIB.decks().some(d=>d.leader==='OP01-001')));
+    await p.click('[data-buildwith]');await p.waitForTimeout(250);await p.click('.pop-layer[data-pop-name=naming] [data-nmgo]');await p.waitForTimeout(300);
+    check(`A leader's card window "build a deck" asks for a name, makes a deck for it and opens it on ${nm}`,(await scr())==='deck'&&await p.evaluate(()=>LIB.decks().some(d=>d.leader==='OP01-001')));
     await p.goBack();await p.waitForTimeout(200);
     check(`…and back returns to that card window on ${nm}`,(await pops())==='card');
     await p.evaluate(()=>localStorage.removeItem('skypiedia2.v1'));

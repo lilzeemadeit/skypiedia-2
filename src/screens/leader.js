@@ -68,7 +68,7 @@ SCREENS.leader=p=>{
     const a=b.dataset;
     if(a.lptab)return nav.update({tab:a.lptab,csel:null,menu:0});
     if(a.lpmenu)return nav.update({menu:a.lpmenu==='1'?1:0});
-    if('lpnew' in a){const d=LIB.mkDeck(p.id);nav.update({menu:0});return nav.go('deck',{id:d.id})}
+    if('lpnew' in a){nav.update({menu:0});return nav.pop('naming',{leader:p.id})}
     if(a.lpcard){const from=a.lpfrom&&LIB.byId(a.lpfrom);CARDSEQ.set(from?[...new Set(Object.keys(from.cards).map(E.baseOf))]:[a.lpcard]);return nav.pop('card',artParams(a.lpcard))}
     if(a.lpbig)return nav.update({big:p.big===a.lpbig?null:a.lpbig});
     if(a.lpmove){const ids=LP.lists(p.id).map(l=>l.id),i=+a.lpmove,j=i+(+a.d);if(j<0||j>=ids.length)return;LP.setOrder('lorder',p.id,DRAG.move(ids,i,j));return nav.redraw()}

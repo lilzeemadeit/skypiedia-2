@@ -30,10 +30,10 @@ SCREENS.card=p=>{
       </div>
     </div>
     ${S.html}
-    ${st?`<div class="cw-warn st-${st.key}">${esc(st.tag)} · ${esc(st.why)}</div>`:''}
+    ${st?`<div class="cw-warn st-${st.key}">${esc(st.tag)} · ${st.html||esc(st.why)}</div>`:''}
     ${c.text?`<div class="cw-text">${CTEXT.html(c.text,1)}</div>`:''}${c.trig?`<div class="cw-text">${CTEXT.html(c.trig,1)}</div>`:''}
     ${inDeck(p,c)}
-    <div class="cw-indeck dark"><b>${esc(W('owYou'))}</b>${OWN.stepper(c.id)}</div>
+    ${OWN.line(c.id,p.own)}
     ${HERE.acts(p,c,own?(E.tcgOwnVer(PRICES.P,c.id,own[0])||c.id+'~t'+own[0]):v,'cw-acts')}
   </div>`;
 };
@@ -69,8 +69,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-cwhl]');if
 document.addEventListener('change',e=>{if(e.target.id!=='cw-hls')return;
   const top=(nav.cur().pops||[]).slice(-1)[0],d=top&&top.name==='card'&&cwDeck(top.params),h=d&&HL.of(d,top.params.id);if(!h)return;
   h.s=+e.target.value;d.ts=Date.now();store.save();nav.redraw()});
-/* a leader's "build a deck": makes the deck and opens it; back comes back to this card window */
-document.addEventListener('click',e=>{const t=e.target.closest('[data-buildwith]');if(!t)return;e.preventDefault();const d=LIB.mkDeck(t.dataset.buildwith);nav.go('deck',{id:d.id})});
+/* a leader's "build a deck": asks for a name, then opens the deck; back comes back to this card window */
+document.addEventListener('click',e=>{const t=e.target.closest('[data-buildwith]');if(!t)return;e.preventDefault();nav.pop('naming',{leader:t.dataset.buildwith})});
 /* card before / after: same history entry too, so back still closes the card window instead of stepping through cards.
    From the big picture it moves the big picture and the card window underneath together, so closing it lands on that card. */
 const cardGo=id=>{if(!id||!E.BY[id])return;const s=nav.cur(),pops=s.pops||[];

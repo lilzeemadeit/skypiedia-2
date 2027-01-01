@@ -1,6 +1,6 @@
 /* A leader's card, very large, with nothing written out (Z, 2026-12-28). Two uses, same look:
    - from pick a leader (pick:1): its other arts with prices along the bottom, ‹ › to the leaders before / after in the
-     list you were looking at, and "build this deck". Only that button makes a deck, with the art you picked. A leader
+     list you were looking at, and "build this deck". That button asks for a name (naming.js), then makes the deck with the art you picked. A leader
      that isn't legal asks "build anyway?" right there. × or back returns to the same spot in the list.
    - while building (deck:ID): tapping the leader's picture on the deck page or in add cards shows just the card, in the
      art the deck uses; tap it, ×, or back to return to where you were. */
@@ -20,11 +20,9 @@ SCREENS.leadercard.popup=true;
   const top=()=>{const t=(nav.cur().pops||[]).slice(-1)[0];return t&&t.name==='leadercard'&&t.params.pick?t.params:null};
   /* another leader: same pop-up, no new step for back; starts on its regular art */
   const go=(p,id)=>{if(id)nav.update({id,t:null,v:null})};
-  const build=p=>{const c=E.BY[p.id],was=p.made&&LIB.byId(p.made),art=artStrip(c,p).key;
-    /* came back and pressed it again: that same deck, if it's still empty, instead of a second empty one */
-    const d=was&&was.leader===c.id&&!LIB.size(was)?was:LIB.mkDeck(c.id);
-    d.vers=d.vers||{};if(art===c.ver[0][0])delete d.vers[c.id];else d.vers[c.id]=art;store.save();
-    nav.quiet({made:d.id});nav.go('deck',{id:d.id})};
+  const build=p=>{const was=p.made&&LIB.byId(p.made),empty=was&&was.leader===p.id&&!LIB.size(was);
+    /* the naming pop-up makes it (naming.js); after coming back, it's the same deck again while that one is still empty */
+    nav.pop('naming',{leader:p.id,lart:artStrip(E.BY[p.id],p).key,...(empty?{made:was.id}:{})})};
   document.addEventListener('click',e=>{const p=top(),b=p&&e.target.closest('[data-lcgo],[data-lcbuild]');if(!b)return;e.preventDefault();
     if(b.dataset.lcgo)return go(p,b.dataset.lcgo);build(p)});
   addEventListener('keydown',e=>{const p=top();if(!p||(e.key!=='ArrowLeft'&&e.key!=='ArrowRight'))return;const ids=PL.ids(nav.cur().params),i=ids.indexOf(p.id);if(i>=0)go(p,ids[i+(e.key==='ArrowLeft'?-1:1)])});

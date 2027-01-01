@@ -498,3 +498,22 @@ Checks: `tests/pieces/here.cjs` (37), phone and computer. The old "in this deck 
 |---|---|---|
 | The card window and big picture opened inside a deck or list (from its page or from "add cards") have one big "add to this deck / list" button, always in view, with − and how many are in it; "add to others ›" opens the full add pop-up; anywhere else the two buttons stay | 2027-01-01 | ✓ |
 | No two words files use the same name for a word (five old repeats removed; one had muddled "can't hold purple cards" in the add pop-up, another "leader: Zoro" when you search your library) | 2027-01-01 | ✓ |
+
+## Pair bans you can tap (Z, 2027-01-01)
+
+Checks: `tests/pieces/pairban.cjs` (25), phone and computer.
+
+| What | Checked | OK |
+|---|---|---|
+| Wherever a pair ban is explained (card window, a deck's "to fix") each card named is a link that opens it on top; ×, back and refresh keep your place; a card with two pair bans names both (only the first showed before) | 2027-01-01 | ✓ |
+
+## Naming a new deck, and a quieter "you own" (Z, 2027-01-01)
+
+Checks: `tests/pieces/newdeck.cjs`. This changed on purpose, at Z's word: decks used to name themselves, so the older checks for that now expect the naming pop-up first.
+
+| What | Checked | OK |
+|---|---|---|
+| Every new deck (add to deck, create new, a leader's "build a deck") asks for its name after the leader, one suggested; nothing is made before that | 2027-01-01 | ✓ |
+| Made while adding a card (deck or list): it says it's made with the card in it, "open it" or stay; the leaders are their own step, so back goes one step back | 2027-01-01 | ✓ |
+| The card window says "you have 0 in your collection" in one quiet line; "edit" opens − / + right there | 2027-01-01 | ✓ |
+| A deck's "to fix" text is readable on light pages | 2027-01-01 | ✓ |

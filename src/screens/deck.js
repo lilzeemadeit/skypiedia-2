@@ -87,7 +87,7 @@ SCREENS.deck=p=>{
     ${LHEAD.html(d,'deck')}
     <div class="dk-status"><span class="dk-count${n!==50?' off':''}"${n!==50?` title="${esc(iss[0]||'')}"`:''}>${n} / 50${n!==50?' !':''}</span>${real.length?`<button class="dk-warn" data-dkchk aria-expanded="${!!p.chk}">⚠ ${esc(W('toFix',real.length))} ${p.chk?'▴':'▾'}</button>`:n===50?`<span class="dk-legal">${esc(W('legalDeck'))} ✓</span>`:''}${d.done?`<span class="dk-done-pill">${esc(W('completed'))} ✓</span>`:''}${d.archived?`<span class="dk-done-pill">${esc(W('archived'))}</span>`:''}${own.have?`<button class="dk-own" data-pop="owned" data-id="${esc(d.id)}">${esc(W('owOf',own.have,own.of))} ›</button>`:''}${toBuy?`<button class="dk-own dk-tobuy" data-dkmenu="buyview">${esc(W('byToGet',toBuy))} ›</button>`:''}
 </div>
-    ${real.length&&p.chk?`<div class="dk-issues">${real.map(x=>`<div>${esc(x)}</div>`).join('')}</div>`:''}
+    ${real.length&&p.chk?`<div class="dk-issues">${PAIRBAN.issues(d,real).map(x=>`<div>${x}</div>`).join('')}</div>`:''}
     <div class="dk-tabrow"><div class="dk-tabs">${tabBtn('cards','tabCards')}${tabBtn('stats','tabStats')}${tabBtn('hand','tabHand')}</div>
 </div>
     ${body}</div>`;

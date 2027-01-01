@@ -30,7 +30,8 @@ module.exports=async({open,check})=>{
   await p.click('[data-owdo=all]');await w();const allN=await p.evaluate(()=>[OWN.of('OP01-016'),OWN.of('OP01-001')].join());await p.click('[data-owdo=undo]');await w();
   check('"i have all of these" fills them in, the leader too, and undo puts the numbers back',allN==='3,1'&&(await p.evaluate(()=>[OWN.of('OP01-016'),OWN.of('OP01-001')].join()))==='1,0');
   await p.click('.pop-layer [data-close]');await w();check('the deck then says how much of it you own, on top and beside each card',/you own 1 of 3/.test(await p.textContent('.dk-own'))&&/own 1 of 3/.test(await p.textContent('.dk-page .ls-row:nth-child(2)')));
-  await p.click('.dk-page [data-dkcard="OP01-016"]');await w();await p.click('.pop-layer .cw-indeck [data-own][data-d="1"]');await w();
+  await p.click('.dk-page [data-dkcard="OP01-016"]');await w();const quiet=/you have 1 in your collection/.test(await p.textContent('.cw-own'))&&!(await p.$('.cw-own [data-own]'));await p.click('[data-ownedit]');await w();await p.click('.pop-layer .cw-own [data-own][data-d="1"]');await w();
+  check('the card window says how many you have in one quiet line, and "edit" opens − and + right there',quiet&&/you have 2 in your collection/.test(await p.textContent('.cw-own')));
   check('the card window shows the same number and changes it',(await p.evaluate(()=>OWN.of('OP01-016')))===2&&(await pops())==='card');
   await p.reload();await w(400);check('refresh keeps what you own',(await p.evaluate(()=>OWN.of('OP01-016')))===2);
   // picture

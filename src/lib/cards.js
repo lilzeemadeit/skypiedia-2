@@ -24,8 +24,7 @@ document.addEventListener('click',e=>{if(e.target.closest('a.px'))e.stopPropagat
 function cardStatus(c){
   if(E.BANNED.has(c.id))return {key:'banned',tag:W('stBanned'),why:W('stBannedWhy')};
   if(!E.legal(c))return {key:'rotated',tag:W('stRotated'),why:W('stRotatedWhy')};
-  const pair=E.PAIRS.find(p=>p.includes(c.id));
-  if(pair){const o=E.BY[pair[0]===c.id?pair[1]:pair[0]];return {key:'pair',tag:W('stPair'),why:W('stPairWhy',o?o.name+' ('+o.id+')':'')}}
+  if(PAIRBAN.others(c.id).length)return {key:'pair',tag:W('stPair'),html:PAIRBAN.why(c)};
   return null;
 }
 const statusTag=c=>{const s=cardStatus(c);return s?`<span class="stag st-${s.key}">${esc(s.tag)}</span>`:''};

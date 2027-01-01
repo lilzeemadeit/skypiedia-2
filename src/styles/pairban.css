@@ -1,0 +1,4 @@
+/* a card named in a pair ban: reads as part of the sentence, easy to tap (lib/pairban.js) */
+.pair-link{display:inline;background:none;padding:0;margin:0;position:relative;color:inherit;font:inherit;text-align:left;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px}
+.pair-link::after{content:"";position:absolute;inset:-8px -2px}
+.dk-issues{--t:var(--g-t);color:var(--t)}

@@ -2,7 +2,7 @@
    Signed-off mockup boards "card window › add to deck / add to list" (Z, 2026-12-11).
    - decks tab: decks grouped under their leader (leader = the shaded head, its decks plain underneath);
      leaders whose colors fit the card come first, the rest fold under "other colors". −/+ per deck,
-     4 copies and 50 cards at most. "+ new deck" picks a leader right here.
+     4 copies and 50 cards at most. "+ new deck" opens the leaders on top, then asks for a name.
    - lists tab: −/+ per list, any number. "show all lists ⌄" at the top filters by your tags, in their colors.
    - decks and lists both keep the exact art you were looking at.
    Everything you pick here stays on this pop-up's history entry, so refresh keeps it; back/×/done close only it. */
@@ -23,12 +23,13 @@ SCREENS.addto=p=>{
     <button class="round dark" data-close aria-label="${esc(W('close'))}">${ICON.x}</button></div>
   <div class="lib-tabs"><button class="chip${tab==='deck'?' on':''}" data-addtab="deck">${esc(W('decksTab',decks.length))}</button><button class="chip${tab==='list'?' on':''}" data-addtab="list">${esc(W('listsTab',lists.length))}</button></div>`;
   let body='',foot='';
-  if(tab==='deck'&&p.mk==='deck'){
-    /* + new deck: pick its leader (leaders that fit this card) */
-    const ls=E.CARDS.filter(x=>x.cat==='Leader'&&LIB.fits(x.id,c.id)).sort((a,b)=>a.name.localeCompare(b.name)||a.id.localeCompare(b.id));
-    body=`<div class="cw-label">${esc(W('pickLeader'))}</div><input class="lib-input" id="lib-find" placeholder="${esc(W('findLeader'))}" autocomplete="off">
-      <div class="lib-col" id="lib-leaders">${ls.map(x=>`<button class="lib-head dark" data-mkdeck="${esc(x.id)}" data-n="${esc(E.norm(x.name)+' '+x.id.toLowerCase())}">${dots(x.col)}<b>${esc(x.name)}</b><span class="sub">${esc(x.id)}</span></button>`).join('')}</div>`;
-    foot=`<button class="btn dark" data-addset='{"mk":null}'>${esc(W('back'))}</button>`;
+  const made=p.made&&LIB.byId(p.made);
+  if(p.mk==='deck'){
+    /* + new deck, on top of add to deck: pick its leader (ones that can hold this card; the playable ones first), then the naming pop-up */
+    const ls=E.CARDS.filter(x=>x.cat==='Leader'&&LIB.fits(x.id,c.id)).sort((a,b)=>PL.notLegal(a)-PL.notLegal(b)||a.name.localeCompare(b.name)||a.id.localeCompare(b.id)),out=x=>PL.notLegal(x)?cardStatus(x).tag:'';
+    body=`<input class="lib-input" id="lib-find" placeholder="${esc(W('findLeader'))}" autocomplete="off">
+      <div class="lib-col" id="lib-leaders">${ls.map(x=>`<button class="lib-head dark nd-row${out(x)?' off':''}" data-mkdeck="${esc(x.id)}" data-n="${esc(E.norm(x.name)+' '+x.id.toLowerCase())}"><span class="ph lib-pic">${picImg(x.ver[0][0])}</span>${dots(x.col)}<b>${esc(x.name)}</b><span class="sub">${esc([x.id,out(x)].filter(Boolean).join(' · '))}</span></button>`).join('')}</div>`;
+    return `<div class="pop-head"><button class="round dark" data-close aria-label="${esc(W('back'))}">${ICON.back}</button><div class="pop-title"><div class="cw-name">${esc(W('ndTitle'))}</div><div class="sub">${esc(W('ndHow',c.name))}</div></div></div><div class="pop-body lib-body">${body}</div>`;
   }else if(tab==='deck'){
     const groups={};decks.forEach(d=>(groups[d.leader]=groups[d.leader]||[]).push(d));
     const recent=L=>Math.max(...groups[L].map(d=>d.ts||0));
@@ -44,7 +45,7 @@ SCREENS.addto=p=>{
       :(fit.length?`<div class="lib-label">${esc(W('fits',colsWord))}</div>`+fit.map(L=>grp(L,true)).join(''):'')
       +(other.length?`<button class="lib-head dark lib-other" data-addset='${esc(JSON.stringify({other:p.other?0:1}))}'><b>${esc(W(ruled?'otherRule':'otherColors',other.reduce((a,L)=>a+groups[L].length,0)))}</b><span class="sub">${esc(ruled?W('otherRuleWhy'):W('cantHold',colsWord))} ›</span></button>`
         +(p.other?other.map(L=>grp(L,false)).join(''):''):'');
-    foot=`<button class="btn dark" data-addset='{"mk":"deck"}'>${esc(W('newDeck'))}</button><button class="btn accent" data-close>${esc(W('done'))}</button>`;
+    foot=`<button class="btn dark" data-pop="addto" data-params="${esc(JSON.stringify({id:c.id,art,mk:'deck'}))}">${esc(W('newDeck'))}</button><button class="btn accent" data-close>${esc(W('done'))}</button>`;
   }else{
     const tags=LIB.tagsIn(lists);
     const pick=tags.find(t=>t.id===p.tag);
@@ -55,6 +56,7 @@ SCREENS.addto=p=>{
       +`<p class="sub">${esc(W('listArtNote'))}</p>`:`<p class="sub lib-empty">${esc(W('noLists'))}</p>`);
     foot=`<button class="btn dark" data-pop="naming" data-params="${esc(JSON.stringify({card:c.id,art}))}">${esc(W('newList'))}</button><button class="btn accent" data-close>${esc(W('done'))}</button>`;
   }
+  if(made)body=`<div class="nd-made" role="status"><div class="lib-mid"><b>${esc(W('ndMade',made.name))} ✓</b>${LIB.count(made,c.id)?`<span class="sub">${esc(W('ndIn',c.name))}</span>`:''}</div><button class="btn dark" data-go="${made.leader?'deck':'list'}" data-params="${esc(JSON.stringify({id:made.id}))}">${esc(W('ndOpen'))} ›</button></div>`+body;
   return `${head}<div class="pop-body lib-body">${body}</div><div class="lib-foot">${foot}</div>`;
 };
 SCREENS.addto.popup=true;
@@ -65,11 +67,11 @@ SCREENS.addto.popup=true;
     const p=top();if(!p)return;
     const t=e.target.closest('[data-addtab],[data-addset],[data-step],[data-mkdeck]');if(!t)return;
     e.preventDefault();
-    if(t.dataset.addtab)return nav.update({tab:t.dataset.addtab,mk:null,drop:0});
+    if(t.dataset.addtab)return nav.update({tab:t.dataset.addtab,made:null,drop:0});
     if(t.dataset.addset){const q=JSON.parse(t.dataset.addset);if(q.open==='-')q.open='none';return nav.update(q)}
     const c=E.BY[p.id],art=p.art||c.ver[0][0];
     if(t.dataset.step){const l=LIB.byId(t.dataset.step);if(l&&LIB.step(l,c.id,art,+t.dataset.d))nav.redraw();return}
-    if(t.dataset.mkdeck){const d=LIB.mkDeck(t.dataset.mkdeck);LIB.step(d,c.id,art,1);return nav.update({mk:null,open:d.leader})}
+    if(t.dataset.mkdeck)return nav.pop('naming',{leader:t.dataset.mkdeck,card:c.id,art})
   });
   /* typing a leader name just hides the ones that don't match (no redraw, so the keyboard stays up) */
   document.addEventListener('input',e=>{if(e.target.id!=='lib-find')return;const q=E.norm(e.target.value);
