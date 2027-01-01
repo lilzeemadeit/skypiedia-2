@@ -125,7 +125,13 @@ module.exports=async({open,check})=>{
   /* ---- the price of the art you opened ---- */
   const pr=await p.evaluate(async()=>{await PRICES.load();const bad=[];let n=0;for(const c of E.CARDS)for(const v of c.ver){const q=PRICES.of(v[0]);if(!q||q.m==null||E.tcgPid(v[0])||!PRICES.all(c.id).some(x=>x[0]===q.pid))continue;n++;const s=artStrip(c,{id:c.id,v:v[0]});if(!s.pick||s.pick[0]!==q.pid)bad.push(v[0])}return {n,bad}});
   check('opening any art whose TCGplayer listing we know shows its own price, never a dash',pr.n>3000&&!pr.bad.length,pr.n+' looked at, wrong: '+pr.bad.slice(0,5)+' '+pr.bad.length);
-  await p.evaluate(()=>nav.update({v:'OP01-016_p1'}));await w(250);
+  const ow=await p.evaluate(async()=>{const raw=await (await fetch(CONFIG.pricesUrl)).json(),n=Object.keys(raw.v).length,own=Object.keys(raw.v).filter(k=>PRICES.P.v[k][0]!==raw.v[k][0]),seen={},two=[];for(const k in PRICES.P.v){const q=PRICES.P.v[k][0];if(!raw.v[k]&&seen[q])two.push(k);seen[q]=k}return {more:Object.keys(PRICES.P.v).length-n,own,two}});
+  check('over 400 promo arts get their price from the listing with the same picture, and none of the daily pairs change',ow.more>400&&!ow.own.length&&!ow.two.length,JSON.stringify(ow).slice(0,200));
+  await p.evaluate(()=>nav.update({v:'OP01-016_p5'}));await w(250);check('Nami OP01-016 from the 2023 gift collection shows her own price',(await p.getAttribute('.cw-price a.px','href')).endsWith('/523775'));
+  await p.evaluate(()=>nav.update({v:'OP01-016_p3'}));await w(250);check('an art nobody can tell apart from its look-alike keeps the dash',(await p.textContent('.cw-price .big'))==='—');
+  await p.click('.cw-th[data-tcg="527619"] .ph');await w(200);await p.click('.cw-acts .btn:nth-child(2)');await w(250);const sub=await p.textContent('.pop-layer[data-pop-name=addto] .pop-head .sub');
+  await p.locator('.pop-layer[data-pop-name=addto] .lib-row:not(.bb-want) [data-d="1"]').first().click();await w();check('a listing that isn\'t paired still goes into a list as exactly that printing',await p.evaluate(()=>LIB.byId('l1').cards['OP01-016~t527619'])===1&&/three captains/i.test(sub),sub);await p.goBack();await w(200);
+  await p.evaluate(()=>nav.update({v:'OP01-016_p1',t:null}));await w(250);
   check('the alternate art of Nami OP01-016 has a price that opens its own listing, and is marked in the row',(await p.getAttribute('.cw-price a.px','href')).endsWith('/454536')&&(await p.$$eval('.cw-th.on',a=>a.map(x=>x.dataset.tcg).join()))==='454536'&&(await p.getAttribute('#cw-img','data-v'))==='OP01-016_p1');
 
   /* ---- easy to read whatever the pop-ups are made of ---- */
