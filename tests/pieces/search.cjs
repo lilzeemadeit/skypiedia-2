@@ -105,6 +105,29 @@ module.exports=async({open,check})=>{
   await p.evaluate(()=>{const c=E.CARDS.find(c=>c.cat==='Character'&&c.col==='R'&&c.cost===6&&E.legal(c));nav.go('card',{id:c.id});nav.pop('addto',{id:c.id,tab:'deck'})});await w(200);
   check('"add to a deck" from a card folds that deck under "can\'t go in"',/can't go in · \d deck/.test(await p.textContent('.lib-other')),await p.textContent('.pop-layer').catch(()=>''));
 
+  /* ---- the pop-up from tapping card text has the color dots ---- */
+  await p.evaluate(()=>{nav.go('search',{});nav.pop('card',{id:'OP01-016'})});await w(250);
+  const last='.pop-layer:last-child ';
+  await p.locator(last+'.cw-text .tx').first().click();await w(250);
+  const ft=()=>p.$$eval(last+'.sc-tile',a=>a.map(x=>E.BY[E.baseOf(x.dataset.scart)].col)),fn=async()=>parseInt((await p.textContent(last+'.lb-cnt')).replace(/,/g,''))||0,dot=k=>p.click(`${last}[data-qscol="${k}"]`);
+  const fw=cols=>p.evaluate(cols=>{const q=history.state.pops.slice(-1)[0].params;return E.CARDS.filter(c=>TERMS.pass(q.terms,c)&&(!cols||[...cols].some(k=>c.col.includes(k)))).length},cols);
+  const first=await p.evaluate(()=>{const l=document.querySelector('.pop-layer:last-child'),y=s=>l.querySelector(s).getBoundingClientRect().top;return y('.qs-dots')<y('.qs-ctl')&&y('.qs-ctl')<y('.sc-grid')}),n0=await fn();
+  check('tapping card text opens its cards with the six color dots at the top, none picked',first&&(await p.$$(last+'.qs-dot')).length===6&&!(await p.$(last+'.qs-dot.on'))&&n0===await fw(''),n0+'');
+  await dot('B');await w(200);const nb=await fn();check('tapping blue shows only the blue ones',nb>0&&nb<n0&&nb===await fw('B')&&(await ft()).every(c=>c.includes('B')),nb+' of '+n0);
+  await dot('R');await w(200);check('tapping red too adds the red ones',await fn()===await fw('BR')&&await fn()>nb);
+  await p.reload();await w(350);check('refresh keeps the colors you picked',(await p.$$(last+'.qs-dot.on')).length===2);
+  await dot('B');await w();await dot('R');await w(200);check('tapping them again brings every card back',await fn()===n0);
+  const none=await p.evaluate(()=>{const has=(t,k)=>E.CARDS.some(c=>c.types.includes(t)&&c.col.includes(k)),t=E.TYPES.find(t=>!has(t,'P')&&has(t,'R'));nav.update({terms:[{k:'type',v:t,op:'and'}]});return t});await w(200);
+  const a0=await fn();await dot('P');await w(200);check('a color with no cards says so',!(await ft()).length&&!!(await p.$(last+'[data-sbfix]')),none);
+  await p.click(last+'[data-sbfix]');await w(200);check('…and one tap shows all colors again',a0>0&&await fn()===a0,a0+'');
+  await p.goBack();await w(250);check('back closes only that pop-up, back to the card you were reading',(await p.getAttribute('#app','data-pops'))==='card');
+
+  /* ---- the price of the art you opened ---- */
+  const pr=await p.evaluate(async()=>{await PRICES.load();const bad=[];let n=0;for(const c of E.CARDS)for(const v of c.ver){const q=PRICES.of(v[0]);if(!q||q.m==null||E.tcgPid(v[0])||!PRICES.all(c.id).some(x=>x[0]===q.pid))continue;n++;const s=artStrip(c,{id:c.id,v:v[0]});if(!s.pick||s.pick[0]!==q.pid)bad.push(v[0])}return {n,bad}});
+  check('opening any art whose TCGplayer listing we know shows its own price, never a dash',pr.n>3000&&!pr.bad.length,pr.n+' looked at, wrong: '+pr.bad.slice(0,5)+' '+pr.bad.length);
+  await p.evaluate(()=>nav.update({v:'OP01-016_p1'}));await w(250);
+  check('the alternate art of Nami OP01-016 has a price that opens its own listing, and is marked in the row',(await p.getAttribute('.cw-price a.px','href')).endsWith('/454536')&&(await p.$$eval('.cw-th.on',a=>a.map(x=>x.dataset.tcg).join()))==='454536'&&(await p.getAttribute('#cw-img','data-v'))==='OP01-016_p1');
+
   /* ---- easy to read whatever the pop-ups are made of ---- */
   const looks=[{look:'glass'},{look:'glass',clear:20},{look:'glass',tint:'#ffffff'},{look:'solid',tint:'#103e54'},{look:'photo'}],hard=[];let seen=0;
   const wear=t=>p.evaluate(t=>{const s=store.get();s.themes={cur:'tt',mine:[{...JSON.parse(JSON.stringify(THEME.READY[t.i])),ready:false,id:'tt',...t.l}]};store.save();THEME.apply()},t);
