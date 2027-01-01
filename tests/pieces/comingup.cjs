@@ -35,7 +35,7 @@ module.exports=async({open,check})=>{
   check('next month shows january with its dates',/january 2027/.test(await tx(p,'.da-mh'))&&/East Blue/.test(await p.$$eval('.da-list',a=>a.map(x=>x.textContent).join())));
   await p.click('[data-daday="2027-01-29"]');await wait(p);const two=await rows();await p.reload();await wait(p,350);
   check('tapping a day shows only that day, and refresh keeps it',two===2&&(await rows())===2);
-  await p.click('[data-daday="2027-01-29"]');await wait(p);check('tapping the day again shows the whole month',(await rows())===8);
+  await p.click('[data-daday="2027-01-29"]');await wait(p);check('tapping the day again shows the whole month',(await rows())===11);
   await p.click('[data-dakind="event"]');await p.click('[data-dakind="sign"]');await wait(p);
   check('unchecking events and sign ups leaves the sets, products and store orders',(await rows())===3&&!/release event|tournament/.test(await tx(p,'.da-list')));
   await p.click('[data-dakind="sign"]');await wait(p);check('checking sign ups again brings them back, with events still off',(await rows())===6&&/nike tournament/.test(await tx(p,'.da-list')));
@@ -50,7 +50,7 @@ module.exports=async({open,check})=>{
   await p.goBack();await wait(p,200);check('home says so too, instead of an empty box',/nothing is checked/.test(await tx(p,'#home-calendar')));
   await p.click('.da-all');await wait(p);for(const k of ['set','prod','sign','pre','event'])await p.click(`[data-dakind="${k}"]`);await p.click('[data-daview="month"]');await wait(p);
   check('checking all again saves nothing extra',await p.evaluate(()=>!Object.keys(store.get().dateKinds).length));
-  check('every date opens its own page in a new tab',await p.evaluate(()=>COMING.DATES.every(x=>/^https:\/\/(en\.onepiece-cardgame\.com|collectaconusa\.com|www\.southernhobby\.com|www\.asmodee\.co\.uk|spiedagames\.com)\//.test(x.u)))&&await p.evaluate(()=>/target="_blank"/.test(SCREENS.dates({m:'2027-01'}))));
+  check('every date opens its own page in a new tab',await p.evaluate(()=>COMING.DATES.every(x=>/^https:\/\/(en\.onepiece-cardgame\.com|collectaconusa\.com|www\.southernhobby\.com|www\.asmodee\.co\.uk|spiedagames\.com|www\.ontreasure\.com)\//.test(x.u)))&&await p.evaluate(()=>/target="_blank"/.test(SCREENS.dates({m:'2027-01'}))));
   await p.goBack();await wait(p,200);check('back leaves the calendar and lands on home',(await scr())==='home'&&!!(await p.$('#home-calendar')));
   await p.click('#home-calendar .da-row:last-of-type');await wait(p);check('tapping a date on home opens its month',/january 2027/.test(await tx(p,'.da-mh')));await p.click('.top-nav [data-go="home"]');await wait(p,200);check('the home button goes home',(await scr())==='home');
   check('the weekday lines up: january 29, 2027 is a friday',await p.evaluate(()=>{nav.go('dates',{m:'2027-01'});const g=[...document.querySelectorAll('.da-g>*')];const i=g.indexOf(document.querySelector('[data-daday="2027-01-29"]'));nav.back();return i%7===5}));await wait(p,200);
