@@ -9,3 +9,5 @@
 .sc-tile .stag,.pl-tile .stag{top:15%;font-size:9.5px;padding:1px 6px;gap:3px}
 .qs-a .qs-n{position:static;margin:0 auto;min-width:30px;height:24px}.qs-a:not(.on) .qs-n{background:var(--dark);--t:var(--g-t);color:var(--t)}
 .qs-a{border:0;background:none;padding:0;font:inherit;color:var(--t)}.qs-a .ph{display:block;overflow:hidden}.qs-a[disabled]{opacity:.5}
+/* a picture in the art strip that TCGplayer doesn't have yet says so, instead of a blank box */
+.cw-th .ph{position:relative}.cw-th .ph:has(.noimg)::after{content:attr(data-no);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:4px;font-size:10.5px;line-height:1.25;font-weight:600;text-align:center;color:#2a2731}

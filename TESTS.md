@@ -4,6 +4,8 @@ Run every check after each change: `sh tests/run-all.sh` (build, plain checks, e
 The checks themselves live in `tests/checks.mjs` and `tests/browser.cjs`; this file is the human-readable record.
 
 ## Latest full run
+2027-01-01 (color dots in the pop-up from card text, the price of the art you opened; test version only, NOT live): ALL CHECKS PASS — 145/145 plain checks, 1,051/1,051 engine-vs-v1, safety, 1,338/1,338 browser (669 phone + 669 desktop), 385/385 piece checks.
+
 2026-12-29 (leader deck rules + price links under search pictures, test version only, NOT live): ALL CHECKS PASS — 130/130 plain checks, 1,051/1,051 engine-vs-v1, safety, 1,312/1,312 browser (656 phone + 656 desktop), 163/163 piece checks.
 
 2026-12-29 (new search + home extras + themes + missing arts together, test version only, NOT live): ALL CHECKS PASS — 125/125 plain checks, 1,051/1,051 engine-vs-v1, safety, 1,306/1,306 browser (653 phone + 653 desktop), 117/117 piece checks.
@@ -328,6 +330,8 @@ Checks: `tests/pieces/search.cjs`, plus the older search checks in `tests/browse
 | Three across is the start for browsing and decks; a list is the start only when adding to a list; every filter is there in every view | 2026-12-29 | ✓ |
 | Leaders that limit their own deck (OP12-001, OP13-079, P-117, ST37-001): adding cards only offers what they may hold, and the deck names any card that breaks the rule | 2026-12-29 | ✓ |
 | Every price under a search picture is a link to that exact version on TCGplayer ("from" opens the cheapest one); tapping it doesn't open the card | 2026-12-29 | ✓ |
+| The pop-up from tapping card text has the six color dots at the top; one or more colors, refresh, back, and "show all colors" when a color has no cards | 2027-01-01 | ✓ |
+| Opening any art whose TCGplayer listing we know shows that listing's price and marks it in the row; a listing TCGplayer has no picture for says "no picture yet" | 2027-01-01 | ✓ |
 | Every word in the search pieces is easy to read in all six themes with glass, solid and picture pop-ups | 2026-12-29 | ✓ |
 
 Older checks changed with the design (same strength): cost on the search page is a drop-down; suggestions come in groups; the "nami" count now checks whole-word starts in names, types and text; pick a leader uses the shared bar; "more filters" is "advanced".

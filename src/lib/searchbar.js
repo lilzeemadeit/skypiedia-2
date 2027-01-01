@@ -21,6 +21,8 @@ const SB={
 
   WHERE:{
     search:()=>{const p=SC.p(nav.cur().params);return {p,keep:QS.keep(p,null),paint:()=>SC.paint(SC.p(nav.cur().params)),link:1}},
+    /* no bar in the pop-up from card text, but its "show all colors" and "show all cards" buttons work the same way */
+    found:x=>{const p=SC.fp(x);return {p,keep:QS.keep(p,null),paint:()=>nav.redraw()}},
     addcards:p=>{const t=QS.target(p);const tab=t&&QS.tab(p,t);return tab==='quick'||tab==='full'?{p,keep:QS.keep(p,t),paint:()=>QS.paint(),link:tab==='full'}:null},
     pickleader:()=>{const p=nav.cur().params;return {p,keep:PL.keep(p),only:SB.LEADERS,leaders:1,paint:()=>PL.paint(nav.cur().params)}},
     /* more filters works on the search under it; only what you're typing here is its own */
