@@ -43,6 +43,26 @@ module.exports=async({open,check})=>{
   check('in a deck, "leader" finds cards that talk about a leader',S.lead);check('suggestion numbers still hold when only a few cards have the name',!S.few,S.few);
   check('purple cards with on k.o. all have it written on them',S.ko);
 
+  /* ---- typing what a card does drops down every kind of it, whose card and what it is (Z, 2027-01-01) ---- */
+  const D=await p.evaluate(()=>{const s=q=>SB.b.suggest([],q,null),say=q=>s(q).groups.flatMap(g=>g.items.map(x=>TERMS.label(x.t,1))),miss=(q,w)=>{const a=say(q);return w.filter(x=>!a.includes(x)).map(x=>q+' > '+x)},ids=(v,o={})=>QS.run({all:1,terms:[{k:'our',v,op:'and'}],...o},null).map(c=>c.id);
+    const lost=[...miss('trash',["trashes opponent's character",'trashes your own character',"trashes opponent's life",'trashes your own life',"trashes cards from opponent's hand",'trashes cards from your hand','trashes from your deck','plays from trash']),
+      ...miss('k.o.',["k.o.s opponent's character",'k.o.s your own character','protected from k.o.']),...miss('ko',["k.o.s opponent's character",'k.o.s your own character']),
+      ...miss('life',["trashes opponent's life",'trashes your own life','adds to your life','takes your own life into hand',"puts opponent's life into their hand"]),...miss('cost',["lowers opponent's cost",'makes your cards cost less']),...miss('trashing',["trashes opponent's life"])];
+    const only=[['trash opponents life',"trashes opponent's life"],["opponent's life trash","trashes opponent's life"],['trash your character','trashes your own character']].filter(([q,w])=>say(q).join()!==w&&say(q)[0]!==w).map(x=>x[0]);
+    /* every one of them: the number it shows is what tapping it gives, and it says whose cards it's about */
+    const bad=[];let seen=0;for(const q of ['trash','ko','life','cost','power','hand','rest','don','red trash','luffy trash','straw hat ko','trash or ko']){const g=s(q);g.groups.forEach(x=>x.items.forEach(y=>{seen++;if(QS.run({all:1,terms:[...(y.whole?[]:g.pre),y.t]},null).length!==y.n)bad.push(q+' > '+TERMS.label(y.t,1))}))}
+    const mixed=OURTAGS.filter(o=>o.side==='opp'&&/\byour\b/.test(o.name)||o.side==='you'&&/opponent/.test(o.name)).map(o=>o.name),empty=OURTAGS.filter(o=>!ids(o.id).length).map(o=>o.name),twice=OURTAGS.map(o=>o.name).filter((n,i,a)=>a.indexOf(n)!==i);
+    /* a second look at the words, for the three Z asked for */
+    const t=c=>(c.text+' '+c.trig).replace(/\([^)]*\)/g,'').replace(/’/g,"'"),by=r=>E.CARDS.filter(c=>r.test(t(c))).map(c=>c.id),gone=(v,r)=>{const g=new Set(ids(v));return by(r).filter(i=>!g.has(i)).map(i=>v+' '+i)};
+    const words=[...gone('trashopp',/trash up to \d+ of your opponent's Characters/i),...gone('trashown',/trash this Character|trash \d+ of your (?:\{[^}]*\} type )?Characters/i),...gone('lifetrashopp',/trash [^.:]{0,40}opponent's Life/i),...gone('discardown',/trash \d+ cards? from your hand/i)];
+    return {heads:s('trash').groups.slice(0,2).map(g=>g.head).join(' | '),lost:lost.join(' | '),only:only.join(),bad:bad.join(' | '),seen,mixed:[...mixed,...empty,...twice].join(' | '),words:words.slice(0,6).join(' | '),n:OURTAGS.length,
+      same:QS.run({q:'trash',all:1},null).length===new Set([...E.CARDS.filter(c=>/\btrash/i.test(c.text+' '+c.trig+' '+c.name)).map(c=>c.id)]).size,
+      op:say('op').length<8,names:s('nami').groups[0].head==='card name'&&s('red').groups[0].head==='color'&&s('block').groups[0].head==='ability'}});
+  check('typing "trash", "k.o.", "life" or "cost" drops down every kind of it: your opponent\'s character, your own, life, hand, deck',!D.lost,D.lost);check('under two headings: what it does to your opponent, and what it does for you',D.heads==='what it does to your opponent | what it does for you',D.heads);
+  check('"trash opponents life" or "trash your character" goes straight to that one, in any order',!D.only,D.only);check(`the number beside each of those ${D.seen} choices is what tapping it gives`,D.seen>90&&!D.bad,D.bad);
+  check(`all ${D.n} kinds of effect find cards, none has the same name as another, and none is under the wrong heading`,!D.mixed,D.mixed);check('no card that says it trashes an opponent\'s character, its own, a life or a hand card is missing from its choice',!D.words,D.words);
+  check('typing trash and leaving it there still finds every card that says trash',D.same);check('names, colors and abilities still come first when that\'s what you typed',D.names&&D.op);
+
   /* ---- the bar ---- */
   await p.evaluate(()=>nav.go('search'));await w();await fill('thrill');
   check('typing "thrill" drops down the type, the name and the card text',(await heads()).join()==='type,card name,in the card text'&&(await rows())[0]==='thriller bark pirates',(await heads()).join());
@@ -59,6 +79,15 @@ module.exports=async({open,check})=>{
   check('advanced opens as a pop-up with the same tags in its bar',(await p.getAttribute('#app','data-pops'))==='filters'&&(await p.$$('.pop-layer .sc-tag')).length===2);
   await p.locator('.pop-layer '+q).fill('cost 4');await w();check('its bar has the same drop-down',await p.locator('.pop-layer .sb-drop').isVisible());await p.locator('.pop-layer .sb-drop button').first().click();await w();
   check('a tag added there joins the search under it',(await p.$$('.pop-layer .sc-tag')).length===3);await p.goBack();await w(250);check('and back keeps it',(await tags()).join()==='red,has blocker,cost 4'&&(await n())<before,(await tags()).join()+' '+await n()+' / '+before);
+
+  /* the same choices, in every place with the bar */
+  await p.evaluate(()=>nav.go('search',{}));await w();await fill('trash');const row=t=>p.locator('.sb-drop button',{hasText:t}).last(),want=parseInt(await row("trashes opponent's life").locator('i').textContent());
+  check('typing trash on the search page shows the choices under their two headings',(await heads()).slice(0,2).join(' | ')==='what it does to your opponent | what it does for you');
+  await row("trashes opponent's life").click();await w();check("tapping \"trashes opponent's life\" makes it a tag and finds the number it said",(await tags()).join()==="trashes opponent's life"&&(await n())===want&&want>5,`${await n()} / ${want}`);
+  await p.reload();await w(300);check('refresh keeps it',(await tags()).join()==="trashes opponent's life");
+  await p.click('.sb-adv');await w(250);await p.locator('.pop-layer '+q).fill('trash');await w();check('advanced has the same choices in its bar',(await rows()).includes('trashes cards from your hand'));await p.keyboard.press('Escape');await p.click('[data-flopen="does"]');await w();
+  const adv=await p.$$eval('.pop-layer .th-in .fl-lab',a=>a.map(x=>x.textContent));check('and lists them all under "what it does to your opponent", "what it does for you" and the ones that find either',adv.slice(1).join(' | ')==="what it does to your opponent | what it does for you | your opponent's or yours",adv.join(' | '));
+  check('with the one you picked lit up',(await p.$$eval('.pop-layer .th-in .lb-pill.on',a=>a.map(x=>x.textContent).join()))==="trashes opponent's life");await p.goBack();await w(200);
 
   /* ---- which search opens where ---- */
   const opens=async(kind,id)=>{await p.evaluate(([k,i])=>{nav.go(k,{id:i});nav.pop('addcards',{id:i})},[kind,id]);await w(250);return (await p.textContent('.qs-tabs .chip.on')).trim()};

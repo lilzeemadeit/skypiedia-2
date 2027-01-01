@@ -33,10 +33,9 @@ const NAMING={
     nav.replace({name:'list',params:{id:l.id},pops:[],depth:nav.cur().depth})},
   deck(p,v){
     /* came back and pressed "build this deck" again: that same deck, if it's still empty, instead of a second one */
-    const was=p.made&&LIB.byId(p.made),d=was&&was.leader===p.leader&&!LIB.size(was)?was:LIB.mkDeck(p.leader,v),c=nav.cur(),pops=c.pops||[];
+    const was=p.made&&LIB.byId(p.made),d=was&&was.leader===p.leader&&!LIB.size(was)?was:LIB.mkDeck(p.leader,v,!was&&p.made),c=nav.cur(),pops=c.pops||[];
     d.name=v;d.vers=d.vers||{};if(p.lart&&p.lart!==E.BY[p.leader].ver[0][0])d.vers[p.leader]=p.lart;else if(p.lart)delete d.vers[p.leader];d.ts=Date.now();store.save();
-    if(!p.card){const u=pops[pops.length-2];if(u&&u.name==='leadercard')nav.carry({leadercard:{...u.params,made:d.id}},'naming');
-      return nav.replace({name:'deck',params:{id:d.id},pops:[],depth:c.depth})}
+    if(!p.card)return nav.replace({name:'deck',params:{id:d.id},pops:[],depth:c.depth});
     LIB.step(d,p.card,p.art||E.BY[p.card].ver[0][0],1);
     /* back past the leaders to add to deck, showing the new deck */
     const i=pops.map(x=>x.name==='addto'&&x.params.mk!=='deck').lastIndexOf(true),back=pops.length-1-i;if(i<0)return nav.close();

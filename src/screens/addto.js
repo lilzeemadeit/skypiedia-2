@@ -56,8 +56,8 @@ SCREENS.addto=p=>{
       +`<p class="sub">${esc(W('listArtNote'))}</p>`:`<p class="sub lib-empty">${esc(W('noLists'))}</p>`);
     foot=`<button class="btn dark" data-pop="naming" data-params="${esc(JSON.stringify({card:c.id,art}))}">${esc(W('newList'))}</button><button class="btn accent" data-close>${esc(W('done'))}</button>`;
   }
-  if(made)body=`<div class="nd-made" role="status"><div class="lib-mid"><b>${esc(W('ndMade',made.name))} ✓</b>${LIB.count(made,c.id)?`<span class="sub">${esc(W('ndIn',c.name))}</span>`:''}</div><button class="btn dark" data-go="${made.leader?'deck':'list'}" data-params="${esc(JSON.stringify({id:made.id}))}">${esc(W('ndOpen'))} ›</button></div>`+body;
-  return `${head}<div class="pop-body lib-body">${body}</div><div class="lib-foot">${foot}</div>`;
+  const note=!made?'':`<div class="nd-made" role="status"><div class="lib-mid"><b>${esc(W('ndMade',made.name))} ✓</b>${LIB.count(made,c.id)?`<span class="sub">${esc(W('ndIn',c.name))}</span>`:''}</div><button class="btn dark" data-go="${made.leader?'deck':'list'}" data-params="${esc(JSON.stringify({id:made.id}))}">${esc(W('ndOpen'))} ›</button></div>`;
+  return `${head}${note}<div class="pop-body lib-body">${body}</div><div class="lib-foot">${foot}</div>`;
 };
 SCREENS.addto.popup=true;
 

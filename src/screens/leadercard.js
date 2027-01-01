@@ -20,9 +20,9 @@ SCREENS.leadercard.popup=true;
   const top=()=>{const t=(nav.cur().pops||[]).slice(-1)[0];return t&&t.name==='leadercard'&&t.params.pick?t.params:null};
   /* another leader: same pop-up, no new step for back; starts on its regular art */
   const go=(p,id)=>{if(id)nav.update({id,t:null,v:null})};
-  const build=p=>{const was=p.made&&LIB.byId(p.made),empty=was&&was.leader===p.id&&!LIB.size(was);
-    /* the naming pop-up makes it (naming.js); after coming back, it's the same deck again while that one is still empty */
-    nav.pop('naming',{leader:p.id,lart:artStrip(E.BY[p.id],p).key,...(empty?{made:was.id}:{})})};
+  const build=p=>{const was=p.made&&LIB.byId(p.made),made=p.made&&(!was||was.leader===p.id&&!LIB.size(was))?p.made:LIB.newId('d');
+    /* the naming pop-up makes it (naming.js), under this id; so after coming back it's the same deck again while that one is still empty */
+    nav.quiet({made});nav.pop('naming',{leader:p.id,lart:artStrip(E.BY[p.id],p).key,made})};
   document.addEventListener('click',e=>{const p=top(),b=p&&e.target.closest('[data-lcgo],[data-lcbuild]');if(!b)return;e.preventDefault();
     if(b.dataset.lcgo)return go(p,b.dataset.lcgo);build(p)});
   addEventListener('keydown',e=>{const p=top();if(!p||(e.key!=='ArrowLeft'&&e.key!=='ArrowRight'))return;const ids=PL.ids(nav.cur().params),i=ids.indexOf(p.id);if(i>=0)go(p,ids[i+(e.key==='ArrowLeft'?-1:1)])});

@@ -47,8 +47,8 @@ const LIB={
   },
   /* a new deck; the name suggested for it is the Skypiedia 1 way: "Zoro v2 12/9" */
   deckName(leader){const c=E.BY[leader],n=this.decks(true).filter(d=>d.leader===leader).length+1,t=new Date();return `${c.name} v${n} ${t.getMonth()+1}/${t.getDate()}`},
-  mkDeck(leader,name){
-    const d={id:this.newId('d'),type:'deck',name:name||this.deckName(leader),leader,cards:{},vers:{},ts:Date.now()};
+  mkDeck(leader,name,id){
+    const d={id:id||this.newId('d'),type:'deck',name:name||this.deckName(leader),leader,cards:{},vers:{},ts:Date.now()};
     this.all().push(d);store.save();return d},
   /* still the name mkDeck gave it, like "Zoro v2 12/9": its page offers "name it" */
   autoNamed(d){const L=E.BY[d.leader];return !!L&&d.name.startsWith(L.name+' v')&&/^\d+ \d+\/\d+$/.test(d.name.slice(L.name.length+2))},

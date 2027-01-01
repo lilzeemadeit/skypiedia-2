@@ -51,7 +51,8 @@ function read(c){const out=[];
    if(/the cost (?:of playing|will be)|The cost of playing/.test(P))add('cheaper','you',P);
    if(/would be (?:KOd|removed|rested)/.test(P)&&/instead/.test(P))add('save',/your opponent's (?:Char|T)[^,]* would/.test(P)?'opp':'you',P);
    if(/none of the selected Characters can attack/.test(P))add('cantattack','opp');
-   if(/chooses \d+ cards? from their hand and trashes it/.test(P))add('discard','opp');
+   if(/chooses \d+ cards? from their hand and trashes it|unless your opponent trashes \d+ cards? from their hand/.test(P))add('discard','opp');
+   if(/from your hand; trash that card/.test(P))add('discard','you');
    if(/all Characters with a cost of \d+ or \d+ cannot attack/.test(P))add('cantattack','either');
    if(/leave the field.*instead/.test(P))add('save','you');
    if(/(?:select|choose) (?:up to \d+ of )?your opponent's Characters? with a cost of \d+ or less instead/.test(P))add('ko','opp',P.replace(/^If[^,]*,/,''));
@@ -180,13 +181,23 @@ function read(c){const out=[];
    })})});
  return out}
 
-/* our tag → what the reader calls it; whose: 'o' your opponent's cards (or anyone's), 'y' yours (or anyone's), '' all the same */
+/* our tag → what the reader calls it; whose: 'o' your opponent's cards (or anyone's), 'y' yours (or anyone's), 'own' only yours (or everyone's at once),
+   'them' only your opponent's, '' all the same; and, for a few, one more thing that has to be true */
 const TAGS={
   draw:[['draw'],'y'],searcher:[['search','lookplay','peek','revealtop'],''],removal:[['ko','bounce','bottom','trashChar','tolife'],'o'],ko:[['ko'],'o'],
   rest:[['rest'],'o'],bounce:[['bounce'],''],costdown:[['costdown','cheaper'],''],powerup:[['powerup'],''],powerdown:[['powerdown'],''],
   ramp:[['donadd'],'y'],donminus:[['donback'],'y'],playhand:[['play_hand'],''],playtrash:[['play_trash'],''],discard:[['discard'],''],mill:[['mill'],''],
   life:[['lifeTrash','lifetake','lifegain','lifelook','lifeflip','tolife','damage'],''],noko:[['safe','save'],'y'],unblock:[['kw_Unblockable'],'y'],
+  trashopp:[['trashChar'],'o'],trashown:[['trashChar'],'own'],koown:[['ko'],'own'],bounceopp:[['bounce'],'o'],bounceown:[['bounce'],'own'],bottomopp:[['bottom'],'o'],bottomown:[['bottom'],'own'],
+  tolifeopp:[['tolife'],'o'],costdownopp:[['costdown'],'o'],cheaper:[['cheaper'],'y'],powerdownopp:[['powerdown'],'o'],powerdownown:[['powerdown'],'own'],costup:[['costup'],'y'],basepower:[['basepower'],''],
+  freeze:[['freeze'],'o'],noattack:[['cantattack'],'o'],norest:[['cantrest'],'o'],noblock:[['noblock'],'o'],negate:[['negate'],'o'],restown:[['restOwn'],'own'],
+  discardopp:[['discard'],'them'],discardown:[['discard'],'own'],handdeckopp:[['handdeck'],'them'],handdeckown:[['handdeck'],'own'],trashdeckopp:[['trashdeck'],'them'],recycle:[['recycle'],'own'],lookopp:[['handlook','peekopp'],'them'],
+  lifetrashopp:[['lifeTrash'],'them'],lifetrashown:[['lifeTrash'],'own'],lifehandopp:[['lifetake'],'them'],lifehandown:[['lifetake'],'own'],damage:[['damage'],'them'],lifegain:[['lifegain'],'y'],lifelook:[['lifelook'],'y'],
+  donopp:[['donlock','donloss'],'them'],dongiveopp:[['dongiveopp'],'them'],donready:[['donready'],'y'],dongive:[['dongive'],'y'],
+  stageopp:[['koStage','bottomStage'],'o',x=>!x.cost],stageown:[['trashStage','koStage'],'own'],playdeck:[['play_deck'],'y'],playself:[['playself'],'y',x=>x.from==='t'||x.when.includes('Trigger')],recover:[['recover'],'y'],
+  hitactive:[['hitactive'],'y'],ready:[['ready'],'y'],peek:[['peek'],'own'],redirect:[['redirect'],'y'],
 };
+const whoseFits=(x,w)=>w===''||(w==='them'?x.whose==='opp':w==='own'?x.whose==='you'||x.whose==='either'&&/\ball Characters/.test(x.s):x.whose===(w==='o'?'opp':'you')||x.whose==='either'||x.whose==='?');
 /* a second, much looser look at the words: a card that says this should have one of these tags (or be in looked-at.json) */
 const plain=c=>(c.text+' ¦ '+c.trig).replace(/\([^()]*\)/g,' ').replace(/’/g,"'").replace(/[−–－](?=\s*\d)/g,'-').replace(/\{[^}]*\}/g,'T').replace(/\[(?!Trig|On|Bl|Ru|Un|Do|Ba|Co|Ma|Ac)[^\]]*\]/g,'N').replace(/other than N/g,'');
 const NETS=[
@@ -204,6 +215,8 @@ const NETS=[
   ['playtrash',/\bplay [^.]{0,200}(?:from your trash|hand or trash)/i,['playtrash']],
   ['discard',/\btrash(?:es)? [^.:]{0,120}from (?:your|their|your opponent's) hand/i,['discard']],
   ['mill',/\btrash [^.:]{0,40}from the top of your deck|trash the rest/i,['mill']],
+  /* anything that trashes says what and whose: one of the choices that drop down when you type "trash" */
+  ['trashes something',/(?<!from your |from their |opponent's |owner's |the |your |or )\btrash(?:es)? (?:up to |all |this |that |the |any |\d|your |cards? |it\b)/i,['trashopp','trashown','discardopp','discardown','mill','lifetrashopp','lifetrashown','stageown']],
   ['noko',/cannot be (?:K\.O|removed)|would be (?:K\.O|removed)[^.]*(?:\.'d[^.]*)?instead/i,['noko']],
   ['life',/Life cards?\b[^.]{0,40}(?:to your hand|face-)|to the top (?:or bottom )?of (?:your|their|the owner's|your opponent's) Life/i,['life']],
 ];
@@ -214,7 +227,7 @@ function read_all(E,brain){
   const ALL=E.CARDS.map(c=>({c,fx:read(c)}));
   /* "[Trigger] Activate this card's [Main] effect" does the same as the other effect */
   ALL.forEach(({fx})=>fx.filter(x=>x.id==='same').forEach(s=>fx.filter(y=>y.from==='e'&&y.when.includes(s.same)).forEach(y=>fx.push({...y,from:'t'}))));
-  for(const t in TAGS){const [ids,w]=TAGS[t],ok=x=>ids.includes(x.id)&&(w===''||x.whose===(w==='o'?'opp':'you')||x.whose==='either'||x.whose==='?')&&!(t==='noko'&&x.why==='rest');
+  for(const t in TAGS){const [ids,w,also]=TAGS[t],ok=x=>ids.includes(x.id)&&whoseFits(x,w)&&(!also||also(x))&&!(t==='noko'&&x.why==='rest');
     const of=f=>ALL.filter(({fx})=>fx.some(x=>x.from===f&&ok(x))).map(x=>x.c.id);out[t]={e:of('e'),t:of('t')};hit[t]=new Set([...out[t].e,...out[t].t])}
   hit.sac=new Set(ALL.filter(({fx})=>fx.some(x=>x.id==='ko'||x.id==='koStage')).map(x=>x.c.id));
   const look=[];

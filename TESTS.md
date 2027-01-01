@@ -4,6 +4,8 @@ Run every check after each change: `sh tests/run-all.sh` (build, plain checks, e
 The checks themselves live in `tests/checks.mjs` and `tests/browser.cjs`; this file is the human-readable record.
 
 ## Latest full run
+2027-01-01 (typing what a card does drops down every kind of it, by whose card; test version only, NOT live): 158/158 plain checks, safety, 1,338/1,338 browser (669 phone + 669 desktop), 532/532 piece checks. The engine-vs-v1 comparison did NOT run (no Skypiedia 1 checkout here); `src/engine.js` is unchanged since it last passed.
+
 2027-01-01 (every search compared with the written text of every card; test version only, NOT live): ALL CHECKS PASS — 158/158 plain checks, 1,051/1,051 engine-vs-v1, safety, 1,338/1,338 browser (669 phone + 669 desktop), 518/518 piece checks.
 
 2027-01-01 (banish, rush, blocker… also find cards that give it; test version only, NOT live): ALL CHECKS PASS — 155/155 plain checks, 1,051/1,051 engine-vs-v1, safety, 1,338/1,338 browser (669 phone + 669 desktop), 465/465 piece checks.
@@ -517,3 +519,15 @@ Checks: `tests/pieces/newdeck.cjs`. This changed on purpose, at Z's word: decks 
 | Made while adding a card (deck or list): it says it's made with the card in it, "open it" or stay; the leaders are their own step, so back goes one step back | 2027-01-01 | ✓ |
 | The card window says "you have 0 in your collection" in one quiet line; "edit" opens − / + right there | 2027-01-01 | ✓ |
 | A deck's "to fix" text is readable on light pages | 2027-01-01 | ✓ |
+
+## Typing what a card does shows every kind of it (Z, 2027-01-01, test version)
+
+Checks: "typing what a card does" in `tests/pieces/search.cjs`. The kinds are in `src/lib/ourtags.js`; which cards have them comes from `tools/read_effects.cjs`.
+
+| Check | Date | Result |
+|---|---|---|
+| Typing trash, k.o., life or cost drops down every kind of it (opponent's character, your own, life, hand, deck), under "what it does to your opponent" and "what it does for you" | 2027-01-01 | ✓ |
+| "trash opponents life" or "trash your character" goes straight to that one; the number beside each choice is what tapping it gives | 2027-01-01 | ✓ |
+| No card that says it trashes an opponent's character, its own, a life or a hand card is missing from its choice | 2027-01-01 | ✓ |
+| Typing trash and leaving it there finds the same cards as before; names, colors and abilities still come first when that's what you typed | 2027-01-01 | ✓ |
+| The same choices on the search page and in advanced search; refresh keeps the one you picked | 2027-01-01 | ✓ |
