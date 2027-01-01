@@ -29,10 +29,15 @@ const statusTag=c=>{const s=cardStatus(c);return s?`<span class="stag st-${s.key
 /* prices: loaded once, then every screen redraws with them */
 const PRICES={P:null,loading:null,failed:false,
   load(){if(this.P||this.loading)return this.loading;
-    this.loading=fetch(CONFIG.pricesUrl,{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{this.P=j;this.show()}).catch(()=>{this.failed=true;this.show()});
+    this.loading=fetch(CONFIG.pricesUrl,{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{this.P=this.pair(j);this.show()}).catch(()=>{this.failed=true;this.show()});
     return this.loading},
   /* look for newer prices (store mode does when it opens); the ones already here stay if that fails */
-  fresh(){if(!this.P)return this.load();return fetch(CONFIG.pricesUrl,{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.asOf!==this.P.asOf){this.P=j;this.show()}}).catch(()=>{})},
+  fresh(){if(!this.P)return this.load();return fetch(CONFIG.pricesUrl,{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.asOf!==this.P.asOf){this.P=this.pair(j);this.show()}}).catch(()=>{})},
+  /* promo arts whose listing was found by picture (PAIRS, made by tools/pairs.py). The daily file's own pairs always win,
+     and a listing it already gave to another art is never used twice */
+  pair(j){const used=new Set(Object.values(j.v).map(x=>x[0]));
+    for(const k in PAIRS){const l=!j.v[k]&&!used.has(PAIRS[k])&&((j.c||{})[E.baseOf(k)]||[]).find(x=>x[0]===PAIRS[k]);if(l)j.v[k]=[l[0],l[2],l[2],1]}
+    return j},
   /* a screen that can refresh just its prices (search, while you type) does that; the rest redraw */
   show(){const s=nav.cur(),d=SCREENS[s.name];if(d&&d.refresh&&!(s.pops||[]).length)d.refresh(s.params);else nav.redraw()},
   of(k){return this.P?E.priceOf(this.P,k):null},

@@ -73,6 +73,10 @@ check('A deck names every card its leader\'s own rule forbids, and says nothing 
   const two = (l, bad, ok) => { const i = E.deckCheck({ type: 'deck', leader: l, cards: { [bad.id]: 1, [ok.id]: 1 } }).filter(x => /this Leader can/.test(x)); return i.length === 1 && i[0].startsWith(bad.name); };
   const f = (col, t) => E.CARDS.find(c => c.cat !== 'Leader' && c.col === col && t(c));
   return two('OP12-001', f('R', c => c.cost === 5), f('R', c => c.cost === 4)) && two('OP13-079', f('K', c => c.cat === 'Event' && c.cost === 2), f('K', c => c.cat === 'Character' && c.cost === 9)) && two('P-117', f('B', c => !c.types.includes('East Blue')), f('B', c => c.types.includes('East Blue'))) && two('ST37-001', f('R', c => !c.types.includes('Alabasta')), f('B', c => c.types.includes('Alabasta'))); });
+check('Promo arts paired by picture: each is a real art with a real listing of the same card, and no listing is used for two arts', () => {
+  const PAIRS = new Function(read('src/lib/pairs_data.js') + '; return PAIRS;')(), P = JSON.parse(read('prices.json')), all = new Set(E.CARDS.flatMap(c => c.ver.map(v => v[0]))), ks = Object.keys(PAIRS), A0 = JSON.parse(read('arts.json')), ex = new Set(Object.values(A0.x).flat().map(a => a[0]));
+  const bad = ks.filter(k => !all.has(k) || !P.c[E.baseOf(k)] || ex.has(PAIRS[k])), gone = ks.filter(k => !P.c[E.baseOf(k)]?.some(l => l[0] === PAIRS[k])); // TCGplayer may take a listing down; the app then shows a dash
+  return [ks.length > 400 && !bad.length && gone.length < ks.length / 20 && new Set(Object.values(PAIRS)).size === ks.length, ks.length + ' ' + bad.slice(0, 5)]; });
 check('A banned card is flagged', () => { const d = makeDeck(); const b = [...E.BANNED].map(id => E.BY[id]).find(c => c && c.cat !== 'Leader'); d.cards[b.id] = 1; return E.deckCheck(d).some(t => /is banned/.test(t)); });
 check('Deck stats count the cost curve to 50', () => { const s = E.deckNumbers(makeDeck()); return s.curve.reduce((a, b) => a + b, 0) === 50; });
 check('A sample hand is 5 cards from the deck', () => { const d = makeDeck(); const h = E.shuffleHand(d); return h.length === 5 && h.every(id => d.cards[id]); });
