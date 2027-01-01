@@ -13,6 +13,12 @@ def plabel(pid):
 by=collections.defaultdict(list)
 for f in sorted(glob.glob(R+'cards/*/*.json')):
     d=json.load(open(f)); base=re.sub(r'_[pr]\d+$','',d['id']); by[base].append(d)
+# promos Bandai's list leaves out (tools/extra-cards.json), until punk-records has them; their pictures come from TCGplayer
+pics={}
+PROMO=next(k for k,p in packs.items() if p.get('raw_title')=='Promotion card')
+for d in json.load(open(os.path.join(ROOT,'tools','extra-cards.json'),encoding='utf-8'))['cards']:
+    if d['id'] in by: print(f"{d['id']} is in punk-records now; its entry in tools/extra-cards.json can go"); continue
+    pics[d['id']]=d['listings']; by[d['id']].append({**d,'rarity':'Promo','pack_id':PROMO})
 # Bandai's corrections (tools/corrections.json); one whose old words are gone and whose new words aren't there needs a person
 FIX=json.load(open(os.path.join(ROOT,'tools','corrections.json'),encoding='utf-8'))
 for base,vs in by.items():
@@ -34,7 +40,9 @@ CL={'Red':'R','Blue':'B','Green':'G','Purple':'P','Yellow':'Y','Black':'K'}
 CT={'Leader':'Leader','Character':'Character','Event':'Event','Stage':'Stage'}
 KW=['Rush','Blocker','Banish','Double Attack','Unblockable']
 TIM=['On Play','When Attacking','On K.O.','Activate: Main','Main','Counter','End of Your Turn','On Your Opponent\'s Attack','Your Turn',"Opponent's Turn",'Once Per Turn']
-tagre=re.compile(r'^(?:\s*\[[^\]]+\])*')
+# a card's own ability tags start its text or follow the end of a sentence, and can sit in a row: "[On Play]/[On K.O.]", "[DON!! x1] [When Attacking]".
+# (punk-records runs every effect together on one line, so looking only at line starts missed about 650 tags, fixed 2027-01-01)
+tagre=re.compile(r'(?:^|(?<=[.)\]"”])|(?<=[.)\]"”] ))((?:\[[^\]]+\][ /]?)+)')
 alias=re.compile(r"also treat this card's name as ((?:\[[^\]]+\][, ]*(?:and )?)+)",re.I)
 out=[];kinds=collections.Counter()
 for base,vs in by.items():
@@ -43,8 +51,8 @@ for base,vs in by.items():
     eff=b.get('effect') or ''
     has=set()
     if b.get('trigger'): has.add('Trigger')
-    for line in re.split(r'\n|<br>',eff):
-        lead=tagre.match(line).group(0)
+    eff=eff.replace('<br>',' ')
+    for lead in tagre.findall(eff):
         for t in re.findall(r'\[([^\]]+)\]',lead):
             t2=re.sub(r' x\d+$','',t)
             if t2 in KW or t2 in ('On Play','When Attacking','On K.O.','Activate: Main','Main','Counter','End of Your Turn',"On Your Opponent's Attack"): has.add(t2)
@@ -64,7 +72,7 @@ out.sort(key=lambda r:r[0])
 print(len(out), sum(len(r[14]) for r in out))
 # legality
 old=open(os.path.join(ROOT,'src','data.js'),encoding='utf-8').read();old=json.loads(old[old.index('{'):old.rindex('}')+1])
-data={'asOf':old['asOf'],'still':old['still'],'banned':old['banned'],'blockX':old['blockX'],'blockAs':old['blockAs'],'added':old.get('added',[]),'cards':out}
+data={'asOf':old['asOf'],'still':old['still'],'banned':old['banned'],'blockX':old['blockX'],'blockAs':old['blockAs'],'added':old.get('added',[]),'pics':pics,'cards':out}
 open(os.path.join(ROOT,'src','data.js'),'w',encoding='utf-8').write('window.DATA='+json.dumps(data,separators=(',',':'),ensure_ascii=False)+';')
 print(os.path.getsize(os.path.join(ROOT,'src','data.js'))//1024,'KB')
 c=collections.Counter(h for r in out for h in r[12]);print(c.most_common(14))

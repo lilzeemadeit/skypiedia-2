@@ -1,6 +1,9 @@
 /* Card helpers shared by every screen that shows cards: pictures, status tags (banned, rotated out, pair ban),
    stat lines and TCGplayer prices. Prices come from prices.json (daily job), read relative to the page. */
-const cardImg=v=>{const p=E.tcgPid(v);return p?`https://tcgplayer-cdn.tcgplayer.com/product/${p}_200w.jpg`:CONFIG.cardImg+encodeURIComponent(String(v).split('@')[0])};
+/* promos Bandai's card list leaves out (DATA.pics, from tools/extra-cards.json): no picture there either, so TCGplayer's.
+   {cardNumber: [[productId, name, set], ...]}, the card's own picture first */
+const PICS=DATA.pics||{};
+const cardImg=v=>{const p=E.tcgPid(v)||(PICS[v]&&PICS[v][0][0]);return p?`https://tcgplayer-cdn.tcgplayer.com/product/${p}_200w.jpg`:CONFIG.cardImg+encodeURIComponent(String(v).split('@')[0])};
 const tcgImg=pid=>`https://tcgplayer-cdn.tcgplayer.com/product/${pid}_200w.jpg`;
 const tcgBig=pid=>`https://tcgplayer-cdn.tcgplayer.com/product/${pid}_in_1000x1000.jpg`;
 /* big TCGplayer picture; if it's missing, the small one, then the placeholder */
@@ -35,7 +38,10 @@ const PRICES={P:null,loading:null,failed:false,
   fresh(){if(!this.P)return this.load();return fetch(CONFIG.pricesUrl,{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.asOf!==this.P.asOf){this.P=this.pair(j);this.show()}}).catch(()=>{})},
   /* promo arts whose listing was found by picture (PAIRS, made by tools/pairs.py). The daily file's own pairs always win,
      and a listing it already gave to another art is never used twice */
-  pair(j){const used=new Set(Object.values(j.v).map(x=>x[0]));
+  pair(j){
+    /* a card the price file doesn't have yet still shows its listings, without a price */
+    for(const id in PICS){const c=j.c[id]=j.c[id]||PICS[id].map(([pid,name,set])=>[pid,name,null,set]),l=c.find(x=>x[0]===PICS[id][0][0]);if(l&&!j.v[id])j.v[id]=[l[0],l[2],l[2],1]}
+    const used=new Set(Object.values(j.v).map(x=>x[0]));
     for(const k in PAIRS){const l=!j.v[k]&&!used.has(PAIRS[k])&&((j.c||{})[E.baseOf(k)]||[]).find(x=>x[0]===PAIRS[k]);if(l)j.v[k]=[l[0],l[2],l[2],1]}
     return j},
   /* a screen that can refresh just its prices (search, while you type) does that; the rest redraw */
