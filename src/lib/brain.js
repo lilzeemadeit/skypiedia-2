@@ -33,14 +33,19 @@ function makeBrain(E,OURTAGS,more={}){
      not cards that only name it ("your opponent cannot activate [Blocker]"). Leaving it out ("not blocker") leaves out only cards that have it. */
   const GIVEN={};['Rush','Blocker','Banish','Double Attack','Unblockable'].forEach(k=>{const r=new RegExp(`\\bgains? [^.[]*(?:\\[[^\\]]+\\](?:, or |, | and | or | ))*\\[${k}(?:: Character)?\\]`,'i');
     GIVEN[k]=new Set(E.CARDS.filter(c=>r.test(c.text+' '+c.trig)||k==='Rush'&&/\[Rush: Character\]/.test(c.text)).map(c=>c.id))});
+  /* typed words as cards write them: cant → cannot, opponents → opponent's, ko'd → k.o.'d */
+  const asSaid=s=>E.pn(s).replace(/ can ?t /g,' cannot ').replace(/ (opponent|owner)s /g,' $1 s ').replace(/ ko ?ed | kod /g,' ko d ').trim();
   const gets=(c,k)=>c.has.includes(k)||!!GIVEN[k]&&GIVEN[k].has(c.id);
+  /* "OP-05" is OP05; "OP14-EB04" is both OP14 and EB04 */
+  const inSet=(name,s)=>{const m=String(name).replace(/^([A-Z]+)-(?=\d)/,'$1');return m===s||m.split('-').includes(s)};
   function test(t,c,not){switch(t.k){
     case 'id':return c.id===t.v;
-    case 'idset':return c.id.split('-')[0]===t.v;
+    /* a set: cards numbered that way, and cards from other sets printed again in it */
+    case 'idset':return c.id.split('-')[0]===t.v||c.ver.some(v=>inSet(v[2],t.v));
     /* part of a card number: 060 is every card numbered 060, op05-0 every number starting that way */
     case 'idpart':return /^\d/.test(t.v)?c.id.endsWith('-'+t.v):norm(c.id).startsWith(norm(t.v));
-    case 'num':{const lead=c.cat==='Leader',n=t.f==='life'?(lead?c.cost:null):t.f==='cost'&&lead?null:c[t.f];
-      if(t.f==='counter'&&!t.v)return c.cat==='Character'&&!n;
+    case 'num':{const lead=c.cat==='Leader',n=t.f==='life'?(lead?c.cost:null):t.f==='cost'&&lead?null:t.f==='power'&&c.cat==='Character'?c.power||0:c[t.f]; /* a character printed with 0 power has none in the data */
+      if(t.f==='counter'&&!t.v)return !n;
       return n!=null&&(t.m==='le'?n<=t.v:t.m==='ge'?n>=t.v:t.m==='bt'?n>=t.v&&n<=t.v2:n===t.v)}
     case 'color':return c.col.includes(t.v);
     case 'ncol':return t.v===1?c.col.length===1:c.col.length>1;
@@ -48,14 +53,14 @@ function makeBrain(E,OURTAGS,more={}){
     case 'has':return not?c.has.includes(t.v):gets(c,t.v);
     case 'attr':return c.attrs.includes(t.v);
     case 'status':return STATUS[t.v](c);
-    case 'our':{const o=OURTAGS.find(o=>o.id===t.v);return (o.cards||[]).includes(c.id)||(o.fx||[]).some(v=>E.termTest({k:'fx',v},c))||!!o.rx&&o.rx.test(c.text+' '+c.trig)}
+    case 'our':{const o=OURTAGS.find(o=>o.id===t.v);return OURTAGS.hit(E,o,c,t.w)}
     case 'type':return c.types.includes(t.v);
     case 'named':return c.name===t.v||(c.alias||[]).includes(t.v);
     case 'inname':return N.get(c.id).some(s=>s.startsWith(norm(t.v)));
     case 'word':{const q=norm(t.v);return N.get(c.id).some(s=>s.startsWith(q))||T.get(c.id).some(s=>s.startsWith(q))}
     /* a word in a name or type, or in the text */
     case 'wide':return test({k:'word',v:t.v},c)||test({k:'said',v:t.v},c);
-    case 'said':{const q=E.pn(t.v).trim();return !!q&&(c.pe+' '+c.pt).includes(' '+q)}
+    case 'said':{const q=asSaid(t.v);return !!q&&(c.pe+' '+c.pt).includes(' '+q)}
   }return more.test?more.test(t,c):false}
   const groups=ts=>{const g=[];ts.forEach((t,i)=>{if(i&&t.op==='or')g[g.length-1].ts.push(t);else g.push({not:t.op==='not',ts:[t]})});return g};
   const pass=(ts,c)=>groups(ts).every(g=>g.not!==g.ts.some(t=>test(t,c,g.not)));
@@ -98,11 +103,13 @@ function makeBrain(E,OURTAGS,more={}){
     const n=num(s);if(n)return n;const q=norm(s);if(!q)return null;
     if(ID.test(q)){const h=IDS.find(x=>x[0]===q);if(h)return {k:'id',v:h[1]}}
     const st=/\d/.test(q)&&setsBy.find(x=>x[0]===q||x[0]===q.replace(/^(\D+)(\d)$/,'$10$2'));if(st)return {k:'idset',v:st[1]};
+    const sn=E.SETS.find(x=>norm(x)===q);if(sn)return {k:'set',v:sn};
+    if(/^\[?rush: ?character\]?$/i.test(s.trim()))return {k:'said',v:'rush: character'};
     if((/^\d{3}$/.test(s.trim())||/^(op|eb|st|prb)-?\d\d-?\d{1,2}$|^p-\d{1,2}$/i.test(s.trim()))&&E.CARDS.some(c=>test({k:'idpart',v:s.trim()},c)))return {k:'idpart',v:s.trim()};
     const h=learn().find(x=>x.ws.some(w=>w[1]===q));return h?h.t:more.known?more.known(s):null}
   const wordHit=s=>{const q=norm(s);return !!q&&!/^\d+$/.test(q)&&(NST.some(x=>x[1].some(y=>y.startsWith(q)))||TST.some(x=>x[1].some(y=>y.startsWith(q))))};
   const TX=E.CARDS.map(c=>c.pe+' '+c.pt);
-  const textHit=s=>{const q=E.pn(s).trim();return q.length>1&&TX.some(x=>x.includes(' '+q))};
+  const textHit=s=>{const q=asSaid(s);return q.length>1&&TX.some(x=>x.includes(' '+q))};
 
   /* ---- typing → things. Best reading = everything known first, then the fewest pieces. ---- */
   const FILL=/^(with|that|has|have|having|a|an|the|is|are|cards?)$/i;
@@ -133,6 +140,9 @@ function makeBrain(E,OURTAGS,more={}){
     let segs=best[0]?best[0][1]:[];
     for(let i=0;i<segs.length;i++){let j=i;while(segs[j]&&segs[j].t&&segs[j].t.k==='word')j++;if(j-i<2)continue;
       const run=segs.slice(i,j),s=run.map(x=>x.s).join(' ');if(textHit(s)&&!E.CARDS.some(c=>run.every(x=>test(x.t,c))))segs=[...segs.slice(0,i),{t:{k:'said',v:s},s},...segs.slice(j)]}
+    /* five words or more that a card says just like that, and the pieces above would miss that card: it's the sentence */
+    if(n>4&&segs.length>1){const q=' '+asSaid(key),g=segs.filter(x=>x.t).map(x=>({...x.t,op:'and'}));
+      if(E.CARDS.some((c,i)=>TX[i].includes(q)&&!pass(g,c)))segs=[{t:{k:'said',v:key},s:key}]}
     const out=[];let op='and';segs.forEach(x=>{if(x.skip)return;if(x.op){op=x.op;return}
       out.push({...x,t:{...x.t,op:op==='or'&&!out.length?'and':op}});op='and'});
     out.tailOp=op!=='and'||/\s(and)$/i.test(' '+key)?op:'';
@@ -198,5 +208,5 @@ function makeBrain(E,OURTAGS,more={}){
     return {pre:before.map(x=>x.t),op,groups:gs,lost:lost?lost.s:null,meant:m?{word:m,q:q.replace(lost.s,m)}:null}}
   /* the search in plain words, so you can see how it was read */
   const says=ts=>groups(ts).map(g=>{const s=g.ts.map(labelOf).join(' or ');return g.not?'no '+s:s}).join(' · ');
-  return {test,gets,pass,find,read,terms,run,suggest,label:labelOf,says,known,fits,tail,meant,num};
+  return {test,gets,inSet,pass,find,read,terms,run,suggest,label:labelOf,says,known,fits,tail,meant,num};
 }

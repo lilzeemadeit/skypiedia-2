@@ -15,22 +15,22 @@ const TERMS={
   VER:{rar:1,set:2},
   byVer(ts){return (ts||[]).some(t=>TERMS.VER[t.k])},
   /* the printings of a card that fit; all of them when no tag is about the printing */
-  vers(ts,c){return TERMS.byVer(ts)?c.ver.filter(v=>TERMS.pass(ts,c,v)):c.ver},
+  vers(ts,c){if(TERMS.byVer(ts))return c.ver.filter(v=>TERMS.pass(ts,c,v));
+    /* "op05" typed: a card from another set that was printed again in op05 shows that printing */
+    const s=(ts||[]).find((t,i)=>t.k==='idset'&&!TERMS.isNot(ts,i));return s&&!c.id.startsWith(s.v+'-')?c.ver.filter(v=>SB.b.inSet(v[2],s.v)):c.ver},
   test(t,c,v,not){
     switch(t.k){
       case 'color':return c.col.includes(t.v);
-      case 'num':{const lead=c.cat==='Leader',n=t.f==='life'?(lead?c.cost:null):t.f==='cost'&&lead?null:c[t.f];return t.f==='counter'&&!t.v?!n:n!=null&&(t.m==='bt'?n>=t.v&&n<=t.v2:t.m==='le'?n<=t.v:t.m==='ge'?n>=t.v:n===t.v)}
       case 'named':{const q=E.norm(t.v);return c.n===q||c.an.includes(q)}
       case 'status':return !!TERMS.STATUS[t.v]&&TERMS.STATUS[t.v](c);
       case 'block':return String(c.blk)===String(t.v);
-      case 'our':{const o=OURTAGS.find(o=>o.id===t.v);if(!o)return false;
-        return !!(!t.w&&(o.cards||[]).includes(c.id)||(o.fx||[]).some(f=>E.termTest({k:'fx',v:f,w:t.w},c))||o.rx&&o.rx.test(t.w==='eff'?c.text:t.w==='trg'?c.trig:c.text+' '+c.trig))}
+      case 'our':{const o=OURTAGS.find(o=>o.id===t.v);return !!o&&OURTAGS.hit(E,o,c,t.w)}
       case 'rar':case 'set':{const i=TERMS.VER[t.k];return v?v[i]===t.v:c.ver.some(x=>x[i]===t.v)}
       case 'ncol':return t.v===1?c.col.length===1:c.col.length>1;
       case 'mine':return CTAGS.of(c.id).includes(t.v);
       case 'any':return TERMS.words(t.v,c)||!!t.tx&&TERMS.inText(t.v,c);
       /* what the shared search bar makes from typing (brain.js) */
-      case 'id':case 'idset':case 'idpart':case 'wide':case 'has':case 'word':case 'inname':case 'said':return SB.b.test(t,c,not);
+      case 'id':case 'idset':case 'idpart':case 'wide':case 'has':case 'num':case 'word':case 'inname':case 'said':return SB.b.test(t,c,not);
       default:return E.termTest(t.k==='name'?{k:'nameinc',v:t.v}:t,c);
     }
   },

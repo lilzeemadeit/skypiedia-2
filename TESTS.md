@@ -4,6 +4,8 @@ Run every check after each change: `sh tests/run-all.sh` (build, plain checks, e
 The checks themselves live in `tests/checks.mjs` and `tests/browser.cjs`; this file is the human-readable record.
 
 ## Latest full run
+2027-01-01 (every search compared with the written text of every card; test version only, NOT live): ALL CHECKS PASS — 158/158 plain checks, 1,051/1,051 engine-vs-v1, safety, 1,338/1,338 browser (669 phone + 669 desktop), 518/518 piece checks.
+
 2027-01-01 (banish, rush, blocker… also find cards that give it; test version only, NOT live): ALL CHECKS PASS — 155/155 plain checks, 1,051/1,051 engine-vs-v1, safety, 1,338/1,338 browser (669 phone + 669 desktop), 465/465 piece checks.
 
 2027-01-01 (searches that skipped cards, cost buttons back in full search; test version only, NOT live): ALL CHECKS PASS — 152/152 plain checks, 1,051/1,051 engine-vs-v1, safety, 1,338/1,338 browser (669 phone + 669 desktop), 403/403 piece checks.
@@ -459,6 +461,22 @@ Changed on purpose: cost in full search is the 0 to 10 buttons again, as on the 
 | "cannot attack", "060", "op05-0", and "leader" while adding to a deck find their cards | 2027-01-01 | ✓ |
 | Rush, blocker, banish, double attack and unblockable also find cards that give it to another card (O-Nami, Gaimon, Izo for banish), but not cards that only name it ("cannot activate blocker"); "not" leaves out only cards that have it. The older "rush or blocker" checks follow this on purpose | 2027-01-01 | ✓ both |
 | Cost 0 to 10: one tap each, as many as you like, in quick and full search | 2027-01-01 | ✓ both |
+
+## Every search against every card's text (Z, 2027-01-01, test version)
+
+Checks: `tests/pieces/complete.cjs` and two in `tests/checks.mjs`. Why cards were skipped: each ability or tag followed a wording rule, and a card worded another way was skipped with nothing to warn us.
+Now `tools/read_effects.cjs` reads every sentence on every card and writes the lists our tags use (`src/lib/does_data.js`). It runs with every card update. A card that mentions something but isn't found by it, an ability in [brackets] search doesn't know, or a word no card has used before goes in `tools/needs-a-look.json` and turns the daily card run red (the new cards are still saved). Looked at and fine: add it to `tools/looked-at.json`.
+Changed on purpose: the power range check counts characters printed with 0 power (the data leaves them empty); "k.o.s a character" and "rests their characters" no longer count stages or DON!!.
+
+| What | When | Result |
+|---|---|---|
+| Every name, type, attribute, color, kind, number, set, block, rarity, ability and timing finds every card that has it | 2027-01-01 | ✓ |
+| Our own tags (18) find what the reader found: plays from trash 50 → 89, protected from k.o. 45 → 142, trashes from hand 333 → 441, trashes from deck 59 → 85, plays from hand 193 → 217, searcher 243 → 268, and 11 more that gained 1 to 17 | 2027-01-01 | ✓ |
+| "power 2000 or less" includes 0 power characters (414 → 591) | 2027-01-01 | ✓ |
+| A set name also finds cards printed again in that set and shows that printing (prb-01: 1 → 111) | 2027-01-01 | ✓ |
+| A sentence copied from a card finds that card (every 9th sentence tried, 572) | 2027-01-01 | ✓ |
+| "cant", "opponents" and "koed" read like the card's own spelling | 2027-01-01 | ✓ |
+| A made-up card with a new word, a new ability or a new banish wording is flagged | 2027-01-01 | ✓ |
 
 ## Sorting, and going live (Z, 2027-01-01)
 

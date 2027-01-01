@@ -23,7 +23,12 @@ jobs:
           sh tests/static-checks.sh
           git config user.name "skypiedia2-cards"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/data.js index.html version.json
+          git add src/data.js src/lib/does_data.js tools/needs-a-look.json index.html version.json
           git commit -m "New cards from punk-records"
           git pull --rebase -q origin main
           git push
+      # the cards above are already saved; this only turns the run red, so GitHub emails that search may skip a card
+      - name: Anything search might skip
+        run: |
+          node tools/read_effects.cjs
+          node -e "const n=Object.keys(require('./tools/needs-a-look.json')).length;if(n){console.log(n+' to look at: see tools/needs-a-look.json');process.exit(1)}"

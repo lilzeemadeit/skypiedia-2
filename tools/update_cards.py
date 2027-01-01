@@ -47,5 +47,7 @@ listed = set(kept['blockX']).union(*kept['blockAs'].values())
 blank = [i for i in added if new[i][7] is None and i not in listed]
 if blank:
     print(f'::warning::No block number yet (block X?), so the block filter skips them: {blank}')
+# reads every sentence again: our tags' card lists, and anything search might skip (tools/needs-a-look.json)
+subprocess.run(['node', os.path.join(ROOT, 'tools', 'read_effects.cjs')], check=True)
 print(f'{len(added)} new cards: {added}\n{len(changed)} changed cards: {changed}')
 subprocess.run([sys.executable, os.path.join(ROOT, 'src', 'build.py')], check=True)
