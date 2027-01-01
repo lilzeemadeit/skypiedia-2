@@ -21,6 +21,15 @@ module.exports=async({open,check})=>{
   check('sorting changes no amounts, notes or versions, and a copy keeps the sort',await p.evaluate(()=>{const l=LIB.byId('l1'),c=LIB.copyList(l),ok=c.by[0]==='cost'&&LIB.size(l)===9&&VSET.of(l,'OP01-016').map(x=>x.join()).join('|')==='OP01-016,1|OP01-016_p1,1'&&VSET.note(l,'OP01-016')==='binder';LIB.remove(c);return ok}));
   await p.evaluate(()=>{GAL.save('browse','g3');nav.go('deck',{id:'d1'})});await w();await p.selectOption('#cs-by','newest');await w();
   check('the leader stays first in a deck, however it is sorted',await p.evaluate(()=>document.querySelector('.dk-grid [data-lhbig],.dk-grid [data-dkcard]').matches('[data-lhbig]')));
+  /* an Event that costs 0 comes before the 1s, everywhere cards are sorted by cost (Z, 2027-01-01) */
+  await p.evaluate(()=>{const l=LIB.byId('l1');l.cards={'OP05-119':1,'OP01-006':1,'OP02-068':1,'OP01-016':1};delete l.vers;const d=LIB.byId('d1');d.leader='OP02-049';d.cards={'OP02-068':2,'OP02-051':1,'OP01-077':1};store.save();GAL.save('list','g3')});
+  for(const [pg,id,at] of [['list','l1','lcard'],['deck','d1','dkcard']]){await p.evaluate(([a,b])=>nav.go(a,{id:b}),[pg,id]);await w();await p.selectOption('#cs-by','cost');await w();const a=(await cs(at)).map(x=>x.cost);
+    check(`on a ${pg} sorting by cost puts 0 first, before 1`,a[0]===0&&a[1]>=1&&up(a,x=>x),a.join())}
+  for(const [how,go] of [['search',()=>nav.go('search',{cols:['B'],sort:'cost',hide:['Leader']})],['add cards',()=>{nav.go('list',{id:'l1'});nav.pop('addcards',{id:'l1',cols:['B'],sort:'cost'})}]]){
+    await p.evaluate(go);await w(300);const seen=()=>p.$$eval(how==='search'?'.sc-grid [data-scart]':'[data-qscard]',a=>a.filter(x=>x.offsetParent).map(x=>E.BY[E.baseOf(x.dataset.qscard||x.dataset.scart)].cost)),a=await seen();
+    check(`in ${how} sorting by cost puts 0 first`,a.length>5&&a[0]===0&&up(a,x=>x),a.slice(0,12).join());
+    await p.locator('[data-qscost="0"]:visible').last().click();await w(300);const b=await seen();check(`in ${how} the cost 0 button shows the cards that cost 0`,b.length>0&&b.every(x=>x===0),b.join());
+  }
   check('nothing spills off the side',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await p.setViewportSize({width:1440,height:900});await p.reload();await w(400);
   check('on a computer the size buttons show big, medium and small, since more than two or three fit across',await p.$$eval('.gal-sizes svg',a=>a.slice(0,3).map(x=>x.querySelectorAll('rect').length).join())==='1,1,1');

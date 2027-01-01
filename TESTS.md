@@ -459,11 +459,12 @@ Changed on purpose: cost in full search is the 0 to 10 buttons again, as on the 
 
 ## Sorting, and going live (Z, 2027-01-01)
 
-Checks: `tests/pieces/cardsort.cjs` (32) and `tests/pieces/fromtest.cjs` (20).
+Checks: `tests/pieces/cardsort.cjs` (38) and `tests/pieces/fromtest.cjs` (20).
 
 | What | When | Result |
 |---|---|---|
 | Lists and decks sort by cost, color, name or newest, either way around; each remembers its own; the card window, picture and text follow it | 2027-01-01 | ✓ |
+| Sorting by cost puts 0 before 1 on lists, decks, search and add cards, and the cost 0 button finds those cards. 26 Events that Bandai prints with "-" had no cost in the card data; they are 0 now, and new ones will be too (`cost0` in `tools/build_cards.py`) | 2027-01-01 | ✓ |
 | On a computer the picture size buttons show a big, medium and small card (more than two or three fit across there) | 2027-01-01 | ✓ |
 | The real site offers what you only made in the test version; nothing already there is changed or replaced | 2027-01-01 | ✓ |
 | Practice run: the old real page with a deck, list, tag, theme, photo and account, then the new page on top, a second device, and back to the old page: everything still there | 2027-01-01 | ✓ by hand |
