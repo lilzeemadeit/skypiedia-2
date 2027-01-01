@@ -377,7 +377,7 @@ Checks: `tests/checks.mjs`, `tests/browser.cjs` (phone and desktop), `tests/piec
 | Lvl5.5 finds: two separate readers agree on every card in the game; every name in the texts is a real card | 2026-12-29 | ✓ |
 
 ### Card versions (Z, 2026-12-31, /test only)
-Checks: `tests/pieces/versionbtn.cjs` (28), plus everything above run again.
+Checks: `tests/pieces/versionbtn.cjs` (31; the last ones: a printing saved under its TCGplayer number is never shown or added twice now that it has its own name), plus everything above run again.
 | Check | Last run | Result |
 |---|---|---|
 | A small version button beside every amount on lists and decks, in all three picture sizes | 2026-12-31 | ✓ |

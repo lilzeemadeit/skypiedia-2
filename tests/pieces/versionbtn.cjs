@@ -36,5 +36,12 @@ module.exports=async({open,check})=>{
   await p.click('.ls-tile:has([data-lhbig]) .ls-ver');await p.waitForSelector('.vr-t:not(.on)');check('there is one leader, so its pop-up has no amounts',!(await p.$('.vr-step')));
   await p.click('.vr-t:not(.on) [data-vr]');await w();const la=await p.$eval('.vr-t.on [data-vr]',x=>x.dataset.vr);await p.click('[data-vruse]');await w();check('the leader\'s art can be switched the same way',await p.evaluate(la=>{const d=LIB.byId('d1');return DK.art(d,d.leader)===la},la));
   await p.evaluate(()=>{GAL.save('browse','glist');nav.redraw()});await w();check('and from its row',!!(await p.$('.ls-row:has([data-lhbig]) .by-ver')));
+  // a printing saved under TCGplayer's number before we knew which of Bandai's arts it is
+  const tw=await p.evaluate(async()=>{await PRICES.load();const k=Object.keys(PAIRS).find(k=>E.BY[E.baseOf(k)].cat==='Character'&&E.BY[E.baseOf(k)].col.includes('R')&&PRICES.of(k)),id=E.baseOf(k),old=id+'~t'+PRICES.of(k).pid,l=LIB.mkList('old'),d=LIB.mkDeck('OP01-001');
+    LIB.step(l,id,old,1);LIB.step(l,id,k,1);LIB.step(d,id,old,1);LIB.step(d,id,k,1);return {k,id,old,l:l.id,lc:l.cards,dv:VSET.of(d,id),held:QS.held(l,E.BY[id],k)}});
+  check('adding the same printing again counts up the one you saved before, on lists and decks',JSON.stringify(tw.lc)===JSON.stringify({[tw.old]:2})&&JSON.stringify(tw.dv)===JSON.stringify([[tw.old,2]])&&tw.held===2,JSON.stringify(tw));
+  await p.evaluate(t=>{nav.go('list',{id:t.l});nav.pop('version',{for:'own',id:t.l,k:t.old})},tw);await p.waitForSelector('.vr-t.on');
+  check('change version shows that printing once, with its amount',(await p.$$('.vr-t')).length===await p.evaluate(id=>PRICES.all(id).length,tw.id)&&await n(tw.old)===2&&!(await p.$(`[data-vr="${tw.k}"]`)));
+  await p.click(st(tw.old,1));await w();check('and + there adds to it',await p.evaluate(t=>JSON.stringify(LIB.byId(t.l).cards)===JSON.stringify({[t.old]:3}),tw));await p.goBack();await w();
   check('nothing spills off the side',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
 };

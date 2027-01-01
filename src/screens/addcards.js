@@ -59,7 +59,7 @@ const QS={
     <div class="lb-cnt" id="sc-n" aria-live="polite">${this.found(p,res)}</div>${this.line(p,t)}<div id="qs-res" class="qs-res">${this.results(p,t)}</div>`},
   found(p,res){return res?SC.count({...p,arts:0},res.map(c=>[c]),!this.asked(p)):''},
   /* how many of this exact art are in */
-  held(t,c,k){return t.type==='deck'?(VSET.of(t,c.id).find(x=>x[0]===k)||[0,0])[1]:(t.cards[k]||0)},
+  held(t,c,k){k=VERS.same(k,VSET.of(t,c.id).map(x=>x[0]));return t.type==='deck'?(VSET.of(t,c.id).find(x=>x[0]===k)||[0,0])[1]:(t.cards[k]||0)},
   step(t,cid,art,n=LIB.count(t,cid)){return `<span class="lib-step"><button class="dark" data-qsstep="${esc(cid)}" data-qsart="${esc(art)}" data-d="-1" ${n?'':'disabled'} aria-label="${esc(W('oneLess'))}">−</button><b>${n}</b><button class="accent" data-qsstep="${esc(cid)}" data-qsart="${esc(art)}" data-d="1" ${t.type!=='deck'||LIB.room(t,cid)?'':'disabled'} aria-label="${esc(W('oneMore'))}">+</button></span>`},
   results(p,t){
     const res=this.run(p,t);if(!res)return `<p class="sub lib-empty">${esc(W('qsStart'))}</p>`;
