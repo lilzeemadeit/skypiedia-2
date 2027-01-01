@@ -20,10 +20,10 @@ const DK={
   art(d,id){const c=E.BY[id],v=d.vers&&d.vers[id];return v&&E.baseOf(v)===id&&(E.tcgPid(v)||c.ver.some(x=>x[0]===v))?v:c.ver[0][0]},
   cover(d){return COVER.keys(d)[0]||this.art(d,d.leader)},
   TYPES:['Character','Event','Stage'],
-  shown(d,p){const fc=p.fc||[],ft=p.ft||null,fh=p.hloff?null:p.fh;return E.deckCards(d).filter(({c})=>(!fc.length||fc.includes(Math.min(10,c.cost??-1)))&&(!ft||c.cat===ft)&&(fh==null||(fh==='none'?!HL.of(d,c.id):(HL.of(d,c.id)||{}).c===+fh)))},
-  order(d){return [d.leader,...E.deckCards(d).map(x=>x.c.id)]},
+  shown(d,p){const fc=p.fc||[],ft=p.ft||null,fh=p.hloff?null:p.fh;return CSORT.deck(d).filter(({c})=>(!fc.length||fc.includes(Math.min(10,c.cost??-1)))&&(!ft||c.cat===ft)&&(fh==null||(fh==='none'?!HL.of(d,c.id):(HL.of(d,c.id)||{}).c===+fh)))},
+  order(d){return [d.leader,...CSORT.deck(d).map(x=>x.c.id)]},
   /* deck list as text, the Skypiedia 1 ways: sim (4xOP01-016), names + numbers, names only */
-  text(d,f){const rows=[{c:E.BY[d.leader],n:1},...E.deckCards(d)];
+  text(d,f){const rows=[{c:E.BY[d.leader],n:1},...CSORT.deck(d)];
     if(f==='names')return rows.map(({c,n})=>`${n} ${c.name} (${c.id})`).join('\n');
     if(f==='plain')return rows.map(({c,n})=>`${n} ${c.name}`).join('\n');
     return rows.map(({c,n})=>`${n}x${c.id}`).join('\n')},
@@ -56,7 +56,7 @@ SCREENS.deck=p=>{
       ${p.show?`<div class="ls-pop sheet dk-filter"><div class="lib-label">${esc(W('cost'))}</div><div class="qs-cost">${[...Array(11).keys()].map(i=>`<button class="${fc.includes(i)?'on':''}" data-dkfc="${i}">${i===10?'10+':i}</button>`).join('')}</div>
         <div class="lib-label">${esc(W('cardType'))}</div><div class="dk-chips">${DK.TYPES.map(t=>`<button class="chip${ft===t?' on':''}" data-dkft="${t}">${esc(W('type'+t))}</button>`).join('')}</div></div>`:''}
       ${filt?`<div class="dk-shown sub">${esc(W('showingN',rows.reduce((a,x)=>a+x.n,0),n))} <button class="dk-link" data-dkfclear>${esc(W('showAll'))}</button></div>`:''}
-      ${n?GAL.line(esc(W('sCost')),'browse'):''}
+      ${n?GAL.line(CSORT.html(d),'browse'):''}
       ${n||!filt?(grid?`<div class="${GAL.cls('browse')} dk-grid">${filt?'':lead}${rows.map(tile).join('')}</div>`:`<div class="lib-col">${filt?'':leadRow}${rows.map(row).join('')}</div>`):''}
       ${n?'':`<p class="sub lib-empty">${esc(W('deckEmpty'))}</p>`}
       <div class="dk-foot"><button class="btn accent" data-pop="addcards" data-id="${esc(d.id)}">${ICON.plus}${esc(W('addCards'))}</button><button class="btn dark" data-pop="deckimport" data-id="${esc(d.id)}">${esc(W('import'))}</button><button class="btn dark" data-pop="deckshare" data-id="${esc(d.id)}">${esc(W('export')).replace('/','/<wbr>')}</button>${n?`<button class="btn dark" data-dkmenu="buy">${esc(W('byShow'))}</button>`:''}</div>`;

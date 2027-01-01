@@ -1,5 +1,9 @@
 # The test version
 
+Since 2027-01-01 the real site is built from the same source (Z: "publish the test version"). New work still goes here first.
+The real site as it was before that is the branch `before-go-live-2027-01-01`. To put a new version on the real site: merge this
+branch into `main`, build both (`src/build.py` and `src/build.py --test`), run every check, push.
+
 A second copy of the app that Z tries on their phone before anything replaces the real site.
 
 - **Source:** the branch `claude/project-thread-1285u2`. The real site stays on `main`, unchanged.

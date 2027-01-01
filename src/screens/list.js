@@ -1,7 +1,7 @@
 /* A list's page. Signed-off mockups "a list" + "a list: notes box, small tags in its corner" + "new tag with its color".
    - top: back, the list's name, ☆ favorite, one tap (Z, 2026-12-28: lists get a favorite instead of stamps), ⋯ (rename · tags · pin · cover picture · add to bounty board ·
      export / share · make a copy · archive · delete, which asks first)
-   - the same size buttons as search (gallery.js)
+   - the same sort choices (cardsort.js) and size buttons (gallery.js) as search
    - the top box is for notes (saved as you type); tags sit small in its bottom-right corner, each in its color.
      + opens a type-ahead: your tags, any leader or color, or "+ new tag" with a color you pick.
    - every card with −/+ and an optional little note under it (tap its name; Z, 2026-12-11)
@@ -10,7 +10,7 @@
    Several versions of one card show as one card with its art split; the version button sets how many of each (Z, 2026-12-31).
    Tapping a card opens the same card window as everywhere, on that exact art; ‹ › follow this list's order. */
 const LS={
-  keys(l){return Object.keys(l.cards).filter(k=>E.BY[E.baseOf(k)]).sort((a,b)=>E.BY[E.baseOf(a)].name.localeCompare(E.BY[E.baseOf(b)].name)||a.localeCompare(b))},
+  keys(l){return Object.keys(l.cards).filter(k=>E.BY[E.baseOf(k)]).sort((a,b)=>CSORT.cmp(l,(x,y)=>x.name.localeCompare(y.name))(E.BY[E.baseOf(a)],E.BY[E.baseOf(b)])||a.localeCompare(b))},
   text(l){return LS.keys(l).map(k=>{const c=E.BY[E.baseOf(k)],a=E.artLabel(k);return `${l.cards[k]}x ${c.id} ${c.name}${a&&a!=='Regular'?' ('+a+')':''}${(l.cnotes||{})[k]?' — '+l.cnotes[k]:''}`}).join('\n')},
 };
 SCREENS.list=p=>{
@@ -32,7 +32,7 @@ SCREENS.list=p=>{
     <div class="ls-notes dark"><textarea id="ls-notes" rows="3" placeholder="${esc(W('listNotesPh'))}">${esc(l.notes||'')}</textarea>
       <div class="ls-tags">${(l.tags||[]).map(id=>LIB.tag(id)).filter(Boolean).map(chip).join('')}<button class="ls-plus" data-lstag="${p.tagging?'0':'1'}" aria-label="${esc(W('addTag'))}" aria-expanded="${!!p.tagging}">+</button></div>
       ${p.tagging?`<div class="ls-pop sheet"><input class="lib-input" id="ls-tagq" value="${esc(p.tq||'')}" placeholder="${esc(W('tagFind'))}" autocomplete="off"><div id="ls-sugg">${TAGPICK.sugg(l,p.tq||'')}</div></div>`:''}</div>
-    ${keys.length?GAL.line(esc(W('sName')),'list'):''}
+    ${keys.length?GAL.line(CSORT.html(l),'list'):''}
     ${keys.length?(grid?`<div class="${GAL.cls('list')}">${groups.map(tile).join('')}</div>`:`<div class="lib-col">${groups.map(row).join('')}</div>`):`<p class="sub lib-empty">${esc(W('listEmpty'))}</p>`}
     <button class="btn accent ls-add" data-pop="addcards" data-id="${esc(l.id)}">${ICON.plus}${esc(W('addCards'))}</button>
     ${keys.length?`<button class="btn dark" data-lsmenu="shop">${esc(W('byShow'))}</button>`:''}${toBuy?`<button class="dk-own dk-tobuy" data-lsmenu="buyview">${esc(W('byToGet',toBuy))} ›</button>`:''}

@@ -456,3 +456,14 @@ Changed on purpose: cost in full search is the 0 to 10 buttons again, as on the 
 | A word few names have ("trash", "sanji") also finds the cards that say it, names first; suggestion numbers include them | 2027-01-01 | ✓ |
 | "cannot attack", "060", "op05-0", and "leader" while adding to a deck find their cards | 2027-01-01 | ✓ |
 | Cost 0 to 10: one tap each, as many as you like, in quick and full search | 2027-01-01 | ✓ both |
+
+## Sorting, and going live (Z, 2027-01-01)
+
+Checks: `tests/pieces/cardsort.cjs` (32) and `tests/pieces/fromtest.cjs` (20).
+
+| What | When | Result |
+|---|---|---|
+| Lists and decks sort by cost, color, name or newest, either way around; each remembers its own; the card window, picture and text follow it | 2027-01-01 | ✓ |
+| On a computer the picture size buttons show a big, medium and small card (more than two or three fit across there) | 2027-01-01 | ✓ |
+| The real site offers what you only made in the test version; nothing already there is changed or replaced | 2027-01-01 | ✓ |
+| Practice run: the old real page with a deck, list, tag, theme, photo and account, then the new page on top, a second device, and back to the old page: everything still there | 2027-01-01 | ✓ by hand |

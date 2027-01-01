@@ -10,7 +10,7 @@ const DECKPIC={
   spec(l){const s=DECKPIC.what(l);return DECKPIC.on()&&PRICES.P?DECKPIC.priced(l,s):s},
   what(l){if(l.spec)return l.spec;const deck=l.type==='deck';
     return {id:l.id,title:l.name,sub:deck?`${E.BY[l.leader].name} · ${LIB.size(l)} / 50`:W('nCards',LIB.size(l)),lead:deck?DK.art(l,l.leader):null,
-      items:deck?E.deckCards(l).map(({c,n})=>{const v=VSET.of(l,c.id);return {c,n,art:v[0][0],art2:(v[1]||[])[0],v,note:v[1]?VSET.words(v):''}}):VSET.groups(l).map(g=>({c:g.c,n:g.n,art:g.arts[0],art2:g.arts[1],v:g.v,note:g.note||(g.arts[1]?VSET.words(g.v):'')}))}},
+      items:deck?CSORT.deck(l).map(({c,n})=>{const v=VSET.of(l,c.id);return {c,n,art:v[0][0],art2:(v[1]||[])[0],v,note:v[1]?VSET.words(v):''}}):VSET.groups(l).map(g=>({c:g.c,n:g.n,art:g.arts[0],art2:g.arts[1],v:g.v,note:g.note||(g.arts[1]?VSET.words(g.v):'')}))}},
   /* prices beside each count, if you want them (Z, 2026-12-31): what one costs, for the exact version you chose, and the whole
      total on top with the day the prices are from. TCGplayer's prices reach us once a day; the newest are fetched when you ask */
   on(){return !!(store.get().ui||{}).pcprice},

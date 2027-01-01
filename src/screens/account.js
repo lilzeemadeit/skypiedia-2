@@ -9,6 +9,7 @@ SCREENS.account=p=>{
   <div class="card dark th-edit" id="ac-home">${HOMESHOW.draw()}<p class="sub th-note">${esc(W('acHomeSub'))}</p></div>
   <div class="th-label">${esc(W('thTitle'))}</div>
   <button class="card dark ac-themes" data-go="themes" id="go-themes"><i style="background:${ph?`url(${ph}) ${t.px??50}% ${t.py??50}%/cover`:v['--bg']}"><i style="background:${v['--accent']}"></i></i><span><b>${esc(THEME.name(t))}</b><span class="sub">${esc(W('acThemes'))}</span></span><span aria-hidden="true">›</span></button>
+  ${FROMT.items().length?`<button class="card dark ac-themes" data-pop="fromtest" id="go-fromtest"><span><b>${esc(W('fvTitle'))}</b><span class="sub">${esc(W('fvHome',FROMT.items().length))}</span></span><span aria-hidden="true">›</span></button>`:''}
   ${PUB.admin()?`<div class="th-label">${esc(W('adTitle'))}</div><div class="card dark th-edit">
     ${row('data-pop="pubthemes"','adDef',esc(THEME.name(THEME.byId(PUB.def()))),' id="ad-def"')}
     ${row('data-pop="pubthemes"','adPub',THEME.pub().length)}
