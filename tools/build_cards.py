@@ -42,6 +42,8 @@ KW=['Rush','Blocker','Banish','Double Attack','Unblockable']
 TIM=['On Play','When Attacking','On K.O.','Activate: Main','Main','Counter','End of Your Turn','On Your Opponent\'s Attack','Your Turn',"Opponent's Turn",'Once Per Turn']
 # a card's own ability tags start its text or follow the end of a sentence, and can sit in a row: "[On Play]/[On K.O.]", "[DON!! x1] [When Attacking]".
 # (punk-records runs every effect together on one line, so looking only at line starts missed about 650 tags, fixed 2027-01-01)
+# "this Character gains [Rush]", also "gains [Double Attack], [Banish] or [Blocker]" and "this Character cannot be K.O.'d ... and gains [Blocker]"
+SELF=r"\b[Tt]his (?:Character|card|Leader)s? (?:also |cannot (?:[^.]|\.(?! ))*? and )?gains? (?:\[[^\]]+\](?:, or |, | and | or | ))*\["
 tagre=re.compile(r'(?:^|(?<=[.)\]"”])|(?<=[.)\]"”] ))((?:\[[^\]]+\][ /]?)+)')
 alias=re.compile(r"also treat this card's name as ((?:\[[^\]]+\][, ]*(?:and )?)+)",re.I)
 out=[];kinds=collections.Counter()
@@ -59,7 +61,7 @@ for base,vs in by.items():
     # printed keyword anywhere (tag + reminder text, not a grant to another card) or granted to this card itself
     for k in KW:
         K=re.escape(k)
-        if re.search(r'(?<!gain )(?<!gains )\['+K+r'(?: x\d+)?\] ?\(',eff) or re.search(r'\b(?:this|This) (?:Character|card|Leader) (?:also )?gains? (?:\[[^\]]+\] )?\['+K+r'\]',eff): has.add(k)
+        if re.search(r'(?<!gain )(?<!gains )\['+K+r'(?: x\d+)?\] ?\(',eff) or re.search(SELF+K+r'\]',eff): has.add(k)
     al=[x for m in alias.findall(eff) for x in re.findall(r'\[([^\]]+)\]',m)]
     seen=set();ver=[]
     for v in vs:

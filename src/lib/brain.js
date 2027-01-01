@@ -8,6 +8,8 @@
    2. A word is first tried as something the app knows: a card number, cost / power / counter / life, a color, a kind of card,
       an ability, what the card does (our own tags), an attribute, a status, a set; then as the start of a word in a name or type.
    3. Words that are none of those are looked for, together, in the card's text.
+      If names and types leave only a few cards, cards that say the word in their text come after them ("trash", "sanji"; find below).
+      Words next to each other that no card has in its name, but that a card says together, are a sentence ("cannot attack").
    4. or ties the two things beside it together, not leaves the next thing out. "Quote marks" = exactly these words in the text.
    Suggestions are made from the last thing you're typing, and each says how many cards you'd get. */
 function makeBrain(E,OURTAGS,more={}){
@@ -30,6 +32,8 @@ function makeBrain(E,OURTAGS,more={}){
   function test(t,c){switch(t.k){
     case 'id':return c.id===t.v;
     case 'idset':return c.id.split('-')[0]===t.v;
+    /* part of a card number: 060 is every card numbered 060, op05-0 every number starting that way */
+    case 'idpart':return /^\d/.test(t.v)?c.id.endsWith('-'+t.v):norm(c.id).startsWith(norm(t.v));
     case 'num':{const lead=c.cat==='Leader',n=t.f==='life'?(lead?c.cost:null):t.f==='cost'&&lead?null:c[t.f];
       if(t.f==='counter'&&!t.v)return c.cat==='Character'&&!n;
       return n!=null&&(t.m==='le'?n<=t.v:t.m==='ge'?n>=t.v:t.m==='bt'?n>=t.v&&n<=t.v2:n===t.v)}
@@ -44,10 +48,20 @@ function makeBrain(E,OURTAGS,more={}){
     case 'named':return c.name===t.v||(c.alias||[]).includes(t.v);
     case 'inname':return N.get(c.id).some(s=>s.startsWith(norm(t.v)));
     case 'word':{const q=norm(t.v);return N.get(c.id).some(s=>s.startsWith(q))||T.get(c.id).some(s=>s.startsWith(q))}
+    /* a word in a name or type, or in the text */
+    case 'wide':return test({k:'word',v:t.v},c)||test({k:'said',v:t.v},c);
     case 'said':{const q=E.pn(t.v).trim();return !!q&&(c.pe+' '+c.pt).includes(' '+q)}
   }return more.test?more.test(t,c):false}
   const groups=ts=>{const g=[];ts.forEach((t,i)=>{if(i&&t.op==='or')g[g.length-1].ts.push(t);else g.push({not:t.op==='not',ts:[t]})});return g};
   const pass=(ts,c)=>groups(ts).every(g=>g.not!==g.ts.some(t=>test(t,c)));
+
+  /* every card that fits, in two lots: the ones that fit as named, then, when a typed word leaves fewer than FEW, the ones that say it in their text */
+  const FEW=15,isNot=(ts,i)=>{while(i&&ts[i].op==='or')i--;return ts[i].op==='not'};
+  function find(ts,keep,ps=pass){
+    const all=keep?E.CARDS.filter(keep):E.CARDS,hits=all.filter(c=>ps(ts,c));
+    if(hits.length>=FEW||!ts.some((t,i)=>t.k==='word'&&!isNot(ts,i)))return [hits,[]];
+    const had=new Set(hits),wide=ts.map((t,i)=>t.k==='word'&&!isNot(ts,i)?{...t,k:'wide'}:t);
+    return [hits,all.filter(c=>!had.has(c)&&ps(wide,c))]}
 
   /* ---- things the app knows ---- */
   let KNOWN=[],size=-1;const memo=new Map(),fmemo=new Map();
@@ -79,6 +93,7 @@ function makeBrain(E,OURTAGS,more={}){
     const n=num(s);if(n)return n;const q=norm(s);if(!q)return null;
     if(ID.test(q)){const h=IDS.find(x=>x[0]===q);if(h)return {k:'id',v:h[1]}}
     const st=/\d/.test(q)&&setsBy.find(x=>x[0]===q||x[0]===q.replace(/^(\D+)(\d)$/,'$10$2'));if(st)return {k:'idset',v:st[1]};
+    if((/^\d{3}$/.test(s.trim())||/^(op|eb|st|prb)-?\d\d-?\d{1,2}$|^p-\d{1,2}$/i.test(s.trim()))&&E.CARDS.some(c=>test({k:'idpart',v:s.trim()},c)))return {k:'idpart',v:s.trim()};
     const h=learn().find(x=>x.ws.some(w=>w[1]===q));return h?h.t:more.known?more.known(s):null}
   const wordHit=s=>{const q=norm(s);return !!q&&!/^\d+$/.test(q)&&(NST.some(x=>x[1].some(y=>y.startsWith(q)))||TST.some(x=>x[1].some(y=>y.startsWith(q))))};
   const TX=E.CARDS.map(c=>c.pe+' '+c.pt);
@@ -109,7 +124,11 @@ function makeBrain(E,OURTAGS,more={}){
           if(textHit(s))go(l===1?20:10,j,{t:{k:'said',v:s},s});
           else if(l===1)go(100,j,{t:{k:'said',v:s},s,lost:1})}}
       best[i]=b}
-    const out=[];let op='and';(best[0]?best[0][1]:[]).forEach(x=>{if(x.skip)return;if(x.op){op=x.op;return}
+    /* two or more name words in a row that no card has, said together on a card: that's a sentence */
+    let segs=best[0]?best[0][1]:[];
+    for(let i=0;i<segs.length;i++){let j=i;while(segs[j]&&segs[j].t&&segs[j].t.k==='word')j++;if(j-i<2)continue;
+      const run=segs.slice(i,j),s=run.map(x=>x.s).join(' ');if(textHit(s)&&!E.CARDS.some(c=>run.every(x=>test(x.t,c))))segs=[...segs.slice(0,i),{t:{k:'said',v:s},s},...segs.slice(j)]}
+    const out=[];let op='and';segs.forEach(x=>{if(x.skip)return;if(x.op){op=x.op;return}
       out.push({...x,t:{...x.t,op:op==='or'&&!out.length?'and':op}});op='and'});
     out.tailOp=op!=='and'||/\s(and)$/i.test(' '+key)?op:'';
     if(memo.size>400)memo.clear();memo.set(key,out);return out}
@@ -128,7 +147,7 @@ function makeBrain(E,OURTAGS,more={}){
   function labelOf(t){switch(t.k){
     case 'num':if(t.f==='counter'&&!t.v)return 'no counter';{const n=t.m==='bt'?`${t.v} to ${t.v2}`:t.v,s=t.f==='counter'?`${n} counter`:`${t.f} ${n}`;return t.m==='le'?s+' or less':t.m==='ge'?s+' or more':s}
     case 'color':return lc(E.CNAME[t.v]);case 'ncol':return t.v===1?'one color':'two colors';
-    case 'our':return OURTAGS.find(o=>o.id===t.v).name;case 'said':return `“${t.v}”`;case 'inname':return `any “${lc(t.v)}”`;
+    case 'our':return OURTAGS.find(o=>o.id===t.v).name;case 'said':return `“${t.v}”`;case 'idpart':return 'number '+lc(t.v);case 'inname':return `any “${lc(t.v)}”`;
     case 'id':return `${E.BY[t.v].name} ${t.v}`;case 'idset':return lc(t.v);case 'has':return lc(t.v);
     default:return more.label?more.label(t):lc(t.v)}}
   const HEADS={type:'type',name:'card name',ability:'ability','what it does':'what it does',color:'color','kind of card':'kind of card',number:'cost, power, counter',id:'card number',set:'set',attribute:'attribute',rarity:'rarity',block:'block','your tag':'your tag','legal or not':'legal or not',text:'in the card text'};
@@ -158,7 +177,9 @@ function makeBrain(E,OURTAGS,more={}){
   /* → {pre, op, groups:[{head, items:[{t, n}]}], meant} ; n = how many cards you'd get if you tap it */
   function suggest(tags,q,keep,only){
     if(!q.trim())return null;const {pre,s}=tail(q),before=read(pre),op=before.tailOp||'and',base=[...(tags||[]),...before.map(x=>x.t)];
-    const n=t=>{const ts=[...base,{...t,op}];return E.CARDS.reduce((a,c)=>a+((!keep||keep(c))&&pass(ts,c)?1:0),0)};
+    /* picking a leader (only) stays with names and types */
+    const many=ts=>only?E.CARDS.filter(c=>(!keep||keep(c))&&pass(ts,c)).length:find(ts,keep).flat().length;
+    const n=t=>{const ts=[...base,{...t,op}];return many(ts)};
     const g={};fits(s).filter(x=>!only||only.includes(x.g)).forEach(x=>{(g[x.g]=g[x.g]||[]).push(x)});
     let gs=Object.entries(g).map(([k,xs])=>({k,score:Math.min(...xs.map(x=>x.score)),items:xs.slice().sort((a,b)=>a.score-b.score).slice(0,3)}))
       .sort((a,b)=>Math.round(a.score)-Math.round(b.score)||RANK.indexOf(a.k)-RANK.indexOf(b.k)).slice(0,4)
@@ -167,10 +188,10 @@ function makeBrain(E,OURTAGS,more={}){
     gs.forEach(x=>{const i=x.items.findIndex(y=>y.t.k==='inname');if(i>=0&&x.items.some(y=>y.t.k==='named'&&y.n===x.items[i].n))x.items.splice(i,1)});
     const text=lc(q.trim())!==lc(s)&&textHit(q)&&!OPS.some(o=>lc(q).split(/\s+/).includes(o))?q.trim():s;
     if(!only&&textHit(text)&&E.pn(text).trim().length>2){const whole=text!==s,b=whole?(tags||[]):base,t={k:'said',v:text,op:whole?'and':op};
-      const k=E.CARDS.reduce((a,c)=>a+((!keep||keep(c))&&pass([...b,t],c)?1:0),0);if(k)gs.push({head:(more.head||(k=>HEADS[k]))('text'),items:[{t,n:k,whole}]})}
+      const k=many([...b,t]);if(k)gs.push({head:(more.head||(k=>HEADS[k]))('text'),items:[{t,n:k,whole}]})}
     const lost=read(q).find(x=>x.lost),m=lost&&meant(lost.s);
     return {pre:before.map(x=>x.t),op,groups:gs,lost:lost?lost.s:null,meant:m?{word:m,q:q.replace(lost.s,m)}:null}}
   /* the search in plain words, so you can see how it was read */
   const says=ts=>groups(ts).map(g=>{const s=g.ts.map(labelOf).join(' or ');return g.not?'no '+s:s}).join(' · ');
-  return {test,pass,read,terms,run,suggest,label:labelOf,says,known,fits,tail,meant,num};
+  return {test,pass,find,read,terms,run,suggest,label:labelOf,says,known,fits,tail,meant,num};
 }

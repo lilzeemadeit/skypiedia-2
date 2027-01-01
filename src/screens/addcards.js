@@ -3,7 +3,7 @@
    1 art / all arts, sort + direction. Each result has −/+ for this list or deck; "all arts" lets you add an exact art.
    A deck only shows cards its leader can hold, and stops at 4 copies / 50 cards.
    Full search's filters (QS.under) sit on the search page too (search.js).
-   The search bar is the shared one (searchbar.js). Full search adds cost, power and counter drop-downs and shows and / or / not; from decks, from lists and paste / import
+   The search bar is the shared one (searchbar.js). Full search adds power and counter drop-downs and shows and / or / not; from decks, from lists and paste / import
    are in src/lib/addfrom.js. */
 const QS={
   target(p){return LIB.byId(p.id)},
@@ -14,12 +14,12 @@ const QS={
   keep(p,t){const cols=this.cols(p,t),cost=p.cost||[];return c=>(!t||t.type!=='deck'||c.cat!=='Leader')&&!(p.hide||[]).includes(c.cat)&&(p.all||E.legal(c))&&(!cols.length||this.colorOk(c,cols,p.cmode))&&(!cost.length||c.cat!=='Leader'&&cost.includes(Math.min(10,c.cost??-1)))&&(!t||t.type!=='deck'||LIB.fits(t.leader,c.id)&&(!p.fit||!LOCK.out(c,E.BY[t.leader])))},
   asked(p){return !!((p.cols||[]).length||(p.cost||[]).length||this.terms(p).length)},
   run(p,t){
-    const tags=this.terms(p),cols=this.cols(p,t),cost=p.cost||[],ok=this.keep(p,t);
+    /* a leader can't be one of the deck's cards, so there "leader" means cards that talk about one */
+    const tags=this.terms(p).map(x=>t&&t.type==='deck'&&x.k==='ctype'&&x.v==='Leader'?{...x,k:'said',v:'leader'}:x),ok=this.keep(p,t);
     /* a deck shows everything its leader can hold right away, to browse */
     if(!this.asked(p)&&!(t&&t.type==='deck'))return null;
-    const res=E.CARDS.filter(c=>ok(c)&&TERMS.pass(tags,c));
     const s=E.LQSORTS[p.sort]||E.LQSORTS.cost,dir=p.dir===-1?-1:1;
-    return res.sort((a,b)=>dir*s[2](a,b));
+    return SB.b.find(tags,ok,(ts,c)=>TERMS.pass(ts,c)).flatMap(a=>a.sort((x,y)=>dir*s[2](x,y)));
   },
   /* a card with any of the colors; or, from more filters: all of them, or only those */
   colorOk(c,cols,mode){return mode?cols.every(k=>c.col.includes(k))&&(mode!=='only'||c.col.length===cols.length):c.col.split('').some(k=>cols.includes(k))},
@@ -27,8 +27,8 @@ const QS={
   vers(ts,c){const a=TERMS.vers(ts,c);return a.length?a:c.ver},
   /* the tags in the bar, then what's being typed: read the same way in every search (brain.js) */
   terms(p){return SB.terms(p)},
-  ctl(p){const seg=(k,a,b)=>`<span class="qs-seg"><button class="${p[k]?'':'on'}" data-qsset='${esc(JSON.stringify({[k]:0}))}'>${esc(W(a))}</button><button class="${p[k]?'on':''}" data-qsset='${esc(JSON.stringify({[k]:1}))}'>${esc(W(b))}</button></span>`;
-    return `<div class="qs-ctl">${seg('all','legal','allCards')}${seg('arts','oneArt','allArts')}${this.kinds(p)}</div>`},
+  ctl(p,full){const seg=(k,a,b)=>`<span class="qs-seg"><button class="${p[k]?'':'on'}" data-qsset='${esc(JSON.stringify({[k]:0}))}'>${esc(W(a))}</button><button class="${p[k]?'on':''}" data-qsset='${esc(JSON.stringify({[k]:1}))}'>${esc(W(b))}</button></span>`;
+    return `<div class="qs-ctl">${seg('all','legal','allCards')}${seg('arts','oneArt','allArts')}${full?'':this.kinds(p)}</div>`},
   /* card types to tick on and off; p.hide holds the ones taken off */
   _k:false,
   kindsOf(p){const t=p.id&&this.target(p);return t&&t.type==='deck'?['Character','Event','Stage']:['Character','Event','Stage','Leader']},
@@ -40,21 +40,19 @@ const QS={
   line(p,t){return GAL.line(`<select id="qs-sort" aria-label="${esc(W('sortBy'))}">${[['cost','sCost'],['color','sColor'],['name','sName'],['newest','sNewest']].map(([k,w])=>`<option value="${k}"${(p.sort||'cost')===k?' selected':''}>${esc(W(w))}</option>`).join('')}</select><button class="qs-dir" data-qsset='${esc(JSON.stringify({dir:p.dir===-1?1:-1}))}' aria-label="${esc(E.lqDirLabel(p.sort||'cost',p.dir===-1?-1:1))}">${p.dir===-1?'↓':'↑'}</button>`,GAL.place(t))},
   /* the six color buttons, the same in every search */
   dots(cols,attr='data-qscol'){return `<div class="qs-dots">${'RYGBPK'.split('').map(k=>`<button class="qs-dot${cols.includes(k)?' on':''}" style="--c:${E.HEX[k]}" ${attr}="${k}" aria-label="${esc(E.CNAME[k])}" aria-pressed="${cols.includes(k)}">${cols.includes(k)?'✓':''}</button>`).join('')}</div>`},
-  /* what sits under the bar. Quick: colors, cost 0-10. Full: colors, then cost, power and counter as drop-downs. Both: legal / all, arts, sort */
+  /* what sits under the bar. Both: colors, cost 0-10 (one tap each, as many as you like), legal / all, arts, card types, sort. Full adds power and counter */
   under(p,t,full){const cost=p.cost||[];
-    return `${this.dots(this.cols(p,t))}${full?this.nums(p):`<div class="qs-cost">${[0,1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="${cost.includes(n)?'on':''}" data-qscost="${n}" aria-pressed="${cost.includes(n)}">${n}</button>`).join('')}</div>`}${this.ctl(p)}${this.fitBox(p,t)}`},
+    return `${this.dots(this.cols(p,t))}<div class="qs-cost">${[0,1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="${cost.includes(n)?'on':''}" data-qscost="${n}" aria-pressed="${cost.includes(n)}">${n}</button>`).join('')}</div>${full?this.nums(p):''}${this.ctl(p,full)}${this.fitBox(p,t)}`},
   /* building a deck: leave out cards whose every effect needs another leader (leaderlock.js); off, they're only faded */
   fitBox(p,t){return t&&t.type==='deck'?`<label class="qs-fit"><input type="checkbox" id="qs-fit"${p.fit?' checked':''}><span>${esc(W('fitHide'))}</span></label>`:''},
   /* for one result: faded or not, and which leader the parts that don't work ask for */
   lock(t,c){const ld=t.type==='deck'&&E.BY[t.leader];if(!ld)return {cls:'',say:''};const out=LOCK.out(c,ld),part=!out&&LOCK.part(c,ld);
     return {cls:out?' locked':'',say:out||part?`<span class="qs-lock">${esc(W(out?'lockAll':'lockPart',LOCK.needs(c,ld).map(lc).join(W('lockOr'))))}</span>`:''}},
-  /* cost sets the same filter as the cost buttons; power and counter put their tag in the bar */
-  COSTS:[...Array(11).keys()].map(n=>[[n],n===10?W=>W('orMore',10):()=>String(n)]).concat([3,4,5].map(n=>[[...Array(n+1).keys()],W=>W('orLess',n)]),[5,7].map(n=>[[...Array(11-n).keys()].map(i=>i+n),W=>W('orMore',n)])),
+  /* power and counter put their tag in the bar; card types beside them */
   nums(p){const of=f=>(p.terms||[]).find(x=>x.k==='num'&&x.f===f&&x.op!=='not'),val=x=>x?(x.m||'')+x.v+(x.v2?'-'+x.v2:''):'';
     const pick=(f,w,v,opts)=>`<select class="qs-num${v?' on':''}" data-qsnum="${f}" aria-label="${esc(W(w))}"><option value="">${esc(W(w))} ▾</option>${opts.map(([k,l])=>`<option value="${k}"${k===v?' selected':''}>${esc(l)}</option>`).join('')}</select>`;
     const sel=(f,w,opts)=>{const v=val(of(f));if(v&&!opts.some(o=>o[0]===v))opts=[...opts,[v,TERMS.label(of(f))]];return pick(f,w,v,opts)};
-    const c=[...(p.cost||[])].sort((a,b)=>a-b).join(),co=this.COSTS.map(([a,l])=>[a.join(),W('costN',l(W))]);if(c&&!co.some(o=>o[0]===c))co.push([c,W('costN',c.replace(/,/g,', '))]);
-    return `<div class="sb-three">${pick('cost','sCost',c,co)}${sel('power','power',[['le2000',W('orLess',2000)],...[3,4,5,6,7,8,9].map(n=>[n+'000',n+'000']),['ge10000',W('orMore',10000)]])}${sel('counter','counter',[['0',W('noCounter')],['1000','1000'],['2000','2000']])}</div>`},
+    return `<div class="sb-three">${sel('power','power',[['le2000',W('orLess',2000)],...[3,4,5,6,7,8,9].map(n=>[n+'000',n+'000']),['ge10000',W('orMore',10000)]])}${sel('counter','counter',[['0',W('noCounter')],['1000','1000'],['2000','2000']])}${this.kinds(p)}</div>`},
   full(p,t){const res=this.run(p,t);return `${SB.html(p,{link:1})}${this.under(p,t,1)}
     <div class="lb-cnt" id="sc-n" aria-live="polite">${this.found(p,res)}</div>${this.line(p,t)}<div id="qs-res" class="qs-res">${this.results(p,t)}</div>`},
   found(p,res){return res?SC.count({...p,arts:0},res.map(c=>[c]),!this.asked(p)):''},
@@ -120,7 +118,6 @@ SCREENS.addcards.popup=true;
     const kd=e.target.dataset&&e.target.dataset.qskind;if(kd){const h=toggle(p.hide||[],kd);return nav.update({hide:h.length?h:null,n:0})}
     if(e.target.id==='qs-fit')return nav.update({fit:e.target.checked?1:0,n:0});
     const f=e.target.dataset&&e.target.dataset.qsnum;if(!f)return;
-    if(f==='cost')return nav.update({cost:e.target.value?e.target.value.split(',').map(Number):[],n:0});
     const m=e.target.value.match(/^(le|ge)?(\d+)$/),own=p.terms||[],i=own.findIndex(x=>x.k==='num'&&x.f===f&&x.op!=='not'),t=m&&{k:'num',f,v:+m[2],...(m[1]?{m:m[1]}:{}),op:'and'};
     nav.update({terms:t?(i<0?[...own,t]:own.map((x,j)=>j===i?{...t,op:x.op}:x)):own.filter((x,j)=>j!==i),n:0})});
 })();
