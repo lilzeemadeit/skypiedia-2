@@ -28,22 +28,28 @@ const THEME={
   name(t){return t.ready&&THEME.cur().word==='formal'?t.name[0].toUpperCase()+t.name.slice(1):t.name},
   _s(){const s=store.get();s.themes=s.themes||{};s.themes.mine=s.themes.mine||[];return s.themes},
   use(id){THEME._s().cur=id;store.save();THEME.apply()},
-  photo(t){if(!t.photo)return '';try{return localStorage.getItem(CONFIG.keys.photo+t.id)||''}catch(e){return ''}},
-  popPhoto(t){if(!t.pop)return '';try{return localStorage.getItem(CONFIG.keys.photo+t.id+'pop')||''}catch(e){return ''}},
+  /* change is up to you, or does it make your own copy first? (ready-made ones, and everyone's unless you're the admin) */
+  locked(t){return !!t.ready||!!t.pub&&!(t.net&&PUB.admin())},
+  /* a theme's own big picture, '' while one of everyone's is still on its way (photo() shows its small one meanwhile) */
+  full(t,k){const v=k?t.pop:t.photo;return !v?'':t.net?PUB.pic(t,k):THEME.here(t.id+k)},
+  photo(t){if(!t.photo)return '';if(t.net)return PUB.pic(t,'')||t.thumb||'';try{return localStorage.getItem(CONFIG.keys.photo+t.id)||''}catch(e){return ''}},
+  popPhoto(t){if(!t.pop)return '';if(t.net)return PUB.pic(t,'pop');try{return localStorage.getItem(CONFIG.keys.photo+t.id+'pop')||''}catch(e){return ''}},
   /* every picture a theme keeps: {id: its key, photo: its stamp} */
   pics(t){return [{id:t.id,photo:t.photo},{id:t.id+'pop',photo:t.pop}].filter(x=>x.photo)},
   here(id){try{return localStorage.getItem(CONFIG.keys.photo+id)||''}catch(e){return ''}},
   _drop(id){for(const k of ['','pop'])try{localStorage.removeItem(CONFIG.keys.photo+id+k)}catch(e){}},
   /* your own copy of a theme (picked right away); null when you already have 5, or the photo doesn't fit */
   copy(t,name){const m=THEME._s().mine;if(m.length>=THEME.MAX)return null;
-    const c={...JSON.parse(JSON.stringify(t)),id:'t'+Date.now().toString(36)+m.length,name:name||t.name,from:t.ready?t.id:t.from};delete c.ready;delete c.pub;
+    const c={...JSON.parse(JSON.stringify(t)),id:'t'+Date.now().toString(36)+m.length,name:name||t.name,from:t.ready||t.pub?t.id:t.from};for(const k of ['ready','pub','net','thumb'])delete c[k];
     if(!THEME.keepPics(t,c))return null;
     m.push(c);THEME._s().cur=c.id;store.save();THEME.apply();return c},
-  keepPics(from,to){const a=THEME.photo(from),b=THEME.popPhoto(from);
+  keepPics(from,to){if(PUB.waiting(from))return false;const a=THEME.full(from,''),b=THEME.full(from,'pop');
     if((a&&!PHOTO.keep(to.id,a))||(b&&!PHOTO.keep(to.id+'pop',b))){THEME._drop(to.id);return false}return true},
-  /* change the theme you're using; a ready-made one becomes your own copy first. null = no room for a copy */
-  edit(patch){let t=THEME.cur();if(t.ready){t=THEME.copy(t,W('thMyCopy',t.name));if(!t)return null}
-    Object.assign(t,patch);store.save();THEME.apply();return t},
+  /* change the theme you're using; a ready-made one (or one of everyone's) becomes your own copy first. null = no room for a copy */
+  edit(patch){let t=THEME.cur();if(THEME.locked(t)){t=THEME.copy(t,W('thMyCopy',t.name));if(!t)return null}
+    Object.assign(t,patch);if(t.net)PUB.touch(t,patch);else store.save();THEME.apply();return t},
+  /* a new picture for a theme (k: '' background, 'pop' pop-ups), v = its stamp. false = no room */
+  setPic(t,k,v,data){if(t.net){PUB.setPic(t,k,v,data);return true}return PHOTO.keep(t.id+k,data)},
   remove(id){const s=THEME._s(),t=s.mine.find(x=>x.id===id);if(!t)return;
     s.mine=s.mine.filter(x=>x.id!==id);if(s.cur===id)s.cur=t.from||THEME.READY[0].id;
     THEME._drop(id);
@@ -115,7 +121,7 @@ const THEME={
       const [h,s,l]=COLOR.hsl(q[b]),oth=q.filter((x,i)=>i!==b);
       for(let d=6;d<=180;d+=6)for(const k of [h+d,h-d]){const y=COLOR.fromHsl((k+360)%360,Math.max(s,.55),Math.max(.45,Math.min(.72,l)));if(oth.every(o=>COLOR.apart(o,y)>=lim+2))return {a,b,to:y}}
       return {a,b,to:null}}return null},
-  apply(){const t=THEME.cur(),v=THEME.colors(t).vars,s=document.documentElement.style,ph=THEME.photo(t),pp=THEME.popPhoto(t);
+  apply(){const t=THEME.cur();if(t.net)PUB.want(t);const v=THEME.colors(t).vars,s=document.documentElement.style,ph=THEME.photo(t),pp=THEME.popPhoto(t);
     for(const k in v)s.setProperty(k,v[k]);
     s.setProperty('--photo',ph?`url(${ph})`:v['--bg']);s.setProperty('--pos',`${t.px??50}% ${t.py??50}%`);s.setProperty('--zoom',t.zoom||1);
     s.setProperty('--pop-photo',pp?`url(${pp})`:'var(--photo)');s.setProperty('--pop-pos',pp?'50% 50%':'var(--pos)');

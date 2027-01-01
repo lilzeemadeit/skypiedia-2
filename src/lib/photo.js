@@ -22,6 +22,9 @@ const PHOTO={
     const c=(w,h)=>{const x=document.createElement('canvas');x.width=Math.max(2,Math.round(w));x.height=Math.max(2,Math.round(h));const g=x.getContext('2d');g.imageSmoothingQuality='high';return [x,g]};
     const [a,ag]=c(im.naturalWidth*r,im.naturalHeight*r);ag.drawImage(im,0,0,a.width,a.height);const [b,bg]=c(a.width*(400/side),a.height*(400/side));bg.drawImage(a,0,0,b.width,b.height);
     const d=b.toDataURL('image/jpeg',.8);if(PHOTO._soft.size>30)PHOTO._soft.clear();PHOTO._soft.set(k,d);return d},
+  /* a small one for a theme's tile */
+  async thumb(data){const im=new Image();im.src=data;await im.decode();for(const side of [240,160,100]){const r=Math.min(1,side/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*r));c.height=Math.max(1,Math.round(im.naturalHeight*r));
+      const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',.7);if(d.length<14000)return d}},
   /* its darkest, middle and lightest areas (leaving out the odd extreme spot) */
   tone(px){const a=[];for(let i=0;i<px.length;i+=4)a.push(COLOR.hex([px[i],px[i+1],px[i+2]]));
     a.sort((x,y)=>COLOR.lum(x)-COLOR.lum(y));return [.05,.3,.5,.7,.95].map(k=>a[Math.floor(k*(a.length-1))])},

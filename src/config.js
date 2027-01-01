@@ -14,6 +14,7 @@ const CONFIG={
     before:'skypiedia2.before',   // another account's decks that were put aside, never deleted
     defTheme:'skypiedia2.deftheme',
     photo:'skypiedia2.photo.',    // + a theme's id: that theme's background photo
+    pub:'skypiedia2.pub',         // the last copy of the themes for everyone
     prices:'skypiedia2.prices',
     added:'skypiedia2.added',     // admin-approved extra arts
     extras:'skypiedia2.extras',
@@ -35,7 +36,7 @@ CONFIG.cardImg=CONFIG.supabaseUrl+'/functions/v1/card-img?id=';
 
 /* The test version (built with --test, served from its own folder): the same app with its own saved data, so nothing you
    do there can reach your real decks. Every key goes from skypiedia2.x to skypiedia2.test.x, and prices are read from
-   the real site's folder. It starts with a copy of your decks (lib/testver.js). */
+   the real site's folder. Only the sign-in is shared, so the admin can try themes for everyone; nothing is synced there. It starts with a copy of your decks (lib/testver.js). */
 const REALKEYS={...CONFIG.keys};
-if(window.TESTVER){for(const k in CONFIG.keys)CONFIG.keys[k]=CONFIG.keys[k].replace('skypiedia2.','skypiedia2.test.');
+if(window.TESTVER){for(const k in CONFIG.keys)if(!/^authv?$/.test(k))CONFIG.keys[k]=CONFIG.keys[k].replace('skypiedia2.','skypiedia2.test.');
   CONFIG.pricesUrl='../prices.json';CONFIG.extrasUrl='../extras.json'}

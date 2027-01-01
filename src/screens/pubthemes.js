@@ -17,19 +17,21 @@ SCREENS.pubthemes.popup=true;
 (()=>{
   const top=()=>{const t=(nav.cur().pops||[]).slice(-1)[0];return t&&t.name==='pubthemes'?t.params:null};
   document.addEventListener('click',e=>{const p=top(),x=e.target.closest('[data-pu],[data-puup]');if(!p||!x)return;e.preventDefault();
-    const r=x.closest('[data-puid]'),id=r&&r.dataset.puid,set=o=>nav.update({ask:0,nm:0,msg:'',...o});
-    if(x.dataset.puup)return set({up:0,msg:PUB.up(THEME.byId(x.dataset.puup))?'':'thNoRoom'});
+    const r=x.closest('[data-puid]'),id=r&&r.dataset.puid,set=o=>nav.update({ask:0,nm:0,msg:'',...o}),
+      /* goes online first; the list changes once it's saved, or says it couldn't */
+      send=async(go,o={})=>{nav.update({msg:'puSaving'});const ok=await go;if(top())set(ok?o:{msg:'puFail'})};
+    if(x.dataset.puup)return send(PUB.up(THEME.byId(x.dataset.puup)),{up:0});
     switch(x.dataset.pu){
       case 'open':return set({id:p.id===id?'':id});
       case 'edit':THEME.use(id);return nav.closeAll();
       case 'name':set({nm:1});{const i=document.getElementById('pu-name');i.focus();i.select()}return;
-      case 'def':PUB.setDef(id);return set({id:''});
+      case 'def':return send(PUB.setDef(id),{id:''});
       case 'down':return set({ask:1});
       case 'no':return set({});
-      case 'yes':PUB.down(id);return set({id:''});
-      case 'back':PUB.back(id);return set({});
+      case 'yes':return send(PUB.down(id),{id:''});
+      case 'back':return send(PUB.back(id));
       case 'up':return set(THEME.mine().length?{up:1}:{msg:'puNone'})}});
-  const done=()=>{const i=document.getElementById('pu-name');if(!i||!top())return;PUB.rename(i.closest('[data-puid]').dataset.puid,i.value.trim());nav.update({nm:0})};
+  const done=()=>{const i=document.getElementById('pu-name');if(!i||!top())return;const go=PUB.rename(i.closest('[data-puid]').dataset.puid,i.value.trim());nav.update({nm:0});go.then(ok=>{if(top())nav.update({msg:ok?'':'puFail'})})};
   document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pu-name')e.target.blur()});
   document.addEventListener('focusout',e=>{if(e.target.id==='pu-name')done()});
 })();

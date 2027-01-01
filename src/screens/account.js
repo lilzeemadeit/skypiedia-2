@@ -29,7 +29,7 @@ SCREENS.account=p=>{
   <div class="th-strip" id="th-mine">${THEME.mine().map(tile).join('')}<button class="th-tile" data-thnew><span class="th-pic dark">+</span><span>${esc(W('thMake'))}</span></button></div>
   <div class="card dark th-edit"><h2>${esc(W('thEdit',THEME.name(t)))}</h2>
     ${p.msg&&!open?msg:''}
-    ${t.ready?'':row('name','thName',esc(t.name),()=>`<input class="lib-input" id="th-name" maxlength="30" value="${esc(t.name)}" aria-label="${esc(W('thName'))}">`)}
+    ${THEME.locked(t)?'':row('name','thName',esc(t.name),()=>`<input class="lib-input" id="th-name" maxlength="30" value="${esc(t.name)}" aria-label="${esc(W('thName'))}">`)}
     ${row('photo','thPhoto',esc(W(t.photo?'thChange':'thAdd')),photo)}
     ${row('home','thHome',esc((t.title.k==='own'&&t.title.v)||W(home[t.title.k])),()=>seg('title',t.title.k,Object.entries(home))+(t.title.k==='own'?`<input class="lib-input" id="th-title" maxlength="30" value="${esc(t.title.v||'')}" placeholder="${esc(W('thOwnPh'))}" aria-label="${esc(W('thHome'))}">`:''))}
     ${row('accent','thAccent',`${dot(t.accent)}${esc(W(COLOR.word(t.accent)))}`,accent)}
@@ -40,16 +40,16 @@ SCREENS.account=p=>{
     ${plugged(THEME_ROWS).map(x=>row(x.k,x.label,x.val(t),()=>x.draw(t,p))).join('')}
     ${t.pub?'':p.del&&!t.ready?`<div class="th-foot"><span>${esc(W('thDelAsk',t.name))}</span><button class="ls-danger" data-thdelyes>${esc(W('thDelYes'))}</button><button data-thdel="">${esc(W('thDelNo'))}</button></div>`
       :t.ready?'':`<div class="th-foot"><button data-thnew="copy">${esc(W('thCopy'))}</button><button class="ls-danger" data-thdel="1">${esc(W('thDel'))}</button></div>`}
-    <p class="sub th-note">${esc(W(t.ready?'thReady':t.pub?'thPubNote':'thOwn'))}</p></div>
+    <p class="sub th-note">${esc(W(THEME.locked(t)?'thReady':t.pub?'thPubNote':'thOwn'))} ${t.net&&!THEME.locked(t)?`<span id="pu-state" role="status">${PUB.words()}</span>`:''}</p></div>
   ${PUB.admin()?`<div class="th-label">${esc(W('adTitle'))}</div><div class="card dark th-edit">
     <div class="th-row"><button class="th-h" data-pop="pubthemes"><span>${esc(W('adDef'))}</span><span class="sub"><span class="th-val" id="ad-def">${esc(THEME.name(THEME.byId(PUB.def())))}</span> ›</span></button></div>
     <div class="th-row"><button class="th-h" data-pop="pubthemes"><span>${esc(W('adPub'))}</span><span class="sub"><span class="th-val">${THEME.pub().length}</span> ›</span></button></div>
-    <p class="sub th-note">${esc(W('adHere'))}</p></div>`:''}
+    <p class="sub th-note">${esc(W('adHere'))}${TESTV.on?' '+esc(W('tvAd')):''}</p></div>`:''}
   <p class="sub" style="margin:2px">${esc(W('acOld'))}</p></div>`;
 };
 (()=>{
   const here=()=>{const s=nav.cur();return s.name==='account'&&!(s.pops||[]).length?s.params||{}:null};
-  const full=()=>THEME.mine().length>=THEME.MAX?'thFull':'thNoRoom';
+  const full=()=>PUB.waiting(THEME.cur())?'thWait':THEME.mine().length>=THEME.MAX?'thFull':'thNoRoom';
   /* save a choice; from a ready-made theme this makes your copy, or says why it can't */
   const set=patch=>nav.update({msg:THEME.edit(patch)?'':full(),del:''});
   document.addEventListener('click',e=>{const p=here();if(!p)return;
@@ -83,10 +83,10 @@ SCREENS.account=p=>{
     if(x.type==='range')return nav.update({msg:''});
     if(!['th-file','th-popfile'].includes(x.id)||!x.files[0])return;const pop=x.id==='th-popfile';
     let r;try{r=await PHOTO.read(x.files[0])}catch(err){return nav.update({msg:'thBadPhoto'})}
-    const own=t.ready?THEME.copy(t,W('thMyCopy',t.name)):t;if(!own)return nav.update({msg:full()});
-    if(!PHOTO.keep(own.id+(pop?'pop':''),r.data))return nav.update({msg:'thNoRoom'});
-    if(pop)return set({look:'photo',pop:Date.now(),popTone:r.tone});
-    set({photo:Date.now(),tone:r.tone,px:50,py:50,zoom:1})});
+    const own=THEME.locked(t)?THEME.copy(t,W('thMyCopy',t.name)):t;if(!own)return nav.update({msg:full()});
+    const v=Date.now();if(!THEME.setPic(own,pop?'pop':'',v,r.data))return nav.update({msg:'thNoRoom'});
+    if(pop)return set({look:'photo',pop:v,popTone:r.tone});
+    set({photo:v,tone:r.tone,px:50,py:50,zoom:1})});
   document.addEventListener('keydown',e=>{if(e.key==='Enter'&&here()&&(e.target.id==='th-name'||e.target.id==='th-title'))e.target.blur()});
   /* drag the photo to choose what shows */
   let g=null;

@@ -1,4 +1,4 @@
-// The theme page: pop-up look, tint, sliders, color picker, dropper, themes for everyone. On the test version, phone size.
+// The theme page: pop-up look, tint, sliders, color picker, dropper. On the test version, phone size.
 module.exports=async({open,check})=>{
   let p=await open({test:1});const w=n=>p.waitForTimeout(n||150),th=()=>p.evaluate(()=>THEME.cur()),pops=()=>p.getAttribute('#app','data-pops'),row=async k=>{await p.click(`[data-thopen="${k}"]`);await w(80)};
   const slide=(k,v)=>p.$eval(`[data-thsl="${k}"]`,(x,v)=>{x.value=v;x.dispatchEvent(new Event('input',{bubbles:true}))},v),sheet=()=>p.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--sheet').trim()),bg=s=>p.$eval(s,x=>getComputedStyle(x).backgroundColor);
@@ -50,15 +50,8 @@ module.exports=async({open,check})=>{
   check('the background photo can be darkened, and everything on the page stays readable',(await th()).dim===60&&await p.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--dim').trim()==='0.6')&&!(await readable()).length,(await readable()).join());
   // copies keep everything
   await p.click('[data-thnew="copy"]');await w(200);check('making a copy keeps its photo and look',await p.evaluate(()=>THEME.mine().length===2&&!!THEME.photo(THEME.cur())&&THEME.cur().dim===60));
-  // admin
-  await p.click('[data-pop="pubthemes"]');await w(250);
-  await p.click('[data-puid="sunny"] [data-pu="open"]');await p.click('[data-puid="sunny"] [data-pu="def"]');await w(100);
-  check('the admin can choose the site default',await p.evaluate(()=>PUB.def()==='sunny')&&/site default/.test(await p.textContent('[data-puid="sunny"]')));
-  await p.click('[data-pu="up"]');await p.click('[data-puup]');await w(150);const n=await p.evaluate(()=>PUB.added().length);
-  await p.click('[data-puid="paper"] [data-pu="open"]');await p.click('[data-puid="paper"] [data-pu="down"]');const asked=/nobody new can pick it/.test(await p.textContent('[data-puid="paper"]'))&&await p.evaluate(()=>THEME.pub().some(t=>t.id==='paper'));await p.click('[data-puid="paper"] [data-pu="yes"]');await w(100);
-  check('the admin can put a theme up for everyone, and taking one down asks first',n===1&&asked&&await p.evaluate(()=>!THEME.pub().some(t=>t.id==='paper')&&THEME.pub().length===6));
-  await p.click('[data-puid="paper"] [data-pu="back"]');await w(80);const pid=await p.evaluate(()=>PUB.added()[0].id);await p.click(`[data-puid="${pid}"] [data-pu="open"]`);await p.click(`[data-puid="${pid}"] [data-pu="name"]`);await p.fill('#pu-name','crew colors');await p.press('#pu-name','Enter');await w(100);
-  check('one taken down can be put back, and one put up can be renamed',await p.evaluate(()=>THEME.pub().length===7&&PUB.added()[0].name==='crew colors'));
+  // the admin's part is kept online since 2026-12-31 and needs the admin's sign-in, so its checks moved to pubthemes.cjs
+  check('without the admin\'s sign-in there is no admin part',!(await p.$('[data-pop="pubthemes"]')));
   const hard=await p.evaluate(()=>{const out=[];for(const t of THEME.READY)for(const word of ['casual','formal']){store.get().themes.cur=t.id;t.word=word;THEME.apply();for(const [n,q] of [['pubthemes',{id:'sky'}],['pubthemes',{id:'sky',ask:1}],['colorpick',{for:'tint'}],['dropper',{for:'accent'}]]){nav.show({name:'account',params:{},pops:[{name:n,params:q}]});out.push(...READABLE().map(x=>t.name+n+x));if(document.documentElement.scrollWidth>innerWidth||[...document.querySelectorAll('.pop-sheet')].some(x=>x.scrollWidth>x.clientWidth))out.push('spills '+n+word)}for(const o of ['look','box','accent','photo']){nav.show({name:'account',params:{open:o},pops:[]});out.push(...READABLE().map(x=>t.name+o+x))}t.word='casual'}return out.slice(0,6).join(' | ')});
   check('themes for everyone, the picker, the dropper and every line are easy to read in every ready-made theme, casual and formal',hard==='',hard);
 };

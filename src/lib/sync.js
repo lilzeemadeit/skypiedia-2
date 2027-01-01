@@ -16,9 +16,9 @@ const SYNC={
   async db(path,o={}){const k=await AUTH.token();if(!k)throw new Error('signed out');
     const r=await fetch(`${CONFIG.supabaseUrl}/rest/v1/${path}`,{method:o.method||'GET',headers:{apikey:CONFIG.supabaseKey,Authorization:'Bearer '+k,...(o.body?{'Content-Type':'application/json',Prefer:o.prefer||'return=representation'}:{})},body:o.body&&JSON.stringify(o.body)});
     if(r.status===409)return null;if(!r.ok)throw new Error('db '+r.status);return r.status===204||r.status===201&&o.prefer?[]:r.json()},
-  soon(){if(!AUTH.on()||SYNC.other())return;clearTimeout(SYNC._t);SYNC._t=setTimeout(SYNC.run,2000);SYNC._wait=true},
+  soon(){if(TESTV.on||!AUTH.on()||SYNC.other())return;clearTimeout(SYNC._t);SYNC._t=setTimeout(SYNC.run,2000);SYNC._wait=true},
   async run(){
-    clearTimeout(SYNC._t);SYNC._wait=false;if(!AUTH.on()||SYNC.other())return;if(SYNC._on){SYNC._more=true;return}
+    clearTimeout(SYNC._t);SYNC._wait=false;if(TESTV.on||!AUTH.on()||SYNC.other())return;if(SYNC._on){SYNC._more=true;return}
     SYNC._on=true;SYNC.say('now');
     try{await SYNC.once();SYNC.say('ok');await SYNC.photos().catch(()=>{})}catch(e){SYNC.say('off');if(!AUTH.on())nav.redraw()}
     SYNC._on=false;if(SYNC._more){SYNC._more=false;SYNC.soon()}},
@@ -41,8 +41,9 @@ const SYNC={
       return}
     throw new Error('busy')},
   /* what came from the account shows right away, but never while you're typing */
-  put(d){const s=store.get(),ui=s.ui;MERGE.into(s,ui?{...SYNC.copy(d),ui}:SYNC.copy(d));store.write();THEME.apply();
-    const typing=()=>/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
+  put(d){const s=store.get(),ui=s.ui;MERGE.into(s,ui?{...SYNC.copy(d),ui}:SYNC.copy(d));store.write();THEME.apply();SYNC.show()},
+  /* redraw, once you're done typing */
+  show(){const typing=()=>/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
     if(!typing())return nav.redraw();document.addEventListener('focusout',()=>setTimeout(()=>{if(!typing())nav.redraw()},50),{once:true})},
   /* theme photos: up when you pick one here, down when it was picked on another device */
   async photos(){
@@ -59,5 +60,5 @@ const SYNC={
   safe(){const b=SYNC.base();return !!b&&b.user===AUTH.uid()&&MERGE.same(b.data,SYNC.mine())&&THEME.mine().flatMap(THEME.pics).every(t=>(b.photos||{})[t.id]===t.photo)},
   /* signed out and "take them off this device": only ever after safe() */
   empty(){THEME.mine().forEach(t=>THEME._drop(t.id));MERGE.into(store.get(),{});localStorage.removeItem(CONFIG.keys.state);localStorage.removeItem(CONFIG.keys.synced);THEME.apply()},
-  start(){SYNC.run();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'||SYNC._wait)SYNC.run()});addEventListener('online',()=>SYNC.run())},
+  start(){if(TESTV.on)return;SYNC.run();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'||SYNC._wait)SYNC.run()});addEventListener('online',()=>SYNC.run())},
 };
