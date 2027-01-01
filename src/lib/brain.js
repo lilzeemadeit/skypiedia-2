@@ -11,7 +11,9 @@
       If names and types leave only a few cards, cards that say the word in their text come after them ("trash", "sanji"; find below).
       Words next to each other that no card has in its name, but that a card says together, are a sentence ("cannot attack").
    4. or ties the two things beside it together, not leaves the next thing out. "Quote marks" = exactly these words in the text.
-   Suggestions are made from the last thing you're typing, and each says how many cards you'd get. */
+   Suggestions are made from the last thing you're typing, and each says how many cards you'd get. For what a card does, any word
+   of it brings it up, in any order ("trash", "opponent life"), sorted by whose cards it's about. That only adds suggestions; it
+   never changes what the typing itself finds. */
 function makeBrain(E,OURTAGS,more={}){
   const flat=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,''),norm=s=>E.norm(flat(s)),OPS=['and','or','not'];
   const split=s=>String(s).split(/[\s.&"“”'’,!?:()·\-\/]+/).filter(Boolean);
@@ -165,30 +167,46 @@ function makeBrain(E,OURTAGS,more={}){
     case 'our':return OURTAGS.find(o=>o.id===t.v).name;case 'said':return `“${t.v}”`;case 'idpart':return 'number '+lc(t.v);case 'inname':return `any “${lc(t.v)}”`;
     case 'id':return `${E.BY[t.v].name} ${t.v}`;case 'idset':return lc(t.v);case 'has':return lc(t.v);
     default:return more.label?more.label(t):lc(t.v)}}
-  const HEADS={type:'type',name:'card name',ability:'ability','what it does':'what it does',color:'color','kind of card':'kind of card',number:'cost, power, counter',id:'card number',set:'set',attribute:'attribute',rarity:'rarity',block:'block','your tag':'your tag','legal or not':'legal or not',text:'in the card text'};
+  const HEADS={type:'type',name:'card name',ability:'ability','what it does':'what it does',opp:"what it does to your opponent",you:'what it does for you',color:'color','kind of card':'kind of card',number:'cost, power, counter',id:'card number',set:'set',attribute:'attribute',rarity:'rarity',block:'block','your tag':'your tag','legal or not':'legal or not',text:'in the card text'};
   /* the last thing being typed: the longest ending that fits a name, a type or something known; what's before it is kept */
-  function tail(q){const R=read(q),L=R[R.length-1];
+  function tail(q){if(/\S\s+\S/.test(q)&&!known(q)&&doing(q).length)return {pre:'',s:q.trim()};const R=read(q),L=R[R.length-1];
     /* the end is a sentence off a card ("draw 2 cards"): keep it whole */
     if(L&&L.t.k==='said'&&!L.lost&&/\s/.test(L.s)&&q.trim().endsWith(L.s))return {pre:q.trim().slice(0,-L.s.length).trim(),s:L.s};
     const toks=q.trim().split(/\s+/).filter(Boolean);
     for(let i=0;i<toks.length;i++){const s=toks.slice(i).join(' ');if(OPS.includes(lc(toks[i])))continue;
       if(fits(s).length){const pre=toks.slice(0,i).join(' '),r=read(pre);if(i&&r.some(x=>x.lost))continue;return {pre,s}}}
     const r=read(q),l=r[r.length-1];return l&&!l.lost?{pre:q.trim().slice(0,q.trim().length-l.s.length).trim(),s:l.s}:{pre:'',s:q.trim()}}
+  /* what a card does, by any words of its name (or its find words), in any order. 1 = the name starts that way, 1.2 = a word in it does, 2 = a find word */
+  const words=s=>lc(flat(s)).replace(/k\.? ?o\.?(?=$|[^a-z])(?:'?[sd]\b)?/g,'ko').replace(/['’!.]/g,'').split(/[^a-z0-9]+/).filter(Boolean),SIDE=w=>/^(?:opp(?:onents?)?|their|theirs|them|enemys?|foes?)$/.test(w)?'opp':/^(?:my|mine|your|yours|own)$/.test(w)?'you':null;
+  let DW=null;const does=()=>DW&&DW.size===OURTAGS.length?DW:(DW={size:OURTAGS.length,l:OURTAGS.map(o=>({o,a:words(o.name),b:[...(o.also||[]),o.find||''].flatMap(words)}))});
+  function doing(s){const all=words(s).filter(w=>!/^(?:a|an|the|of|from|to|in|into|on|with|that|cards?)$/.test(w)||words(s).length===1);if(!all.length)return [];
+    const sides=uniq(all.map(SIDE).filter(Boolean)),side=sides.includes('opp')?'opp':sides[0],ws=all.filter(w=>!SIDE(w));if(!ws.length&&norm(s).length<3||/^(?:op?|yo?)$/.test(norm(s)))return [];
+    /* trashes, trashing → trash */
+    const stem=w=>w.length>5?w.replace(/(?:ing|es|s)$/,''):w.length>3?w.replace(/s$/,''):w;
+    const out=[];does().l.forEach(({o,a,b})=>{if(o.both||side&&o.side!==side)return;let sc=1;
+      for(const w of ws){const q=stem(w);if(a[0].startsWith(q))continue;if(a.some(x=>x.startsWith(q))){sc=Math.max(sc,1.2);continue}
+        if(b.some(x=>w.length>3?x.startsWith(q):x===w)){sc=2;continue}return}
+      if(ws.length||side)out.push([{k:'our',v:o.id},ws.length?sc:2,o.side])});return out}
+  const sideOf=t=>{const o=t.k==='our'&&OURTAGS.find(o=>o.id===t.v);return o&&o.side||null};
   function fits(s){
     learn();const mk=s+'|'+(more.items?more.items().length:0);if(fmemo.has(mk))return fmemo.get(mk);
     const q=norm(s),out=[];if(!q)return out;
-    const add=(t,g,score)=>{if(!out.some(o=>JSON.stringify(o.t)===JSON.stringify(t)))out.push({t,g,score})};
+    const add=(t,g,score)=>{const was=out.find(o=>JSON.stringify(o.t)===JSON.stringify(t));if(was)was.score=Math.min(was.score,score);else out.push({t,g:g==='what it does'&&sideOf(t)||g,score})};
     const n=num(s);if(n){add(n,'number',0);if(!n.m&&n.v){add({...n,m:'le'},'number',0);add({...n,m:'ge'},'number',0)}}
     else if(/^\d{1,2}$/.test(q)&&+q<=10){add({k:'num',f:'cost',v:+q},'number',1)}
     if(/^(op|eb|st|prb|p)\d/.test(q)){const st=known(s);if(st&&st.k==='idset')add(st,'set',0);
       IDS.filter(x=>x[0].startsWith(q)||x[0].startsWith(q.replace(/^(op|eb|st)(\d)$/,'$10$2'))).slice(0,3).forEach(x=>add({k:'id',v:x[1]},'id',x[0]===q?0:1))}
-    all().forEach(x=>{let b=9;x.ws.forEach(([w,nw],j)=>{const f=nw===q?0:nw.startsWith(q)?1:!j&&starts(w).some(y=>y.startsWith(q))?2:9;b=Math.min(b,f)});if(b<9)add(x.t,x.g,b)});
-    if(!/^\d+$/.test(q)){const pick=(list,cnt)=>list.map(([v,st])=>[v,st.includes(q)?0:(st[0]||'').startsWith(q)||st.some(y=>y.startsWith(q))?1:9,cnt[v]]).filter(x=>x[1]<9).sort((a,b)=>b[2]-a[2]||a[1]-b[1]);
+    all().forEach(x=>{let b=9;x.ws.forEach(([w,nw],j)=>{const f=nw===q?0:nw.startsWith(q)?1:!j&&x.t.k!=='our'&&starts(w).some(y=>y.startsWith(q))?2:9;b=Math.min(b,f)});
+      /* one that finds either side's comes up only by its whole name; the ones that say whose are right there */
+      if(b&&x.t.k==='our'&&(OURTAGS.find(o=>o.id===x.t.v)||{}).both)return;if(b<9)add(x.t,x.g,b)});
+    doing(s).forEach(([t,score])=>add(t,'what it does',score));
+    if(!/^\d+$/.test(q)){const pick=(list,cnt)=>list.map(([v,st])=>[v,st[0]===q?0:st.includes(q)?.6:(st[0]||'').startsWith(q)||st.some(y=>y.startsWith(q))?1:9,cnt[v]]).filter(x=>x[1]<9).sort((a,b)=>b[2]-a[2]||a[1]-b[1]);
       const ns=pick(NST,NAMES),ty=pick(TST,TYPES);
       if(ns.length>1)add({k:'inname',v:s},'name',Math.min(...ns.map(x=>x[1])));
       ns.slice(0,ns.length>1?2:1).forEach(x=>add({k:'named',v:x[0]},'name',x[1]));ty.slice(0,3).forEach(x=>add({k:'type',v:x[0]},'type',x[1]))}
     if(fmemo.size>400)fmemo.clear();fmemo.set(mk,out);return out}
-  const RANK=['your tag','id','number','color','ability','what it does','kind of card','type','name','set','attribute','rarity','block','legal or not'];
+  const DO=['what it does','opp','you'];
+  const RANK=['your tag','id','number','color','ability','kind of card','what it does','opp','you','type','name','set','attribute','rarity','block','legal or not'];
   /* → {pre, op, groups:[{head, items:[{t, n}]}], meant} ; n = how many cards you'd get if you tap it */
   function suggest(tags,q,keep,only){
     if(!q.trim())return null;const {pre,s}=tail(q),before=read(pre),op=before.tailOp||'and',base=[...(tags||[]),...before.map(x=>x.t)];
@@ -196,8 +214,12 @@ function makeBrain(E,OURTAGS,more={}){
     const many=ts=>only?E.CARDS.filter(c=>(!keep||keep(c))&&pass(ts,c)).length:find(ts,keep).flat().length;
     const n=t=>{const ts=[...base,{...t,op}];return many(ts)};
     const g={};fits(s).filter(x=>!only||only.includes(x.g)).forEach(x=>{(g[x.g]=g[x.g]||[]).push(x)});
-    let gs=Object.entries(g).map(([k,xs])=>({k,score:Math.min(...xs.map(x=>x.score)),items:xs.slice().sort((a,b)=>a.score-b.score).slice(0,3)}))
-      .sort((a,b)=>Math.round(a.score)-Math.round(b.score)||RANK.indexOf(a.k)-RANK.indexOf(b.k)).slice(0,4)
+    let gs=Object.entries(g).map(([k,xs])=>({k,score:Math.min(...xs.map(x=>x.score)),items:xs.slice().sort((a,b)=>a.score-b.score).slice(0,DO.includes(k)&&norm(s).length>2?99:3)}))
+      .sort((a,b)=>Math.round(a.score)-Math.round(b.score)||RANK.indexOf(a.k)-RANK.indexOf(b.k));
+    /* the kinds of effect count as one, so they never push a name or a type out */
+    let left=4;const first=gs.find(x=>DO.includes(x.k));if(first)left--;gs=gs.filter(x=>DO.includes(x.k)||left-->0);
+    if(first){const mine=gs.filter(x=>DO.includes(x.k)).sort((a,b)=>DO.indexOf(a.k)-DO.indexOf(b.k)),at=gs.indexOf(first);gs=[...gs.slice(0,at),...mine,...gs.slice(at).filter(x=>!DO.includes(x.k))]}
+    gs=gs
       .map(x=>({head:(more.head||(k=>HEADS[k]))(x.k),items:x.items.map(y=>({t:{...y.t,op},n:n(y.t)})).filter(y=>y.n)})).filter(x=>x.items.length);
     /* "any nami" next to "nami" with the same cards says the same thing twice */
     gs.forEach(x=>{const i=x.items.findIndex(y=>y.t.k==='inname');if(i>=0&&x.items.some(y=>y.t.k==='named'&&y.n===x.items[i].n))x.items.splice(i,1)});

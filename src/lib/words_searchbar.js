@@ -11,7 +11,7 @@ Object.assign(WORDS,{
   sbInstead:  [w=>`search ${w} instead`,w=>`Search ${w} instead`],
   sbAny:      [q=>`any “${q}”`,q=>`Any “${q}”`],
   // the headings in the drop-down
-  shType:['type','Type'], shName:['card name','Card name'], shAbility:['ability','Ability'], shDoes:['what it does','What it does'], shColor:['color','Color'],
+  shType:['type','Type'], shName:['card name','Card name'], shAbility:['ability','Ability'], shDoes:['what it does','What it does'], shDoesOpp:["what it does to your opponent",'What it does to your opponent'], shDoesYou:['what it does for you','What it does for you'], shDoesBoth:["your opponent's or yours","Your opponent's or yours"], shColor:['color','Color'],
   shKind:['kind of card','Kind of card'], shNumber:['cost, power, counter','Cost, power, counter'], shId:['card number','Card number'], shSet:['set','Set'],
   shAttr:['attribute','Attribute'], shRar:['rarity','Rarity'], shBlock:['block number','Block number'], shLegal:['legal or not','Legality'], shMine:['your tag','Your tag'], shText:['in the card text','In the card text'],
   // when nothing is found: why, and how to see them

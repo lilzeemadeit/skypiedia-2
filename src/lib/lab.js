@@ -38,6 +38,6 @@ const LAB={
   /* what each searcher can hit in this deck: how many of the other cards, and how often it finds at least one */
   hits(d){const ld=E.BY[d.leader],cs=LAB.cards(d),N=cs.reduce((a,k)=>a+k.n,0);
     return [{c:ld,lead:1},...cs].flatMap(k=>FIND.of(k.c,ld).filter(a=>a.look).map(a=>{const n=cs.filter(z=>a.fit(z.c)).reduce((s,z)=>s+z.n,0)-(!k.lead&&a.fit(k.c)?1:0),M=N-(k.lead?0:1);return {c:k.c,look:a.look,n,N:M,p:1-ODDS.none(M,n,Math.min(M,a.look))}}))},
-  jobs(d){const cs=LAB.cards(d);return OURTAGS.map(o=>{const on=cs.filter(k=>TERMS.test({k:'our',v:o.id},k.c));return {id:o.id,name:o.name,cards:on,n:on.reduce((a,k)=>a+k.n,0)}}).concat([['blocker','gBlocker','Blocker'],['rush','gRush','Rush']].map(([id,w,h])=>{const on=cs.filter(k=>k.c.has.includes(h));return {id,name:W(w),cards:on,n:on.reduce((a,k)=>a+k.n,0)}})).filter(j=>j.n).sort((a,b)=>b.n-a.n)},
+  jobs(d){const cs=LAB.cards(d);return OURTAGS.filter(o=>!('find' in o)).map(o=>{const on=cs.filter(k=>TERMS.test({k:'our',v:o.id},k.c));return {id:o.id,name:o.name,cards:on,n:on.reduce((a,k)=>a+k.n,0)}}).concat([['blocker','gBlocker','Blocker'],['rush','gRush','Rush']].map(([id,w,h])=>{const on=cs.filter(k=>k.c.has.includes(h));return {id,name:W(w),cards:on,n:on.reduce((a,k)=>a+k.n,0)}})).filter(j=>j.n).sort((a,b)=>b.n-a.n)},
   types(d){const m={};LAB.cards(d).forEach(k=>k.c.types.forEach(x=>{m[x]=(m[x]||0)+k.n}));return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,4)},
 };

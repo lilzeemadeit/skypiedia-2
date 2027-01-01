@@ -13,7 +13,7 @@ const SB={
     items:()=>[...TERMS.cat().filter(x=>x[0].k==='block'||x[0].k==='rar'||x[0].k==='set'&&/^(PRB|PEB|Promo|Other)/.test(x[0].v)).map(([t,ws])=>({t,ws,g:{block:'block',rar:'rarity',set:'set'}[t.k]})),...TERMS.mine().map(([t,ws])=>({t,ws,g:'your tag'}))],
     known:s=>{const t=TERMS.place(s)||TERMS.known(s,true);return t||null},
     test:(t,c)=>TERMS.test(t,c),label:t=>TERMS.label(t,1),head:k=>W(SB.HEADS[k])}))},
-  HEADS:{type:'shType',name:'shName',ability:'shAbility','what it does':'shDoes',color:'shColor','kind of card':'shKind',number:'shNumber',id:'shId',set:'shSet',attribute:'shAttr',rarity:'shRar',block:'shBlock','legal or not':'shLegal','your tag':'shMine',text:'shText'},
+  HEADS:{type:'shType',name:'shName',ability:'shAbility','what it does':'shDoes',opp:'shDoesOpp',you:'shDoesYou',color:'shColor','kind of card':'shKind',number:'shNumber',id:'shId',set:'shSet',attribute:'shAttr',rarity:'shRar',block:'shBlock','legal or not':'shLegal','your tag':'shMine',text:'shText'},
   LEADERS:['name','type','id','set'],
   /* what the typing stands for, as tags */
   read(q){return q&&q.trim()?SB.b.read(q).map(x=>x.t):[]},
@@ -34,7 +34,7 @@ const SB={
 
   html(p,o={}){const ts=p.terms||[];
     return `<div class="sb"><div class="sc-bar" data-sbfocus>${ICON.search}${SC.tags(ts,'data-scop','data-scoff',o.link)}<input id="qs-q" value="${esc(p.q||'')}" placeholder="${esc(W(ts.length?'sbMore':o.ph||'sbPh'))}" aria-label="${esc(W('search'))}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button class="sb-x" data-sbclear aria-label="${esc(W('sbClear'))}"${ts.length||p.q?'':' hidden'}>${ICON.x}</button></div><div class="sb-drop" id="sc-sug" hidden></div></div>`},
-  lit(s,q){const i=s.toLowerCase().indexOf(q.toLowerCase());return i<0?esc(s):`${esc(s.slice(0,i))}<mark>${esc(s.slice(i,i+q.length))}</mark>${esc(s.slice(i+q.length))}`},
+  lit(s,q){const i=s.toLowerCase().indexOf(q.toLowerCase());if(i<0){const ws=q.toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>2).map(w=>w.length>5?w.replace(/(?:ing|es|s)$/,''):w);return ws.length?s.split(/(\s+)/).map(x=>{const w=ws.find(w=>x.toLowerCase().startsWith(w));return w?`<mark>${esc(x.slice(0,w.length))}</mark>${esc(x.slice(w.length))}`:esc(x)}).join(''):esc(s)}return `${esc(s.slice(0,i))}<mark>${esc(s.slice(i,i+q.length))}</mark>${esc(s.slice(i+q.length))}`},
   drop(w){const sg=SB.shown=SB.b.suggest(w.p.terms,w.p.q||'',w.keep,w.only||null);if(!sg)return '';
     const last=SB.b.tail(w.p.q).s,n=w.leaders?'sbLeads':'sbCards';
     return (sg.meant?`<button data-sbmeant><span>${esc(W('sbMeant'))} <mark>${esc(sg.meant.word)}</mark>?</span></button>`:'')
