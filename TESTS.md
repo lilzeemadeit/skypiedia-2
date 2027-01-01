@@ -338,7 +338,7 @@ Checks in `tests/pieces/comingup.cjs` (phone).
 |---|---|---|
 | Both off on a fresh home; one line in the theme editor holds both switches; each works alone; off again brings back the simple home; refresh keeps them | 2026-12-29 | ✓ |
 | New cards row: tap shows the card big, arrows, refresh, back, × and tapping it; the row stays where you left it; a missing picture shows the card's name | 2026-12-29 | ✓ |
-| Dates: next four on home; month calendar, days, kinds, months; every date opens its own page; back and × close only it | 2026-12-29 | ✓ |
+| Calendar page: five kinds to check, several at once, remembered for you (not the theme) after refresh; by month or everything; tap a day; every date opens its own page; back and the home button go home; home shows only checked kinds | 2027-01-01 | ✓ |
 | Cards leave the row when their set comes out, passed dates hide, and nothing breaks when nothing is left | 2026-12-29 | ✓ |
 | Readable in all six themes, casual and formal, nothing spills off the side | 2026-12-29 | ✓ |
 | All 18 card pictures load and match their names (looked at each) | 2026-12-29 | ✓ |

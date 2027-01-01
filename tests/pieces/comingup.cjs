@@ -28,30 +28,42 @@ module.exports=async({open,check})=>{
   // dates
   check('every date is a real day, in order, with its own id',await p.evaluate(()=>{const D=COMING.DATES,ok=s=>/^\d{4}-\d\d-\d\d$/.test(s)&&new Date(s).toISOString().slice(0,10)===s;return new Set(D.map(x=>x.id)).size===D.length&&D.every((x,i)=>ok(x.d)&&(!x.to||ok(x.to)&&x.to>=x.d)&&(!i||D[i-1].d<=x.d))}));
   check('home shows the next four dates, a running one as "now"',(await p.$$('#home-calendar .da-row')).length===4&&/now/.test(await tx(p,'#home-calendar .da-row'))&&/until jan 10/.test(await tx(p,'#home-calendar .da-row')));
-  await p.click('.da-all');await wait(p);
-  check('see all opens this month, starting today',(await pops(p))==='dates'&&/december 2026/.test(await tx(p,'.da-mh'))&&await p.isDisabled('.da-mh button:first-child'));
+  await p.click('.da-all');await wait(p);const scr=()=>p.getAttribute('#app','data-screen'),rows=()=>p.$$eval('.da-list .da-row',a=>a.length);
+  check('see all opens the calendar page on this month, starting today, with all five kinds checked',(await scr())==='dates'&&/december 2026/.test(await tx(p,'.da-mh'))&&await p.isDisabled('.da-mh button:first-child')&&(await p.$$('.da-k[aria-checked="true"]')).length===5);
   await p.click('.da-mh button:last-child');await wait(p);
-  check('next month shows january with its dates',/january 2027/.test(await tx(p,'.da-mh'))&&/East Blue/.test(await tx(p,'.da-list')));
-  await p.click('[data-daday="2027-01-29"]');await wait(p);const two=(await p.$$('.da-list .da-row')).length;await p.reload();await wait(p,350);
-  check('tapping a day shows only that day, and refresh keeps it',two===2&&(await p.$$('.da-list .da-row')).length===2);
-  await p.click('[data-daday="2027-01-29"]');await wait(p);check('tapping the day again shows the whole month',(await p.$$('.da-list .da-row')).length===7);
-  await p.click('[data-dakind="drop"]');await wait(p);check('drops shows only drops',(await p.$$('.da-list .da-row')).length===1&&/drop/.test(await tx(p,'.da-list')));
-  await p.click('[data-dakind="pre"]');await wait(p);check('pre-orders shows when shops must order EB-07 by, and nothing else',(await p.$$('.da-list .da-row')).length===1&&/EB-07 store orders due/.test(await tx(p,'.da-list')));
-  check('every date opens its own page in a new tab',await p.evaluate(()=>COMING.DATES.every(x=>/^https:\/\/(en\.onepiece-cardgame\.com|collectaconusa\.com|www\.southernhobby\.com)\//.test(x.u)))&&await p.evaluate(()=>/target="_blank"/.test(SCREENS.dates({m:'2027-01'}))));
-  await p.goBack();await wait(p,200);check('back closes only the dates',(await pops(p))===''&&!!(await p.$('#home-calendar')));
-  await p.click('#home-calendar .da-row:last-of-type');await wait(p);check('tapping a date on home opens its month',/january 2027/.test(await tx(p,'.da-mh')));await p.click('.pop-head [data-close]');await wait(p,200);
-  check('the weekday lines up: january 29, 2027 is a friday',await p.evaluate(()=>{nav.pop('dates',{m:'2027-01'});const g=[...document.querySelectorAll('.da-g>*')];const i=g.indexOf(document.querySelector('[data-daday="2027-01-29"]'));nav.close();return i%7===5}));await wait(p,200);
+  check('next month shows january with its dates',/january 2027/.test(await tx(p,'.da-mh'))&&/East Blue/.test(await p.$$eval('.da-list',a=>a.map(x=>x.textContent).join())));
+  await p.click('[data-daday="2027-01-29"]');await wait(p);const two=await rows();await p.reload();await wait(p,350);
+  check('tapping a day shows only that day, and refresh keeps it',two===2&&(await rows())===2);
+  await p.click('[data-daday="2027-01-29"]');await wait(p);check('tapping the day again shows the whole month',(await rows())===8);
+  await p.click('[data-dakind="event"]');await p.click('[data-dakind="sign"]');await wait(p);
+  check('unchecking events and sign ups leaves the sets, products and store orders',(await rows())===3&&!/release event|tournament/.test(await tx(p,'.da-list')));
+  await p.click('[data-dakind="sign"]');await wait(p);check('checking sign ups again brings them back, with events still off',(await rows())===6&&/nike tournament/.test(await tx(p,'.da-list')));
+  await p.reload();await wait(p,350);check('refresh remembers what you checked',(await rows())===6&&(await p.$$('.da-k[aria-checked="false"]')).length===1);
+  await p.goBack();await wait(p,200);check('back goes home, and home leaves out the kind you unchecked',(await scr())==='home'&&(await p.$$('#home-calendar .da-row')).length===4&&!/release event.*event ·/.test(await tx(p,'#home-calendar'))&&!/ST-37/.test(await tx(p,'#home-calendar')));
+  check('what you checked is yours: another theme keeps it',await p.evaluate(()=>{const t=store.get().themes,keep=JSON.stringify(t);store.get().themes={cur:'x',mine:[{...THEME.READY[1],id:'x',ready:false}]};const ok=!DATES.on_('event')&&DATES.on_('set');store.get().themes=JSON.parse(keep);return ok}));
+  await p.click('.da-all');await wait(p);await p.click('[data-daview="all"]');await wait(p);
+  check('everything lists every month in order, without the calendar',!(await p.$('.da-cal'))&&await p.evaluate(()=>{const n=DATES.list().length;return n>10&&document.querySelectorAll('.da-list .da-row').length===n})&&/january 2027/.test(await tx(p,'.da-mo')));
+  await p.reload();await wait(p,350);check('refresh stays on everything',!(await p.$('.da-cal')));
+  for(const k of ['set','prod','sign','pre'])await p.click(`[data-dakind="${k}"]`);await wait(p);
+  check('with nothing checked it says so and the checkboxes stay',/nothing is checked/.test(await tx(p,'.da-page'))&&(await p.$$('.da-k')).length===5);
+  await p.goBack();await wait(p,200);check('home says so too, instead of an empty box',/nothing is checked/.test(await tx(p,'#home-calendar')));
+  await p.click('.da-all');await wait(p);for(const k of ['set','prod','sign','pre','event'])await p.click(`[data-dakind="${k}"]`);await p.click('[data-daview="month"]');await wait(p);
+  check('checking all again saves nothing extra',await p.evaluate(()=>!Object.keys(store.get().dateKinds).length));
+  check('every date opens its own page in a new tab',await p.evaluate(()=>COMING.DATES.every(x=>/^https:\/\/(en\.onepiece-cardgame\.com|collectaconusa\.com|www\.southernhobby\.com|www\.asmodee\.co\.uk|spiedagames\.com)\//.test(x.u)))&&await p.evaluate(()=>/target="_blank"/.test(SCREENS.dates({m:'2027-01'}))));
+  await p.goBack();await wait(p,200);check('back leaves the calendar and lands on home',(await scr())==='home'&&!!(await p.$('#home-calendar')));
+  await p.click('#home-calendar .da-row:last-of-type');await wait(p);check('tapping a date on home opens its month',/january 2027/.test(await tx(p,'.da-mh')));await p.click('.top-nav [data-go="home"]');await wait(p,200);check('the home button goes home',(await scr())==='home');
+  check('the weekday lines up: january 29, 2027 is a friday',await p.evaluate(()=>{nav.go('dates',{m:'2027-01'});const g=[...document.querySelectorAll('.da-g>*')];const i=g.indexOf(document.querySelector('[data-daday="2027-01-29"]'));nav.back();return i%7===5}));await wait(p,200);
   await p.click('#namepill');await wait(p);if(!(await p.$('[data-exflip]')))await p.click('[data-thopen="extras"]');await p.click('[data-exflip="gallery"]');await wait(p);await p.click('[data-exflip="calendar"]');await wait(p);await p.goBack();await wait(p);
   check('switching both off again brings back the simple home',!(await p.$('.home-part')));
   await p.evaluate(()=>{THEME.edit({gallery:true,calendar:true});nav.redraw()});
   // looks
   const bad=await p.evaluate(()=>{const out=[],keep=JSON.stringify(store.get().themes);for(const wd of ['casual','formal'])for(const t of THEME.READY){store.get().themes={cur:'x',mine:[{...t,id:'x',ready:false,word:wd,gallery:true,calendar:true}]};THEME.apply();
-    for(const s of [{name:'home'},{name:'home',pops:[{name:'dates',params:{m:'2027-01'}}]},{name:'account',params:{open:'extras'}}]){nav.show({params:{},pops:[],...s});out.push(...READABLE().filter(x=>!/up-/.test(x)).map(x=>t.name+' '+x));if(document.documentElement.scrollWidth>innerWidth)out.push('wide '+t.name)}}
+    for(const s of [{name:'home'},{name:'dates',params:{m:'2027-01'}},{name:'dates',params:{v:'all'}},{name:'account',params:{open:'extras'}}]){nav.show({params:{},pops:[],...s});out.push(...READABLE().filter(x=>!/up-/.test(x)).map(x=>t.name+' '+x));if(document.documentElement.scrollWidth>innerWidth)out.push('wide '+t.name)}}
     store.get().themes=JSON.parse(keep);THEME.apply();nav.redraw();return out});
   check('every word is easy to read in all six themes and nothing spills off the side',!bad.length,[...new Set(bad)].slice(0,6).join(' | '));
   // time passing
   await at(p,'2027-01-29');check('the day a set comes out, its cards leave the row and home says so kindly',/no new cards shown yet/.test(await tx(p,'#home-gallery')));
   await at(p,'2027-02-05');check('dates that have passed are gone',!/EB-06/.test(await tx(p,'#home-calendar')));
-  await p.evaluate(()=>nav.pop('dates',{k:'pre'}));await wait(p);check('once the last pre-order date has passed, pre-orders says plainly that none are announced',/no pre-order dates announced yet/.test(await tx(p,'.da-list')));await p.goBack();await wait(p,200);
+  check('once the last store order day has passed, that kind counts 0',await p.evaluate(()=>{nav.go('dates',{});return document.querySelector('[data-dakind="pre"] small').textContent==='0'}));await p.goBack();await wait(p,200);
   await at(p,'2028-01-01');check('with nothing left, the dates say so instead of breaking',/nothing on the calendar yet/.test(await tx(p,'#home-calendar'))&&await p.evaluate(()=>SCREENS.dates({}).includes('da-g')));
 };
