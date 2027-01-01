@@ -1,0 +1,34 @@
+// The example page in the theme editor: tap a part to change it, drag and resize pictures right on it (Z, 2027-01-01). Test version, phone size.
+module.exports=async({open,check})=>{
+  const p=await open({test:1}),w=n=>p.waitForTimeout(n||150),ev=(f,a)=>p.evaluate(f,a),cur=()=>ev(()=>THEME.cur()),css=k=>ev(k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim(),k);
+  await ev(()=>nav.go('themes'));await w();
+  check('the editor opens with an example of home, drawn with the theme, and a deck and a pop-up one tap away',(await p.$$eval('[data-expage]',a=>a.map(x=>x.textContent).join()))==='home,a deck,a pop-up'&&!!(await p.$('#th-ex .ex-big')));
+  const parts={home:'title on home',accent:'accent color',box:'boxes on the page'};let ok=true;for(const k in parts){await p.click(`#th-ex [data-tb="${k}"]`);await w(500);ok=ok&&(await p.textContent('.th-bench b'))===parts[k]&&!!(await p.$(`.tb-on[data-tb="${k}"]`))}
+  check('tapping the title, the search button or a box opens its own settings right under the example, and marks the part',ok);
+  check('the example stays in view above the settings',await ev(()=>{const a=document.querySelector('.th-live .th-samp').getBoundingClientRect(),b=document.querySelector('.th-bench').getBoundingClientRect();return a.top>=60&&a.bottom<innerHeight*.6&&b.top>=a.bottom-1&&b.top<innerHeight-200}));
+  await p.click('#th-ex [data-tb="accent"]');await w(500);const c0=await p.$eval('#th-ex .ex-big',x=>getComputedStyle(x).backgroundColor);await p.click('.th-bench [data-thacc="#5fbf7a"]');await w();
+  check('a color picked there shows on the example right away, and the settings stay open',c0!==await p.$eval('#th-ex .ex-big',x=>getComputedStyle(x).backgroundColor)&&!!(await p.$('.th-bench [data-thacc]')));
+  await p.reload();await w(300);check('refresh keeps the part you were on',!!(await p.$('.th-bench [data-thacc]')));
+  await p.click('#th-ex [data-tb="home"]');await w(300);await p.click('.th-bench [data-thset="title"][data-v="own"]');await p.fill('#th-title','hi nakama');check('a title you type shows on the example as you type',(await p.textContent('.ex-title'))==='hi nakama');
+  await p.click('.th-bench [data-thopen]');await w();check('"done" closes the settings',!(await p.$('.th-bench')));
+  await p.click('[data-expage="deck"]');await w();await p.click('[data-tb="hl"]',{position:{x:20,y:20}});await w(400);check('on the deck, tapping the cards opens the highlight colors, and the cards wear them',(await p.textContent('.th-bench b'))==='highlight colors'&&(await p.getAttribute('.ex-cards .ph','style')).includes((await cur()).hl[0]));
+  // the background picture
+  const file=async(a,b)=>({name:'a.png',mimeType:'image/png',buffer:Buffer.from(await ev(([a,b])=>{const c=document.createElement('canvas');c.width=800;c.height=800;const x=c.getContext('2d');x.fillStyle=a;x.fillRect(0,0,800,800);x.fillStyle=b;x.fillRect(200,200,300,300);return c.toDataURL('image/png').split(',')[1]},[a,b]),'base64')});
+  await p.click('[data-expage="home"]');await w();await p.click('#th-ex',{position:{x:12,y:290}});await w(500);const bench=await p.textContent('.th-bench b');await p.setInputFiles('#th-file',await file('#7fb4e0','#ffe9a8'));await w(700);
+  check('tapping the background opens its settings, and a picture you pick fills the example',bench==='background photo'&&!!(await p.$('#th-ex.bg')));
+  const b=await (await p.$('#th-ex')).boundingBox(),drag=async(x,y,dx,dy)=>{await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x+dx,y+dy,{steps:5});await p.mouse.up();await w()};
+  await drag(b.x+60,b.y+b.height-60,-50,-10);const t1=await cur();check('dragging the picture on the example moves it, and opens nothing else',t1.px>60&&(await p.textContent('.th-bench b'))==='background photo'&&(await css('--pos')).startsWith(t1.px+'%'),t1.px);
+  const s=await (await p.$('#th-ex .ex-big')).boundingBox();await drag(s.x+40,s.y+20,40,0);check('a drag that starts on a button moves the picture too, and isn\'t taken for a tap',(await cur()).px<t1.px&&(await p.textContent('.th-bench b'))==='background photo');
+  const g=await (await p.$('#th-ex .lk-grip')).boundingBox();await drag(g.x+11,g.y+11,60,40);check('pulling the corner makes the background picture bigger',(await cur()).zoom>1.4&&(await css('--zoom'))===String((await cur()).zoom));
+  // the pop-up picture
+  await p.click('[data-expage="pop"]');await w();await p.click('.pop-look',{position:{x:60,y:12}});await w(500);check('tapping the pop-up opens the pop-up look',(await p.textContent('.th-bench b'))==='pop-up look');
+  await p.click('[data-thset="look"][data-v="photo"]');await w(200);await p.setInputFiles('#th-popfile',await file('#a33','#fff'));await w(700);await p.click('[data-thset="popfit"][data-v="small"]');await w(200);await p.click('[data-lkspot="100,100"]');await w(300);
+  const on=()=>ev(()=>{const a=document.getElementById('lk-box').getBoundingClientRect(),o=document.querySelector('.pop-look').getBoundingClientRect();return {w:Math.round(a.width/o.width*100),r:Math.round(o.right-a.right),b:Math.round(o.bottom-a.bottom)}});const f0=await on();
+  check('a smaller picture gets a thin frame exactly where it sits',f0.w===40&&Math.abs(f0.r)<2&&Math.abs(f0.b)<2,JSON.stringify(f0));
+  const q=await (await p.$('#lk-box .lk-grip')).boundingBox();await drag(q.x+11,q.y+11,-50,-50);const f1=await on();check('pulling its corner resizes it and leaves the other corner where it was',f1.w>52&&f1.w===(await cur()).psize&&Math.abs(f1.r)<2&&Math.abs(f1.b)<2,JSON.stringify(f1));
+  await p.click('#th-save .btn.accent');await w(300);check('"save" keeps it all',await ev(()=>{const t=THEME.saved();return !THEME.dirty()&&t.zoom>1.4&&t.psize>52&&t.title.v==='hi nakama'&&!!THEME.popPhoto(t)&&!!THEME.photo(t)}));
+  check('the list of settings still works for anyone who would rather use it',await (async()=>{if(await p.$('.th-bench'))await p.click('.th-bench .th-undo');await w();await p.click('.th-h[data-thopen="word"]');await w();return !!(await p.$('.th-row .th-in [data-thset="word"]'))&&!(await p.$('.th-bench'))})());
+  const hard=await ev(()=>{const o=[],keep=JSON.parse(JSON.stringify(THEME.saved()));for(const t of [...THEME.READY,keep])for(const word of ['casual','formal']){Object.assign(THEME.saved(),{...t,id:keep.id,ready:false,word});THEME.apply();
+      for(const ex of ['home','deck','pop'])for(const open of ['','look','accent','photo']){nav.show({name:'themes',params:{ex,open,bench:1},pops:[]});o.push(...READABLE().map(x=>t.name+' '+ex+' '+x));if(document.documentElement.scrollWidth>innerWidth)o.push('spills '+ex+word)}}Object.assign(THEME.saved(),keep);THEME.apply();return [...new Set(o)].slice(0,5).join(' | ')});
+  check('every word on the examples is easy to read in every ready-made theme and with your own picture, and nothing spills',hard==='',hard);
+};

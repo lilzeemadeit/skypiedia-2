@@ -7,7 +7,9 @@ const ACCENTS=['#e296dc','#e8607a','#f0904a','#f2c14e','#5fbf7a','#3cc8b4','#5b9
 SCREENS.themes=p=>{
   const t=THEME.cur(),open=p.open,msg=p.msg?`<p class="th-tip" id="th-msg" role="status">${esc(W(p.msg,THEME.MAX))}</p>`:'';
   const seg=(k,v,opts)=>`<div class="qs-seg th-seg">${opts.map(([id,w])=>`<button class="${v===id?'on':''}" data-thset="${k}" data-v="${id}" aria-pressed="${v===id}">${esc(W(w))}</button>`).join('')}</div>`;
-  const row=(k,label,val,inner)=>`<div class="th-row"><button class="th-h" data-thopen="${k}" aria-expanded="${open===k}"><span>${esc(W(label))}</span><span class="sub"><span class="th-val">${val}</span> <i class="lib-chev${open===k?' on':''}">›</i></span></button>${open===k?`<div class="th-in">${p.msg?msg:''}${inner()}</div>`:''}</div>`;
+  /* settings opened from the example sit right under it, otherwise under their own line */
+  let bench='';const row=(k,label,val,inner)=>{if(open===k&&p.bench){bench=`<div class="th-in th-bench"><div class="sv-top"><b>${esc(W(label))}</b><button class="th-undo" data-thopen="${k}">${esc(W('done'))}</button></div>${p.msg?msg:''}${inner()}</div>`;return line(k,label,val,()=>'',0)}return line(k,label,val,inner,1)};
+  const line=(k,label,val,inner,own)=>`<div class="th-row"><button class="th-h" data-thopen="${k}" aria-expanded="${open===k}"><span>${esc(W(label))}</span><span class="sub"><span class="th-val">${val}</span> <i class="lib-chev${open===k?' on':''}">›</i></span></button>${open===k&&own?`<div class="th-in">${p.msg?msg:''}${inner()}</div>`:''}</div>`;
   const dot=c=>`<i class="th-dot" style="background:${c}"></i>`;
   const tile=x=>{const v=THEME.colors(x).vars,ph=THEME.photo(x);return `<button class="th-tile${x.id===t.id?' on':''}" data-thuse="${x.id}"${x.id===PUB.def()?` data-badge="${esc(W('thDefault'))}"`:''} aria-pressed="${x.id===t.id}"><span class="th-pic" style="background:${ph?`url(${ph}) ${x.px??50}% ${x.py??50}%/cover`:v['--bg']}"><i style="background:${v['--accent']}"></i><i style="background:${v['--dark']}"></i></span><span>${esc(THEME.name(x))}</span></button>`};
   const home={app:'thApp',hi:'thHi',none:'thNone',own:'thOwnT'},tools=k=>`<div class="cp-two"><button class="btn dark" data-pop="colorpick" data-params='{"for":"${k}"}'>${esc(W('thAny'))}</button><button class="btn dark" data-pop="dropper" data-params='{"for":"${k}"}'>${ICON.dropper}${esc(W('cpFrom'))}</button></div>`;
@@ -21,14 +23,7 @@ SCREENS.themes=p=>{
   const hl=()=>{const f=THEME.hlFix(t);return `<span class="sub">${esc(W('thHlTap'))}</span><div class="th-cols">${t.hl.map((c,i)=>`<button class="th-col" style="background:${c}" data-pop="colorpick" data-params='{"for":"hl${i}"}' data-thhl="${i}" aria-label="${esc(W('hlColor',i+1))}"></button>`).join('')}</div>
     ${f?`<p class="th-tip" id="th-fix">${esc(W('thHlSame'))} ${dot(t.hl[f.a])}${dot(t.hl[f.b])} ${f.to?`${dot(f.to)}<button data-thhlfix="${f.b}" data-v="${f.to}">${esc(W('thUse'))}</button>`:''}</p>`:''}
     ${t.hl.join()===HLSET.join()?'':`<p class="th-tip"><button data-thhlback>${esc(W('thHlBack'))}</button></p>`}`};
-  return `<div class="page">${topBar(W('thTitle'))}
-  <div class="th-label">${esc(W('thAll'))}</div>
-  <div class="th-strip" id="th-pub">${THEME.pub().map(tile).join('')}</div>
-  <div class="th-label">${esc(W('thYours',THEME.mine().length,THEME.MAX))}</div>
-  <div class="th-strip" id="th-mine">${THEME.mine().map(tile).join('')}<button class="th-tile" data-thnew><span class="th-pic dark">+</span><span>${esc(W('thMake'))}</span></button></div>
-  <div class="card dark th-edit"><h2>${esc(W('thEdit',THEME.name(t)))}</h2>
-    ${p.msg&&!open?msg:''}
-    ${THEME.locked(t)?'':row('name','thName',esc(t.name),()=>`<input class="lib-input" id="th-name" maxlength="30" value="${esc(t.name)}" aria-label="${esc(W('thName'))}">`)}
+  const list=`${THEME.locked(t)?'':row('name','thName',esc(t.name),()=>`<input class="lib-input" id="th-name" maxlength="30" value="${esc(t.name)}" aria-label="${esc(W('thName'))}">`)}
     ${row('photo','thPhoto',esc(W(t.photo?'thChange':'thAdd')),photo)}
     ${row('home','thHome',esc((t.title.k==='own'&&t.title.v)||W(home[t.title.k])),()=>seg('title',t.title.k,Object.entries(home))+(t.title.k==='own'?`<input class="lib-input" id="th-title" maxlength="30" value="${esc(t.title.v||'')}" placeholder="${esc(W('thOwnPh'))}" aria-label="${esc(W('thHome'))}">`:''))}
     ${row('accent','thAccent',`${dot(t.accent)}${esc(W(COLOR.word(t.accent)))}`,accent)}
@@ -36,13 +31,21 @@ SCREENS.themes=p=>{
     ${row('look','thLook',LOOK.says(t),()=>LOOK.draw(t,tools,seg))}
     ${row('box','thBox',LOOK.boxSays(t),()=>LOOK.box(t,tools))}
     ${row('word','thWord',esc(W(t.word==='formal'?'wdFormal':'wdCasual')),()=>seg('word',t.word,[['casual','wdCasual'],['formal','wdFormal']]))}
-    ${plugged(THEME_ROWS).map(x=>row(x.k,x.label,x.val(t),()=>x.draw(t,p))).join('')}
+    ${plugged(THEME_ROWS).map(x=>row(x.k,x.label,x.val(t),()=>x.draw(t,p))).join('')}`;
+  return `<div class="page">${topBar(W('thTitle'))}
+  <div class="th-label">${esc(W('thAll'))}</div>
+  <div class="th-strip" id="th-pub">${THEME.pub().map(tile).join('')}</div>
+  <div class="th-label">${esc(W('thYours',THEME.mine().length,THEME.MAX))}</div>
+  <div class="th-strip" id="th-mine">${THEME.mine().map(tile).join('')}<button class="th-tile" data-thnew><span class="th-pic dark">+</span><span>${esc(W('thMake'))}</span></button></div>
+  <div class="card dark th-edit"><h2>${esc(W('thEdit',THEME.name(t)))}</h2>
+    ${p.msg&&!open?msg:''}
+    <div class="th-build">${LIVE.draw(p,t)}<div class="th-rows">${bench}${list}</div></div>
     ${t.pub?'':p.del&&!t.ready?`<div class="th-foot"><span>${esc(W('thDelAsk',t.name))}</span><button class="ls-danger" data-thdelyes>${esc(W('thDelYes'))}</button><button data-thdel="">${esc(W('thDelNo'))}</button></div>`
       :t.ready?'':`<div class="th-foot"><button data-thnew="copy">${esc(W('thCopy'))}</button><button class="ls-danger" data-thdel="1">${esc(W('thDel'))}</button></div>`}
     <p class="sub th-note">${esc(W(THEME.locked(t)?'thReady':t.pub?'thPubNote':'thOwn'))} ${t.net&&!THEME.locked(t)?`<span id="pu-state" role="status">${PUB.words()}</span>`:''}</p></div>
   <div id="th-save" class="th-save"></div></div>`;
 };
-SCREENS.themes.ready=()=>SAVEBAR.show();
+SCREENS.themes.ready=()=>{SAVEBAR.show();LIVE.frame()};
 (()=>{
   const here=()=>{const s=nav.cur();return s.name==='themes'&&!(s.pops||[]).length?s.params||{}:null};
   const full=()=>PUB.waiting(THEME.cur())?'thWait':THEME.mine().length>=THEME.MAX?'thFull':'thNoRoom';
@@ -54,7 +57,7 @@ SCREENS.themes.ready=()=>SAVEBAR.show();
     const d=b.dataset,t=THEME.cur();e.preventDefault();
     if(d.thuse){if(d.thuse===THEME.saved().id)return;if(THEME.dirty())return ask({use:d.thuse});SAVEBAR.st={};THEME.use(d.thuse);return nav.update({msg:'',del:'',open:p.open==='name'?'':p.open})}
     if('thnew' in d){if(d.thnew!=='copy'&&THEME.dirty())return ask({new:1});SAVEBAR.st={};const c=THEME.copy(t,d.thnew==='copy'?t.name+' 2':W('thMine',THEME.mine().length+1));return nav.update(c?{open:'name',msg:'',del:''}:{open:'',msg:full(),del:''})}
-    if(d.thopen)return nav.update({open:p.open===d.thopen?'':d.thopen,msg:'',del:''});
+    if(d.thopen)return nav.update({open:p.open===d.thopen?'':d.thopen,bench:0,ex:'',msg:'',del:''});
     if(d.thset)return set(d.thset==='title'?{title:{...t.title,k:d.v}}:{[d.thset]:d.v});
     if('thtint' in d)return set({tint:d.thtint});
     if('thbox' in d)return set({box:d.thbox?{c:d.thbox,k:(t.box||{}).k??50}:null});
@@ -72,7 +75,7 @@ SCREENS.themes.ready=()=>SAVEBAR.show();
     /* names update in place: redrawing here would swallow the tap that takes you out of the box */
     const show=(sel,v)=>{const el=document.querySelector(sel);if(el)el.textContent=v};
     if(x.id==='th-name'){const n=x.value.trim();if(!n)return;THEME.try({name:n});show('.th-edit h2',W('thEdit',n));show('.th-tile.on>span:last-child',n);show('[data-thopen="name"] .th-val',n)}
-    else if(x.id==='th-title'){THEME.try({title:{k:'own',v:x.value}});show('[data-thopen="home"] .th-val',x.value||W('thOwnT'))}
+    else if(x.id==='th-title'){THEME.try({title:{k:'own',v:x.value}});show('.th-h[data-thopen="home"] .th-val',x.value||W('thOwnT'));show('.ex-title',x.value||W('exNoTitle'))}
     else if(x.id==='th-zoom')THEME.try({zoom:x.value/100});
     else if(x.id==='th-dim')THEME.try({dim:+x.value});
     else if(x.dataset.thsl)LOOK.slide(x.dataset.thsl,+x.value)});

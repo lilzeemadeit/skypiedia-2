@@ -413,3 +413,13 @@ Changed on purpose: "keep a copy on this device?" is gone, and decks made before
 | Decks made while logged out are offered at sign-in; left out, they come back when you log out | 2027-01-01 | ✓ both |
 | The test version's practice account lives on the device; nothing goes online, the real decks stay exactly as they were | 2027-01-01 | ✓ |
 
+
+## The hands-on theme editor (Z, 2027-01-01, test version)
+
+Checks: `tests/pieces/builder.cjs`. The little sample pop-up in "pop-up look" became the "a pop-up" example, so the older sample checks now look there.
+
+| What | When | Result |
+|---|---|---|
+| Example home, deck and pop-up: tapping a part opens its settings under it, and changes show on it right away | 2027-01-01 | ✓ |
+| Dragging the background or pop-up picture on the example moves it; pulling a corner resizes it; a drag is never taken for a tap | 2027-01-01 | ✓ |
+| Same save / save as new copy; the list of settings still works on its own; readable in every theme | 2027-01-01 | ✓ |

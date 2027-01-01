@@ -40,7 +40,7 @@ const THEME={
   dirty(){const d=THEME.draft(),t=THEME.saved();return !!d&&d.id===t.id&&JSON.stringify(THEME._bare(d))!==JSON.stringify(t)},
   _bare(d){const {draft,np,nppop,...t}=d;return JSON.parse(JSON.stringify(t))},
   try(patch){const t=THEME.saved();let d=THEME.draft();if(!d||d.id!==t.id){THEME.undo();d=THEME._d={...JSON.parse(JSON.stringify(t)),draft:true}}
-    Object.assign(d,patch);try{localStorage.setItem(CONFIG.keys.draft,JSON.stringify(d))}catch(e){}THEME.apply();SAVEBAR.show();return d},
+    Object.assign(d,patch);try{localStorage.setItem(CONFIG.keys.draft,JSON.stringify(d))}catch(e){}THEME.apply();SAVEBAR.show();LIVE.frame();return d},
   tryPic(k,v,data){THEME.try({['np'+k]:v});THEME._dp[k]={v,data};PHOTO.keep('draft'+k,data)},
   undo(){THEME._d=null;THEME._dp={};localStorage.removeItem(CONFIG.keys.draft);THEME._drop('draft')},
   /* keep the changes on the theme itself. '' = saved, or the word for why not */
