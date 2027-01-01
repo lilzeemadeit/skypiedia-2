@@ -4,6 +4,8 @@ Run every check after each change: `sh tests/run-all.sh` (build, plain checks, e
 The checks themselves live in `tests/checks.mjs` and `tests/browser.cjs`; this file is the human-readable record.
 
 ## Latest full run
+2027-01-01 (banish, rush, blocker… also find cards that give it; test version only, NOT live): ALL CHECKS PASS — 155/155 plain checks, 1,051/1,051 engine-vs-v1, safety, 1,338/1,338 browser (669 phone + 669 desktop), 465/465 piece checks.
+
 2027-01-01 (searches that skipped cards, cost buttons back in full search; test version only, NOT live): ALL CHECKS PASS — 152/152 plain checks, 1,051/1,051 engine-vs-v1, safety, 1,338/1,338 browser (669 phone + 669 desktop), 403/403 piece checks.
 
 2027-01-01 (promo arts priced by picture; test version only, NOT live): ALL CHECKS PASS — 146/146 plain checks, 1,051/1,051 engine-vs-v1, safety, 1,338/1,338 browser (669 phone + 669 desktop), 389/389 piece checks.
@@ -455,6 +457,7 @@ Changed on purpose: cost in full search is the 0 to 10 buttons again, as on the 
 | Cards that give themselves blocker, rush or banish are found however it's worded (8 cards were skipped, like EB03-018 Tashigi) | 2027-01-01 | ✓ |
 | A word few names have ("trash", "sanji") also finds the cards that say it, names first; suggestion numbers include them | 2027-01-01 | ✓ |
 | "cannot attack", "060", "op05-0", and "leader" while adding to a deck find their cards | 2027-01-01 | ✓ |
+| Rush, blocker, banish, double attack and unblockable also find cards that give it to another card (O-Nami, Gaimon, Izo for banish), but not cards that only name it ("cannot activate blocker"); "not" leaves out only cards that have it. The older "rush or blocker" checks follow this on purpose | 2027-01-01 | ✓ both |
 | Cost 0 to 10: one tap each, as many as you like, in quick and full search | 2027-01-01 | ✓ both |
 
 ## Sorting, and going live (Z, 2027-01-01)

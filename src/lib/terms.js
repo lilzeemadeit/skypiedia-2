@@ -16,7 +16,7 @@ const TERMS={
   byVer(ts){return (ts||[]).some(t=>TERMS.VER[t.k])},
   /* the printings of a card that fit; all of them when no tag is about the printing */
   vers(ts,c){return TERMS.byVer(ts)?c.ver.filter(v=>TERMS.pass(ts,c,v)):c.ver},
-  test(t,c,v){
+  test(t,c,v,not){
     switch(t.k){
       case 'color':return c.col.includes(t.v);
       case 'num':{const lead=c.cat==='Leader',n=t.f==='life'?(lead?c.cost:null):t.f==='cost'&&lead?null:c[t.f];return t.f==='counter'&&!t.v?!n:n!=null&&(t.m==='bt'?n>=t.v&&n<=t.v2:t.m==='le'?n<=t.v:t.m==='ge'?n>=t.v:n===t.v)}
@@ -30,7 +30,7 @@ const TERMS={
       case 'mine':return CTAGS.of(c.id).includes(t.v);
       case 'any':return TERMS.words(t.v,c)||!!t.tx&&TERMS.inText(t.v,c);
       /* what the shared search bar makes from typing (brain.js) */
-      case 'id':case 'idset':case 'idpart':case 'wide':case 'word':case 'inname':case 'said':return SB.b.test(t,c);
+      case 'id':case 'idset':case 'idpart':case 'wide':case 'has':case 'word':case 'inname':case 'said':return SB.b.test(t,c,not);
       default:return E.termTest(t.k==='name'?{k:'nameinc',v:t.v}:t,c);
     }
   },
@@ -38,7 +38,7 @@ const TERMS={
   words(q,c){const nq=E.norm(q);return !!nq&&(c.n.includes(nq)||c.an.some(a=>a.includes(nq))||c.id.toLowerCase().includes(q.trim().toLowerCase())||nq.length>2&&c.types.some(x=>E.norm(x).includes(nq)))},
   inText(q,c){const pq=E.pn(q).trim();return pq.length>2&&(c.pe+c.pt).includes(' '+pq)},
   groups(ts){const g=[];(ts||[]).forEach((t,i)=>{if(i&&t.op==='or')g[g.length-1].ts.push(t);else g.push({not:t.op==='not',ts:[t]})});return g},
-  pass(ts,c,v){if(!v&&TERMS.byVer(ts))return c.ver.some(x=>TERMS.pass(ts,c,x));return TERMS.groups(ts).every(g=>g.not!==g.ts.some(t=>TERMS.test(t,c,v)))},
+  pass(ts,c,v){if(!v&&TERMS.byVer(ts))return c.ver.some(x=>TERMS.pass(ts,c,x));return TERMS.groups(ts).every(g=>g.not!==g.ts.some(t=>TERMS.test(t,c,v,g.not)))},
   /* is this tag left out? (it, or the first of the "or" row it's in, says not) */
   isNot(ts,i){while(i>0&&ts[i].op==='or')i--;return ts[i].op==='not'},
   /* take one tag off; if an "or" follows it, that one takes over its little word so the rest still reads the same */
