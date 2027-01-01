@@ -24,7 +24,7 @@ const FROM={
     return `<div class="qs-from"><button class="dk-link" data-qssrc="">‹ ${esc(W(kind==='decks'?'allDecksBack':'allListsBack'))}</button><b>${esc(s.name)}</b></div>
       ${d?`<div class="dk-legal dk-done">${esc(W('importAdded',d.n))}${d.left?' '+esc(W('didntFit',d.left)):''}${this.canUndo(t)?` <button class="lb-clear" data-qsundo>${esc(W('undo'))}</button>`:''}</div>`
         :total?`<button class="btn accent" data-qsall="${esc(s.id)}">${esc(W('addAllN',total))}</button>`:''}
-      ${no?`<p class="sub">${esc(W('cantHold',no))}</p>`:''}
+      ${no?`<p class="sub">${esc(W('leftOut',no))}</p>`:''}
       <div class="qs-res" id="qs-res">${fit.map(([c,k,n])=>`<div class="qs-row"><button class="ph qs-pic" data-qscard="${esc(c.id)}" data-qsfrom="${esc(k)}" aria-label="${esc(c.name)}">${picImg(k)}</button><div class="lib-mid"><b>${esc(c.name)}</b><span class="sub">${esc(`${c.id} · ×${n} ${W('there')}`)}</span></div>${QS.step(t,c.id,k)}</div>`).join('')}</div>`},
   paste(p,t){
     if(p.done)return `${IMPORT.done(p.done)}<div class="lib-foot"><button class="btn dark" data-qspaste="more">${esc(W('pasteMore'))}</button></div>`;

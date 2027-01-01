@@ -25,7 +25,7 @@ const LB={
   isPkg(l){return (l.tags||[]).some(id=>/^(L|C):/.test(id))},
   /* search: the name, a tag, or a card inside; gives back why it matched ('' = the name itself) */
   why(x,q){if(!q)return '';if(E.norm(x.name).includes(q))return '';
-    if(x.type==='deck'&&E.norm(E.BY[x.leader].name).includes(q))return W('whyLeader',E.BY[x.leader].name);
+    if(x.type==='deck'&&E.norm(E.BY[x.leader].name).includes(q))return W('foundLeader',E.BY[x.leader].name);
     const t=(x.tags||[]).map(id=>LIB.tag(id)).find(t=>t&&E.norm(t.name).includes(q));if(t)return W('whyTag',t.name);
     const c=Object.keys(x.cards).map(k=>E.BY[E.baseOf(k)]).find(c=>c&&E.norm(c.name).includes(q));return c?W('whyHas',c.name):null},
   sorter(s){return {old:(a,b)=>(a.ts||0)-(b.ts||0),az:(a,b)=>a.name.localeCompare(b.name),za:(a,b)=>b.name.localeCompare(a.name)}[s]||((a,b)=>(b.ts||0)-(a.ts||0))},

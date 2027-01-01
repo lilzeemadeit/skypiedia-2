@@ -934,14 +934,14 @@ const results=[];const check=(name,ok,note)=>results.push({name,ok:!!ok,note});
     // the card window from a deck
     await p.click('.dk-grid .ls-tile:nth-child(2)');await p.waitForTimeout(400);
     const cw1=await p.evaluate(()=>nav.cur().pops.slice(-1)[0].params.id);
-    check(`Tapping a card opens the card window with "in this deck" and its count on ${nm}`,(await pops())==='card'&&/in this deck/.test(await t('.cw-indeck'))&&(await t('#cw-deckn'))===String(await p.evaluate(([id,c])=>LIB.byId(id).cards[c],[dkx.id,cw1])));
-    await p.click('.cw-indeck [data-cwdeck="-1"]');await p.waitForTimeout(150);
+    check(`Tapping a card opens the card window with "in this deck" and its count on ${nm}`,(await pops())==='card'&&/in this deck/.test(await t('.cw-here'))&&(await t('#cw-deckn'))===String(await p.evaluate(([id,c])=>LIB.byId(id).cards[c],[dkx.id,cw1])));
+    await p.click('.cw-here [data-cwdeck="-1"]');await p.waitForTimeout(150);
     check(`− in the card window takes one out of the deck, and the window stays open on ${nm}`,(await pops())==='card'&&await p.evaluate(([id,c])=>LIB.byId(id).cards[c]===3,[dkx.id,cw1])&&(await t('#cw-deckn'))==='3');
-    await p.click('.cw-indeck [data-cwdeck="1"]');await p.waitForTimeout(150);
+    await p.click('.cw-here [data-cwdeck="1"]');await p.waitForTimeout(150);
     check(`+ in the card window puts it back on ${nm}`,await p.evaluate(([id,c])=>LIB.byId(id).cards[c]===4,[dkx.id,cw1]));
     await p.click('.cw-nav.next');await p.waitForTimeout(200);
     const cw2=await p.evaluate(()=>nav.cur().pops.slice(-1)[0].params.id);
-    check(`› goes to the next card in this deck and keeps "in this deck" on ${nm}`,cw2===await p.evaluate(id=>E.deckCards(LIB.byId(id))[1].c.id,dkx.id)&&!!(await p.$('.cw-indeck')));
+    check(`› goes to the next card in this deck and keeps "in this deck" on ${nm}`,cw2===await p.evaluate(id=>E.deckCards(LIB.byId(id))[1].c.id,dkx.id)&&!!(await p.$('.cw-here')));
     await p.click('.pop-layer [data-close].round');await p.waitForTimeout(300);
     check(`Closing the card window lands back on the deck page, same tab on ${nm}`,(await scr())==='deck'&&(await pops())===''&&/cards/.test(await t('.dk-tab.on')));
     if(dkx.alt){const alt=dkx.alt.ver[1][0];

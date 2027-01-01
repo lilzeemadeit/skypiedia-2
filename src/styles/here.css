@@ -1,0 +1,9 @@
+/* add to the deck or list you're in: stays in view at the bottom of the card window (lib/here.js) */
+.cw-here{position:sticky;bottom:-28px;z-index:2;display:flex;flex-direction:column;gap:4px;margin:4px -18px -28px;padding:12px 18px max(10px,env(safe-area-inset-bottom));border-radius:20px 20px 0 0;background:var(--menu);color:var(--t);box-shadow:0 -4px 18px rgba(20,18,26,.28)}
+.cw-here-row{display:flex;align-items:center;gap:10px}
+.cw-here-row .round{width:44px;height:44px;flex:none;font-size:22px;font-weight:700;color:var(--t)}.cw-here-row .round:disabled{opacity:.4;cursor:default}
+.cw-here-row>b{min-width:22px;text-align:center;font-size:19px}
+.cw-here-row .btn{flex:1;min-width:0;height:48px;font-size:16px}
+.cw-here-sub{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-left:4px}
+.cw-others{background:none;padding:9px 4px;color:var(--t);font-size:14px;font-weight:600;white-space:nowrap}
+.zoom-acts-here{position:static;width:calc(100% - 32px);max-width:488px;margin:0 auto 20px;padding:10px 12px 6px;border-radius:20px;box-sizing:border-box;--t:var(--g-t);--i:var(--g-i);--sub:var(--g-s)}

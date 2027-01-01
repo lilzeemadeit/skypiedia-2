@@ -20,7 +20,7 @@ Object.assign(WORDS,{
   allDecksBack:['all decks','All decks'], allListsBack:['all lists','All lists'],
   addAllN:    [n=>`add all ${n} cards`,n=>`Add all ${n} cards`],
   didntFit:   [n=>`${plural(n,'card','cards')} didn't fit.`,n=>`${plural(n,'card','cards')} did not fit.`],
-  cantHold:   [n=>`${plural(n,'card','cards')} left out: this deck's leader can't hold them`,n=>`${plural(n,'card','cards')} left out: this leader can't hold them`],
+  leftOut:    [n=>`${plural(n,'card','cards')} left out: this deck's leader can't hold them`,n=>`${plural(n,'card','cards')} left out: this leader can't hold them`],
   there:      ['there','there'],
   undo:       ['undo','Undo'],
   secondLeader:[(n,id)=>`${n} (${id}): a deck has one leader`,(n,id)=>`${n} (${id}): a deck has one leader`],

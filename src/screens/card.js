@@ -32,9 +32,9 @@ SCREENS.card=p=>{
     ${S.html}
     ${st?`<div class="cw-warn st-${st.key}">${esc(st.tag)} · ${esc(st.why)}</div>`:''}
     ${c.text?`<div class="cw-text">${CTEXT.html(c.text,1)}</div>`:''}${c.trig?`<div class="cw-text">${CTEXT.html(c.trig,1)}</div>`:''}
-    ${inDeck(p,c,own?(E.tcgOwnVer(PRICES.P,c.id,own[0])||c.id+'~t'+own[0]):v)}
+    ${inDeck(p,c)}
     <div class="cw-indeck dark"><b>${esc(W('owYou'))}</b>${OWN.stepper(c.id)}</div>
-    ${addBtns(c,own?(E.tcgOwnVer(PRICES.P,c.id,own[0])||c.id+'~t'+own[0]):v,'cw-acts')}
+    ${HERE.acts(p,c,own?(E.tcgOwnVer(PRICES.P,c.id,own[0])||c.id+'~t'+own[0]):v,'cw-acts')}
   </div>`;
 };
 SCREENS.card.popup=true;
@@ -53,20 +53,16 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-ctagopen],
 document.addEventListener('input',e=>{if(e.target.id!=='cw-ctagq')return;const top=(nav.cur().pops||[]).slice(-1)[0];if(!top||top.name!=='card')return;
   nav.quiet({ctq:e.target.value});document.getElementById('cw-ctsugg').innerHTML=CTAGS.sugg(top.params.id,e.target.value)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='cw-ctagq'){e.preventDefault();const b=document.querySelector('#cw-ctsugg [data-ctagadd]');if(b)b.click()}});
-/* opened from a deck: "in this deck" with −/+ (adding keeps the art you're looking at), and its highlight:
+/* opened while you're in a deck: its highlight (adding to it is the bar at the bottom, lib/here.js):
    color dots from the theme (+ none) and a strength slider, off → strong. Changes this deck only. */
-const cwDeck=p=>{const d=p.deck&&LIB.byId(p.deck);return d&&d.type==='deck'?d:null};
+const cwDeck=p=>{const d=HERE.of(p);return d&&d.type==='deck'?d:null};
 const cwHl=(p,c)=>{const d=cwDeck(p);return d?HL.style(HL.of(d,c.id)):''};
 const hlBox=(d,c)=>{const h=HL.of(d,c.id);
   return `<div class="cw-hl dark"><div class="cw-hl-h"><b>${esc(W('highlight'))}</b>${h&&h.g?`<span class="sub">${esc(W('fromList',h.g))}</span>`:''}</div>
     <div class="cw-hl-dots">${HL.COLORS.map((x,i)=>`<button class="cw-hl-dot${h&&h.c===i?' on':''}" style="background:${x}" data-cwhl="${i}" aria-label="${esc(W('hlColor',i+1))}" aria-pressed="${!!(h&&h.c===i)}"></button>`).join('')}<button class="cw-hl-dot cw-hl-none${h?'':' on'}" data-cwhl="-1" aria-label="${esc(W('noHl'))}" aria-pressed="${!h}"></button></div>
     ${h?`<label class="cw-hl-s"><span class="sub">${esc(W('off'))}</span><input type="range" id="cw-hls" min="0" max="100" step="5" value="${h.s??70}" aria-label="${esc(W('hlStrength'))}" style="--hl:${HL.COLORS[h.c]}"><span class="sub">${esc(W('strong'))}</span></label>`:''}
     <p class="sub">${esc(W('hlThisDeck'))}</p></div>`};
-const inDeck=(p,c,art)=>{const d=cwDeck(p);if(!d)return '';if(c.cat==='Leader')return d.leader===c.id?hlBox(d,c):'';const n=d.cards[c.id]||0;
-  return `<div class="cw-indeck dark"><b>${esc(W('inThisDeck'))}</b><span class="lib-step"><button class="dark" data-cwdeck="-1" data-cwart="${esc(art)}" ${n?'':'disabled'} aria-label="${esc(W('oneLess'))}">−</button><b id="cw-deckn">${n}</b><button class="accent" data-cwdeck="1" data-cwart="${esc(art)}" ${LIB.room(d,c.id)?'':'disabled'} aria-label="${esc(W('oneMore'))}">+</button></span></div>${n?hlBox(d,c):''}`};
-document.addEventListener('click',e=>{const t=e.target.closest('[data-cwdeck]');if(!t)return;e.preventDefault();e.stopPropagation();
-  const top=(nav.cur().pops||[]).slice(-1)[0],d=top&&top.name==='card'&&LIB.byId(top.params.deck);if(!d)return;
-  LIB.step(d,top.params.id,t.dataset.cwart,+t.dataset.cwdeck);nav.redraw()},true);
+const inDeck=(p,c)=>{const d=cwDeck(p);return d&&(c.cat==='Leader'?d.leader===c.id:d.cards[c.id])?hlBox(d,c):''};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-cwhl]');if(!t)return;e.preventDefault();
   const top=(nav.cur().pops||[]).slice(-1)[0],d=top&&top.name==='card'&&cwDeck(top.params);if(!d)return;
   HL.set(d,top.params.id,+t.dataset.cwhl);d.ts=Date.now();store.save();nav.redraw()});
@@ -110,6 +106,6 @@ SCREENS.zoom=p=>{
   const c=E.BY[p.id];if(!c)return '';
   const nb=CARDSEQ.near(c.id,p.lv),art=p.t?(E.tcgOwnVer(PRICES.P,c.id,+p.t)||c.id+'~t'+p.t):(p.v||c.ver[0][0]);
   const side=(k,id)=>id?`<button class="zoom-nav ${k}" data-card="${esc(id)}" aria-label="${esc(W(k==='prev'?'prevCard':'nextCard'))}">${k==='prev'?ICON.back:ICON.back.replace('<svg','<svg style="transform:scaleX(-1)"')}</button>`:'';
-  return `<button class="round dark zoom-x" data-close aria-label="${esc(W('close'))}">${ICON.x}</button>${side('prev',nb.prev)}${side('next',nb.next)}<button class="zoom-body" data-close aria-label="${esc(W('close'))}"><span class="ph">${bigImg(c,p,'zoom-img')}</span></button>${addBtns(c,art,'zoom-acts')}`;
+  return `<button class="round dark zoom-x" data-close aria-label="${esc(W('close'))}">${ICON.x}</button>${side('prev',nb.prev)}${side('next',nb.next)}<button class="zoom-body" data-close aria-label="${esc(W('close'))}"><span class="ph">${bigImg(c,p,'zoom-img')}</span></button>${HERE.acts(p,c,art,'zoom-acts')}`;
 };
 SCREENS.zoom.popup=true;

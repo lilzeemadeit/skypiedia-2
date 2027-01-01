@@ -468,3 +468,12 @@ Checks: `tests/pieces/cardsort.cjs` (38) and `tests/pieces/fromtest.cjs` (20).
 | On a computer the picture size buttons show a big, medium and small card (more than two or three fit across there) | 2027-01-01 | ✓ |
 | The real site offers what you only made in the test version; nothing already there is changed or replaced | 2027-01-01 | ✓ |
 | Practice run: the old real page with a deck, list, tag, theme, photo and account, then the new page on top, a second device, and back to the old page: everything still there | 2027-01-01 | ✓ by hand |
+
+## Adding to the deck or list you're in (Z, 2027-01-01)
+
+Checks: `tests/pieces/here.cjs` (37), phone and computer. The old "in this deck − n +" row moved into this bar, so those checks in `tests/browser.cjs` now look there.
+
+| What | Checked | OK |
+|---|---|---|
+| The card window and big picture opened inside a deck or list (from its page or from "add cards") have one big "add to this deck / list" button, always in view, with − and how many are in it; "add to others ›" opens the full add pop-up; anywhere else the two buttons stay | 2027-01-01 | ✓ |
+| No two words files use the same name for a word (five old repeats removed; one had muddled "can't hold purple cards" in the add pop-up, another "leader: Zoro" when you search your library) | 2027-01-01 | ✓ |

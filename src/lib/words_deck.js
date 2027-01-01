@@ -69,7 +69,6 @@ Object.assign(WORDS,{
   mCopyDeck:  ['copy deck list','Copy deck list'],
   mBuyMissing:['put what i\'m missing on my bounty board','Add missing cards to bounty board'],
   delDeckWhy: ['this takes the deck away for good. your lists don\'t change.','This removes the deck permanently. Lists are not affected.'],
-  inThisDeck: ['in this deck','In this deck'],
   importTitle:['import a deck list','Import a deck list'],
   importHint: ['paste a list from a deck builder or sim. these all work: 4xOP01-016 · 4 OP01-016 · 4 Nami (OP01-016) · 4 Nami. put the leader in too.','Paste a deck list. Accepted: 4xOP01-016, 4 OP01-016, 4 Nami (OP01-016), 4 Nami, or JSON. Include the leader.'],
   importAdd:  ['add to this deck','Add to this deck'],
