@@ -33,3 +33,9 @@ select.qs-num{appearance:none;-webkit-appearance:none;text-align:center;text-ali
 /* a deck's add cards: nothing on this card works with your leader. The words stay readable */
 .qs-fit{display:flex;align-items:center;gap:9px;min-height:36px;font-size:14px;cursor:pointer}.qs-fit input{width:20px;height:20px;margin:0;accent-color:var(--accent);flex:none}
 .locked .ph{opacity:.4}.qs-row.locked b{font-weight:500}.qs-lock{display:block;font-size:12px;line-height:1.3;color:var(--sub)}
+/* any turn · your turn · opponent's turn, at the top of the drop-down when there are effects to pick from; stays put while the list scrolls */
+.sb-turn{position:sticky;top:-2px;z-index:1;padding:10px 14px 6px;background:var(--menu)}.sb-turn .qs-seg{display:flex;width:100%}
+.sb-turn .qs-seg button{flex:1 1 auto;width:auto;min-height:38px;justify-content:center;text-align:center;padding:0 8px;font-size:14px;font-weight:600;white-space:nowrap}
+.sb-turn .qs-seg button.on,.sb-turn .qs-seg button.on:hover{background:var(--accent)}
+.sc-tag>span{padding:5px 0}
+

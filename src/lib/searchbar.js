@@ -7,13 +7,15 @@
      only  which kinds of suggestions (default all) link    whether and / or / not always show between tags */
 const SB={
   isOpen:false,shown:null,
+  /* whose turn the effects in the drop-down have to work on: '' any, 'y' yours, 'o' your opponent's. Starts over with every new search */
+  turn:'',
   /* the search rules, made once; the app adds block numbers, rarities, "effect: …" typing and your own card tags */
   _b:null,
   get b(){return SB._b||(SB._b=makeBrain(E,OURTAGS,{
     items:()=>[...TERMS.cat().filter(x=>x[0].k==='block'||x[0].k==='rar'||x[0].k==='set'&&/^(PRB|PEB|Promo|Other)/.test(x[0].v)).map(([t,ws])=>({t,ws,g:{block:'block',rar:'rarity',set:'set'}[t.k]})),...TERMS.mine().map(([t,ws])=>({t,ws,g:'your tag'}))],
     known:s=>{const t=TERMS.place(s)||TERMS.known(s,true);return t||null},
     test:(t,c)=>TERMS.test(t,c),label:t=>TERMS.label(t,1),head:k=>W(SB.HEADS[k])}))},
-  HEADS:{type:'shType',name:'shName',ability:'shAbility','what it does':'shDoes',opp:'shDoesOpp',you:'shDoesYou',color:'shColor','kind of card':'shKind',number:'shNumber',id:'shId',set:'shSet',attribute:'shAttr',rarity:'shRar',block:'shBlock','legal or not':'shLegal','your tag':'shMine',text:'shText'},
+  HEADS:{type:'shType',name:'shName',ability:'shAbility','what it does':'shDoes',opp:'shDoesOpp',you:'shDoesYou',any:'shDoesAny',color:'shColor','kind of card':'shKind',number:'shNumber',id:'shId',set:'shSet',attribute:'shAttr',rarity:'shRar',block:'shBlock','legal or not':'shLegal','your tag':'shMine',text:'shText'},
   LEADERS:['name','type','id','set'],
   /* what the typing stands for, as tags */
   read(q){return q&&q.trim()?SB.b.read(q).map(x=>x.t):[]},
@@ -34,18 +36,20 @@ const SB={
 
   html(p,o={}){const ts=p.terms||[];
     return `<div class="sb"><div class="sc-bar" data-sbfocus>${ICON.search}${SC.tags(ts,'data-scop','data-scoff',o.link)}<input id="qs-q" value="${esc(p.q||'')}" placeholder="${esc(W(ts.length?'sbMore':o.ph||'sbPh'))}" aria-label="${esc(W('search'))}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button class="sb-x" data-sbclear aria-label="${esc(W('sbClear'))}"${ts.length||p.q?'':' hidden'}>${ICON.x}</button></div><div class="sb-drop" id="sc-sug" hidden></div></div>`},
+  TURNS:[['','trnAny'],['y','trnYours'],['o','trnTheirs']],
   lit(s,q){const i=s.toLowerCase().indexOf(q.toLowerCase());if(i<0){const ws=q.toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>2).map(w=>w.length>5?w.replace(/(?:ing|es|s)$/,''):w);return ws.length?s.split(/(\s+)/).map(x=>{const w=ws.find(w=>x.toLowerCase().startsWith(w));return w?`<mark>${esc(x.slice(0,w.length))}</mark>${esc(x.slice(w.length))}`:esc(x)}).join(''):esc(s)}return `${esc(s.slice(0,i))}<mark>${esc(s.slice(i,i+q.length))}</mark>${esc(s.slice(i+q.length))}`},
-  drop(w){const sg=SB.shown=SB.b.suggest(w.p.terms,w.p.q||'',w.keep,w.only||null);if(!sg)return '';
+  drop(w){const sg=SB.shown=SB.b.suggest(w.p.terms,w.p.q||'',w.keep,w.only||null,SB.turn);if(!sg)return '';
     const last=SB.b.tail(w.p.q).s,n=w.leaders?'sbLeads':'sbCards';
-    return (sg.meant?`<button data-sbmeant><span>${esc(W('sbMeant'))} <mark>${esc(sg.meant.word)}</mark>?</span></button>`:'')
-      +sg.groups.map((g,a)=>`<div class="sb-h">${esc(g.head)}</div>${g.items.map((x,b)=>`<button data-sbpick="${a},${b}"><span>${SB.lit(TERMS.label(x.t,1),last)}</span><i>${esc(W(n,x.n))}</i></button>`).join('')}`).join('')
+    return (sg.does?`<div class="sb-turn" role="group" aria-label="${esc(W('sbTurn'))}"><span class="qs-seg">${SB.TURNS.map(([v,w])=>`<button data-sbturn="${v}" class="${sg.at===v?'on':''}" aria-pressed="${sg.at===v}">${esc(W(w))}</button>`).join('')}</span></div>`:'')
+      +(sg.meant?`<button data-sbmeant><span>${esc(W('sbMeant'))} <mark>${esc(sg.meant.word)}</mark>?</span></button>`:'')
+      +sg.groups.map((g,a)=>`<div class="sb-h">${esc(g.head)}</div>${g.items.map((x,b)=>`<button data-sbpick="${a},${b}"><span>${SB.lit(TERMS.label(x.t.at?{...x.t,at:''}:x.t,1),last)}</span><i>${esc(W(n,x.n))}</i></button>`).join('')}`).join('')
       ||`<p class="sub">${esc(W('sbNothing',last,!w.p.all||(w.p.cols||[]).length||(w.p.cost||[]).length))}</p>`},
   /* the drop-down and the × follow what's typed; the rest of the bar stays as it is, so the keyboard stays up */
   paint(){const all=document.querySelectorAll('.sb'),el=all[all.length-1],w=el&&SB.at();if(!w)return;
     const d=el.querySelector('.sb-drop'),h=SB.isOpen?SB.drop(w):'';d.innerHTML=h;d.hidden=!h;d.scrollTop=0;el.classList.toggle('open',!!h);
     el.querySelector('.sb-x').hidden=!((w.p.terms||[]).length||w.p.q)},
   focus(){const a=document.querySelectorAll('#qs-q'),i=a[a.length-1];if(i){i.focus({preventScroll:true});i.setSelectionRange(i.value.length,i.value.length)}},
-  close(){if(!SB.isOpen)return;SB.isOpen=false;SB.paint()},
+  close(){if(!SB.isOpen)return;SB.isOpen=false;SB.turn='';SB.paint()},
 
   /* nothing found: say why, and offer the way to see them */
   none(p,t){
@@ -66,7 +70,7 @@ const SB={
 };
 (()=>{
   const inBar=e=>e.target.closest&&e.target.closest('.sb');
-  document.addEventListener('input',e=>{if(e.target.id!=='qs-q')return;const w=SB.at();if(!w)return;w.quiet(e.target.value);SB.isOpen=true;w.paint();SB.paint()});
+  document.addEventListener('input',e=>{if(e.target.id!=='qs-q')return;const w=SB.at();if(!w)return;if(!e.target.value)SB.turn='';w.quiet(e.target.value);SB.isOpen=true;w.paint();SB.paint()});
   document.addEventListener('focusin',e=>{if(e.target.id==='qs-q'&&!SB.isOpen&&e.target.value){SB.isOpen=true;SB.paint()}});
   /* a tap anywhere else puts the drop-down away and leaves what you typed */
   document.addEventListener('pointerdown',e=>{if(SB.isOpen&&!inBar(e))SB.close()});
@@ -79,13 +83,17 @@ const SB={
       if(w.link&&r.length&&!r.some(x=>x.lost)){w.set({terms:[...own,...r.map(x=>x.t)],q:''});return SB.focus()}
       if(!w.link)e.target.blur();SB.paint()}},true);
   document.addEventListener('click',e=>{
-    const b=e.target.closest('[data-sbpick],[data-sbmeant],[data-sbclear],[data-scclear],[data-sbfix],[data-scop],[data-scoff],[data-sbfocus]');if(!b)return;
+    const b=e.target.closest('[data-sbturn],[data-sbpick],[data-sbmeant],[data-sbclear],[data-scclear],[data-sbfix],[data-scop],[data-scoff],[data-sbfocus]');if(!b)return;
     const w=SB.at();if(!w)return;const d=b.dataset,own=w.p.terms||[];
     if('sbfocus' in d){if(e.target.id!=='qs-q')SB.focus();return}
     e.preventDefault();
-    if(d.sbpick){const [g,i]=d.sbpick.split(',').map(Number),x=SB.shown.groups[g].items[i];SB.isOpen=false;w.set({terms:[...own,...(x.whole?[]:SB.shown.pre),x.t],q:''});return SB.focus()}
+    if('sbturn' in d){const t=SB.b.suggest(own,w.p.q||'',w.keep,w.only||null).at;SB.turn=d.sbturn;
+      /* the typing itself says whose turn: the button takes those words out, so there's one answer */
+      if(t){w.quiet(SB.b.unturn(w.p.q));const i=[...document.querySelectorAll('#qs-q')].pop();i.value=SB.b.unturn(w.p.q);w.paint()}
+      SB.paint();return SB.focus()}
+    if(d.sbpick){const [g,i]=d.sbpick.split(',').map(Number),x=SB.shown.groups[g].items[i];SB.isOpen=false;SB.turn='';w.set({terms:[...own,...(x.whole?[]:SB.shown.pre),x.t],q:''});return SB.focus()}
     if('sbmeant' in d){SB.isOpen=false;w.set({q:SB.shown.meant.q});return SB.focus()}
-    if('sbclear' in d||'scclear' in d){SB.isOpen=false;w.set('scclear' in d?SC.NONE:{terms:null,q:''});return SB.focus()}
+    if('sbclear' in d||'scclear' in d){SB.isOpen=false;SB.turn='';w.set('scclear' in d?SC.NONE:{terms:null,q:''});return SB.focus()}
     if(d.sbfix)return w.set(JSON.parse(d.sbfix));
     if(d.scop)return w.set({terms:SC.turn(own,+d.scop)});
     if(d.scoff)w.set({terms:TERMS.off(own,+d.scoff)});

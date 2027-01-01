@@ -4,6 +4,8 @@ Run every check after each change: `sh tests/run-all.sh` (build, plain checks, e
 The checks themselves live in `tests/checks.mjs` and `tests/browser.cjs`; this file is the human-readable record.
 
 ## Latest full run
+2027-01-01 (every effect says whose cards and whose turn; test version only, NOT live): 158/158 plain checks, safety, 1,342/1,342 browser (671 phone + 671 desktop), 596/596 piece checks. The engine-vs-v1 comparison did NOT run (no Skypiedia 1 checkout here); `src/engine.js` is unchanged.
+
 2027-01-01 (typing what a card does drops down every kind of it, by whose card; test version only, NOT live): 158/158 plain checks, safety, 1,338/1,338 browser (669 phone + 669 desktop), 532/532 piece checks. The engine-vs-v1 comparison did NOT run (no Skypiedia 1 checkout here); `src/engine.js` is unchanged since it last passed.
 
 2027-01-01 (every search compared with the written text of every card; test version only, NOT live): ALL CHECKS PASS — 158/158 plain checks, 1,051/1,051 engine-vs-v1, safety, 1,338/1,338 browser (669 phone + 669 desktop), 518/518 piece checks.
@@ -531,3 +533,17 @@ Checks: "typing what a card does" in `tests/pieces/search.cjs`. The kinds are in
 | No card that says it trashes an opponent's character, its own, a life or a hand card is missing from its choice | 2027-01-01 | ✓ |
 | Typing trash and leaving it there finds the same cards as before; names, colors and abilities still come first when that's what you typed | 2027-01-01 | ✓ |
 | The same choices on the search page and in advanced search; refresh keeps the one you picked | 2027-01-01 | ✓ |
+
+## Whose cards, and whose turn (Z, 2027-01-01, test version)
+
+Checks: "whose cards, and whose turn" in `tests/pieces/search.cjs`. How a turn is read is in `tools/read_effects.cjs` (turnOf): [On Play], [Main], [When Attacking]… are yours; [Counter], [Trigger], [On Block]… are your opponent's; [On K.O.] and effects that are always on are both; something that lasts into your opponent's next turn is both.
+Read by hand: 120 cards picked at random, in two lots of 60. First lot: 4 had something wrong or missing. Second lot, after fixing those: 1 on the wrong turn, 3 with an effect that had no name yet. All fixed.
+
+| Check | Date | Result |
+|---|---|---|
+| "cost reduction" asks which: lowers cost of opponent's characters, or costs you less to play; left alone it finds both | 2027-01-01 | ✓ |
+| No effect you can pick leaves out whose cards it means; cards the older, vaguer ones found are all under one that says | 2027-01-01 | ✓ |
+| A card that lets you pick either side is under yours, your opponent's and "either side" | 2027-01-01 | ✓ |
+| Every card of every effect works on your turn, your opponent's, or both; none lost in the split; 22 cards read by hand are right | 2027-01-01 | ✓ |
+| The turn buttons keep the keyboard and the drop-down, change the numbers, go on the tag, survive refresh, start over with the next search; typing the turn works too | 2027-01-01 | ✓ |
+| Advanced search has the same turn choice, and changing it there changes the tag | 2027-01-01 | ✓ |

@@ -9,7 +9,7 @@
   const row=(ts,list)=>`<div class="fl-row">${list.map(x=>Array.isArray(x)?chip(ts,...x):chip(ts,x)).join('')}</div>`;
   const places=[['','whAny'],['eff','whEff'],['trg','whTrg']];
   /* groups = [heading or '', [[value, name], …]] */
-  const looked=(id,groups)=>(ts,o)=>{const w=FL.where(ts,id,o);return lab('flWhere')+seg(`data-flwhere="${id}" data-v`,w,places)+groups().map(([h,vals])=>(h?lab(h):'')+row(ts,vals.map(([v,n])=>[FL.term(id,v,w),n]))).join('')};
+  const looked=(id,groups)=>(ts,o)=>{const w=FL.where(ts,id,o),at=id==='does'?FL.turn(ts,o):'';return lab('flWhere')+seg(`data-flwhere="${id}" data-v`,w,places)+(id==='does'?lab('sbTurn')+seg('data-flturn',at,SB.TURNS):'')+groups(ts).map(([h,vals])=>(h?lab(h):'')+row(ts,vals.map(([v,n])=>[FL.term(id,v,w,at),n]))).join('')};
   /* the words box as a tag */
   const words=o=>({k:'text',v:(o.q||'').trim(),...(o.w?{w:o.w}:{}),...(/\s/.test((o.q||'').trim())&&o.m?{m:o.m}:{})});
   const live=(o,p)=>{const t=words(o);return t.v?`<span class="sub">${esc(W('flLive',E.CARDS.filter(c=>(p.all||E.legal(c))&&TERMS.test(t,c)).length))}</span>${/\s/.test(t.v)?seg('data-flm',o.m||'',[['','mPhrase'],['all','mAll'],['anyw','mAny']]):''}`:''};
@@ -19,7 +19,7 @@
       <div class="th-in" id="fl-live" style="padding:0">${live(o,p)}</div>
       <div class="fl-words"><button class="btn accent" data-fladd="1">${esc(W('flAdd'))}</button><button class="btn dark" data-fladd="0">${esc(W('flOut'))}</button></div>`,
     has:looked('has',()=>[['',E.HAS.filter(h=>h!=='Trigger').map(h=>[h,lc(h)])]]),
-    does:looked('does',()=>[['shDoesOpp',x=>x.side==='opp'],['shDoesYou',x=>x.side==='you'],['shDoesBoth',x=>!x.side]].map(([h,f])=>[h,OURTAGS.filter(f).map(x=>[x.id,x.name])])),
+    does:looked('does',ts=>[['shDoesOpp',x=>x.side==='opp'],['shDoesYou',x=>x.side==='you'],['shDoesAny',x=>x.side==='any'||ts.some(t=>t.k==='our'&&t.v===x.id)&&!x.side]].map(([h,f])=>[h,OURTAGS.filter(f).map(x=>[x.id,x.say||x.name])])),
     numbers:(ts,o,p,t)=>{const r=FL.range(ts,'power'),pw=[...Array(14).keys()].map(i=>i*1000);
       const sel=(e,v)=>`<select class="qs-num" data-flpow="${e}" aria-label="${esc(W('power')+' '+W(e?'flTo':'flFrom'))}"><option value="">${esc(W('flAnyN'))}</option>${pw.map(n=>`<option value="${n}"${n===v?' selected':''}>${n}</option>`).join('')}</select>`;
       return `${lab('sCost')}<div class="qs-cost">${[...Array(11).keys()].map(n=>{const on=(p.cost||[]).includes(n);return `<button class="${on?'on':''}" data-flcost="${n}" aria-pressed="${on}">${n}</button>`}).join('')}</div>
@@ -53,10 +53,11 @@
     const i=ts.findIndex(x=>TERMS.same(x,t)),rest=i<0?ts:TERMS.off(ts,i);nav.under({terms:[...rest,{...t,op:yes?'and':'not'}],n:0},{q:''});box()};
   document.addEventListener('click',e=>{
     const o=top();if(!o)return;
-    const b=e.target.closest('[data-fltap],[data-flopen],[data-flwhere],[data-flw],[data-flm],[data-fladd],[data-flcost],[data-flcol],[data-flcm],[data-flclear],[data-fltry]');if(!b)return;e.preventDefault();
+    const b=e.target.closest('[data-flturn],[data-fltap],[data-flopen],[data-flwhere],[data-flw],[data-flm],[data-fladd],[data-flcost],[data-flcol],[data-flcm],[data-flclear],[data-fltry]');if(!b)return;e.preventDefault();
     const d=b.dataset,{p,t}=FL.below(),ts=p.terms||[],set=(x,own)=>nav.under({...x,n:0},own);
     if(d.flopen){nav.update({open:o.open===d.flopen?'':d.flopen});const h=document.querySelector(`[data-flopen="${d.flopen}"]`);return h.scrollIntoView({block:'nearest'})}
     if(d.fltap){const x=JSON.parse(d.fltap),n=FL.tap(ts,x);return set({terms:n,...(FL.needsAll(x)&&FL.on(n,x)>0?{all:1}:{})})}
+    if('flturn' in d)return set({terms:FL.moveTurn(ts,d.flturn)},{doesT:d.flturn});
     if(d.flwhere)return set({terms:FL.move(ts,d.flwhere,d.v)},{[d.flwhere+'W']:d.v});
     if('flw' in d){nav.update({w:d.flw});return box()}
     if('flm' in d){nav.update({m:d.flm});return box()}

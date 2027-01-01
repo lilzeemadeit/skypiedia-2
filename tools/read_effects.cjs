@@ -42,7 +42,9 @@ const size=o=>{const out=[];for(const m of o.matchAll(/(base )?(?:cost (?:of )?(
 const LEFT=[];
 function read(c){const out=[];
  [['e',c.text],['t',c.trig]].forEach(([w,t])=>{const ps=parts(t);let prevS=null,mem=null;
+  let prevP='',nowP='';
   ps.forEach(p=>{
+   prevP=nowP;nowP=p.s;
    const P=p.s,base={from:w,when:p.w,cost:p.cost||false,s:P};
    const add=(id,whose,o='',more={})=>out.push({id,whose,size:size(o),...base,...more});
    if(/DON!! -\d/.test(P))add('donback','you',P,{cost:true});
@@ -53,6 +55,8 @@ function read(c){const out=[];
    if(/none of the selected Characters can attack/.test(P))add('cantattack','opp');
    if(/chooses \d+ cards? from their hand and trashes it|unless your opponent trashes \d+ cards? from their hand/.test(P))add('discard','opp');
    if(/from your hand; trash that card/.test(P))add('discard','you');
+   if(/choose one/i.test(P))add('chooseone','you');
+   if(/\byou cannot (?:play|add|set|attack)/i.test(P))add('selflimit','you');
    if(/all Characters with a cost of \d+ or \d+ cannot attack/.test(P))add('cantattack','either');
    if(/leave the field.*instead/.test(P))add('save','you');
    if(/(?:select|choose) (?:up to \d+ of )?your opponent's Characters? with a cost of \d+ or less instead/.test(P))add('ko','opp',P.replace(/^If[^,]*,/,''));
@@ -90,7 +94,7 @@ function read(c){const out=[];
       break;
     case 'rest':case 'rests':case 'rested':
       if(/^ (?:it|them)\b/.test(o)){got.push('ok');break}
-      if(/DON!!/.test(o)){if(/Character/.test(o))g('rest',W(o),o);if(/^[^.]*Characters?[^.]*(?:with a DON|DON!! cards? given|that has)/.test(o)&&!/DON!! cards? or/.test(o))break;g(opp||/opponent's/.test(o)?'donlock':'restDon',opp||/opponent's/.test(o)?'opp':'you');break}
+      if(/DON!!/.test(o)){if(/Character/.test(o))g(W(o)==='you'?'restOwn':'rest',W(o),o);if(/^[^.]*Characters?[^.]*(?:with a DON|DON!! cards? given|that has)/.test(o)&&!/DON!! cards? or/.test(o))break;g(opp||/opponent's/.test(o)?'donlock':'restDon',opp||/opponent's/.test(o)?'opp':'you');break}
       if(/cannot be $/.test(b)||/cannot be $/.test(P.slice(0,x.at))){g(/opponent's (?:Character|rested|Leader|T)|opponent cannot/.test(P.slice(0,x.at))||/that Character|selected/.test(P.slice(0,x.at))?'cantrest':'safe',W(P.slice(0,x.at)),o,{why:'rest'});break}
       if(/opponent's/.test(o)){g('rest','opp',o);break}
       if(/\b(?:your|this)\b/.test(o)||/^ \d+ of/.test(o)){g('restOwn','you',o);break}
@@ -115,7 +119,7 @@ function read(c){const out=[];
       
       break;
     case 'draw':case 'draws':case 'drawn':case 'drawing':g('draw',opp?'opp':'you');break;
-    case 'look':if(/Life/.test(o))g('lifelook',/opponent's/.test(o)?'either':'you');else g(false||/add (?:it|them|up to|this)|to your hand/.test(P.slice(x.at))?'search':all.some(y=>y.at>x.at&&y.v==='play')?'lookplay':'peek','you');break;
+    case 'look':if(/Life/.test(o))g('lifelook',/your or your opponent's/.test(o)?'either':/opponent's/.test(o)?'opp':'you');else g(false||/add (?:it|them|up to|this)|to your hand/.test(P.slice(x.at))?'search':all.some(y=>y.at>x.at&&y.v==='play')?'lookplay':'peek','you');break;
     case 'reveal':case 'reveals':case 'revealed':if(/opponent's deck/.test(o))g('peekopp','opp');else if(/from the top of your deck/.test(o))g('revealtop','you');else if(opp)g('handlook','opp');else if(/hand/.test(o)||p.cost)g('revealhand','you');else got.push('ok');break;
     case 'add':case 'adds':if(/cannot $/.test(P.slice(0,x.at))){got.push('ok');break}
       if(/DON!!/.test(o)){g('donadd',opp?'opp':'you');break}
@@ -136,7 +140,7 @@ function read(c){const out=[];
       if(/^ cards|^ any Char/.test(o)){got.push('ok');break}
       {const ot=o+(all.slice(i+1).map(y=>y.v+y.o).join(' '));const src=/from your (\w+)(?: or (\w+))?/.exec(o)||/from your (\w+)(?: or (\w+))?/.exec(ot);const rel=src?src.slice(1).filter(y=>/^(?:hand|trash|deck)$/.test(y||'')):[];
       const lk=prev&&/search|look|reveal/.test(prev.id)||/^ (?:that|it)\b|other card/.test(o)||out.some(y=>/search|look|revealtop|peek/.test(y.id)&&y.from===w);
-      if(!rel.length&&/from your trash/.test(P.slice(0,x.at)+all.slice(0,i).map(y=>y.o).join(' ')))rel.push('trash');if(!rel.length&&/^ \d+ card and|other card rested/.test(o)&&/from your trash/.test(t))rel.push('trash');if(!rel.length)rel.push(lk?'deck':'?');rel.forEach(y=>g('play_'+y,'you',o))}break;
+      if(!rel.length&&/from your trash/.test(P.slice(0,x.at)+all.slice(0,i).map(y=>y.o).join(' ')))rel.push('trash');if(!rel.length&&/^ \d+ card and|other card rested/.test(o)&&/from your trash/.test(t))rel.push('trash');if(!rel.length&&/from your hand/.test(P.slice(0,x.at)))rel.push('hand');if(!rel.length&&/Life/.test(P+(prevP||''))&&!/your deck/.test(P+(prevP||'')))rel.push('life');if(!rel.length)rel.push(lk?'deck':'?');rel.forEach(y=>g('play_'+y,'you',o))}break;
     case 'give':case 'gives':case 'given':
       if(v==='given'){if(/ to |cannot be/.test(o+b)&&!/DON!! cards?\s*$/.test(b)){got.push('ok')}else got.push('ok');break}
       if(/-\d+ cost/.test(o)){if(/in your hand/.test(o))g('cheaper','you',o);else g('costdown',W(o.replace(/your opponent's next/,'')),o);break}
@@ -152,7 +156,7 @@ function read(c){const out=[];
       if(/\+\d+ power/.test(o))g('powerup',who2,b);if(/\+\d+ cost/.test(o))g('costup',who2,b);
       for(const m of o.matchAll(/\[(Rush: Character|Rush|Blocker|Double Attack|Banish|Unblockable)\]/g))g('kw_'+m[1],who2,b,{self:/this (?:Character|Leader|card)|^ and /.test(b)});
       if(/\[(?:On Play|When|On K|Trigger|Act)/.test(o)||/effect/.test(o))g('kw_other',who2);break}
-    case 'set':if(/the cost of up to/.test(o)){g('costdown',W(o),o);break}if(/the power of up to/.test(o)){g('powerdown',W(o),o);break}if(/DON!! cards?/.test(o)&&/active/.test(o)){g('donready','you');if(/Character|Leader/.test(o))g('ready','you');break}
+    case 'set':if(/the cost of up to/.test(o)){g('costdown',W(o),o);break}if(/the power of up to/.test(o)){g('powerdown',W(o),o);break}if(/DON!! cards?/.test(o)&&/active/.test(o)){g('donready','you');if(/Character|Leader/.test(o.split(/\bas active/)[0].replace(/DON!! cards? given to.*$/,'')))g('ready','you');break}
       if(/^ (?:it|them) as active/.test(o)){if(prev&&prev.id==='donadd')got.push('ok');else g('ready',prev&&prev.whose||'you');break}
       if(/active/.test(o)){g('ready',W(o),o);break}if(/base power/.test(o)){g('basepower',W(o));break}break;
     case 'cannot':{const pb=b+'';const w3=/opponent(?:'s)?\b/.test(pb)?'opp':/your|this/i.test(pb)?'you':prev&&prev.whose||'either';
@@ -181,23 +185,42 @@ function read(c){const out=[];
    })})});
  return out}
 
-/* our tag → what the reader calls it; whose: 'o' your opponent's cards (or anyone's), 'y' yours (or anyone's), 'own' only yours (or everyone's at once),
-   'them' only your opponent's, '' all the same; and, for a few, one more thing that has to be true */
+/* our tag → what the reader calls it; whose: 'o' your opponent's cards (or anyone's), 'y' yours (or anyone's), 'own' only yours (or anyone's, your pick),
+   'them' only your opponent's (or anyone's, your pick), 'pick' a card on either side, you choose, 'both' both sides at once, '' all the same;
+   and, for a few, one more thing that has to be true */
 const TAGS={
   draw:[['draw'],'y'],searcher:[['search','lookplay','peek','revealtop'],''],removal:[['ko','bounce','bottom','trashChar','tolife'],'o'],ko:[['ko'],'o'],
   rest:[['rest'],'o'],bounce:[['bounce'],''],costdown:[['costdown','cheaper'],''],powerup:[['powerup'],''],powerdown:[['powerdown'],''],
   ramp:[['donadd'],'y'],donminus:[['donback'],'y'],playhand:[['play_hand'],''],playtrash:[['play_trash'],''],discard:[['discard'],''],mill:[['mill'],''],
   life:[['lifeTrash','lifetake','lifegain','lifelook','lifeflip','tolife','damage'],''],noko:[['safe','save'],'y'],unblock:[['kw_Unblockable'],'y'],
   trashopp:[['trashChar'],'o'],trashown:[['trashChar'],'own'],koown:[['ko'],'own'],bounceopp:[['bounce'],'o'],bounceown:[['bounce'],'own'],bottomopp:[['bottom'],'o'],bottomown:[['bottom'],'own'],
-  tolifeopp:[['tolife'],'o'],costdownopp:[['costdown'],'o'],cheaper:[['cheaper'],'y'],powerdownopp:[['powerdown'],'o'],powerdownown:[['powerdown'],'own'],costup:[['costup'],'y'],basepower:[['basepower'],''],
+  tolifeopp:[['tolife'],'o'],costdownopp:[['costdown'],'o'],cheaper:[['cheaper'],'y'],powerdownopp:[['powerdown'],'o'],powerdownown:[['powerdown'],'own'],costup:[['costup'],'y'],basepower:[['basepower'],'own'],basepoweropp:[['basepower'],'them'],
   freeze:[['freeze'],'o'],noattack:[['cantattack'],'o'],norest:[['cantrest'],'o'],noblock:[['noblock'],'o'],negate:[['negate'],'o'],restown:[['restOwn'],'own'],
-  discardopp:[['discard'],'them'],discardown:[['discard'],'own'],handdeckopp:[['handdeck'],'them'],handdeckown:[['handdeck'],'own'],trashdeckopp:[['trashdeck'],'them'],recycle:[['recycle'],'own'],lookopp:[['handlook','peekopp'],'them'],
-  lifetrashopp:[['lifeTrash'],'them'],lifetrashown:[['lifeTrash'],'own'],lifehandopp:[['lifetake'],'them'],lifehandown:[['lifetake'],'own'],damage:[['damage'],'them'],lifegain:[['lifegain'],'y'],lifelook:[['lifelook'],'y'],
+  discardopp:[['discard'],'them'],discardown:[['discard'],'own'],handdeckopp:[['handdeck'],'them'],handdeckown:[['handdeck'],'own'],trashdeckopp:[['trashdeck'],'them'],giveopp:[['draw','donadd','oppplays'],'them'],selflimit:[['selflimit'],'y'],recycle:[['recycle'],'own'],lookopp:[['handlook','peekopp'],'them'],
+  lifetrashopp:[['lifeTrash'],'them'],lifetrashown:[['lifeTrash'],'own'],lifehandopp:[['lifetake'],'them'],lifehandown:[['lifetake'],'own'],damage:[['damage'],'them'],lifegain:[['lifegain','tolife'],'y'],tolifeown:[['tolife'],'own'],restdonown:[['restDon','donrestcost'],'own'],playlife:[['play_life'],'y'],lifelook:[['lifelook'],'own'],lifelookopp:[['lifelook'],'them'],
   donopp:[['donlock','donloss'],'them'],dongiveopp:[['dongiveopp'],'them'],donready:[['donready'],'y'],dongive:[['dongive'],'y'],
-  stageopp:[['koStage','bottomStage'],'o',x=>!x.cost],stageown:[['trashStage','koStage'],'own'],playdeck:[['play_deck'],'y'],playself:[['playself'],'y',x=>x.from==='t'||x.when.includes('Trigger')],recover:[['recover'],'y'],
+  stageopp:[['koStage','bottomStage'],'o',x=>!x.cost],stageown:[['trashStage','koStage'],'own'],playdeck:[['play_deck'],'y'],playself:[['playself'],'y',x=>x.from==='t'||x.when.includes('Trigger')],recover:[['recover','recoverself'],'y'],useevent:[['useeffect'],'y',x=>/activate (?:up to|the \[Main\] effect of)/i.test(x.s)],win:[['win'],'y'],extraturn:[['extraturn'],'y'],lifeflip:[['lifeflip'],'own'],
   hitactive:[['hitactive'],'y'],ready:[['ready'],'y'],peek:[['peek'],'own'],redirect:[['redirect'],'y'],
+  chooseone:[['chooseone'],''],koany:[['ko'],'pick'],bounceany:[['bounce'],'pick'],bottomany:[['bottom'],'pick'],tolifeany:[['tolife'],'pick'],lifelookany:[['lifelook'],'pick'],stageany:[['koStage','bottomStage'],'pick'],powerany:[['powerup','powerdown'],'pick'],
+  bothsides:[['ko','bounce','bottom','trashChar','rest','freeze','cantattack','discard','lifeTrash','powerdown','powerup','safe'],'both'],
 };
-const whoseFits=(x,w)=>w===''||(w==='them'?x.whose==='opp':w==='own'?x.whose==='you'||x.whose==='either'&&/\ball Characters/.test(x.s):x.whose===(w==='o'?'opp':'you')||x.whose==='either'||x.whose==='?');
+/* "K.O. all Characters", "each of your and your opponent's Life cards": both sides, no choosing */
+const BOTH=x=>x.whose==='either'&&/\ball (?:rested )?Characters/.test(x.s)||/your and your opponent's Life|you each|your and your opponent's Refresh/.test(x.s);
+/* whose turn it works on: 'y' yours, 'o' your opponent's, 'yo' either.
+   The words in front say it ([On Play] is yours, [Counter] and [Trigger] are your opponent's); [On K.O.] and effects that are always on can be either.
+   Something that lasts "until the end of your opponent's next turn" works on both. */
+const YOURS=/^(?:On Play|Activate: Main|Main|When Attacking|End of Your Turn|Your Turn)$/,THEIRS=/^(?:Counter|On Your Opponent's Attack|On Block|Opponent's Turn|Trigger)$/;
+const LASTS=/^(?:powerup|powerdown|costup|costdown|cantattack|cantrest|safe|basepower|negate|noblock|kw_.*)$/;
+function turnOf(x,c){if(x.id==='cheaper'||x.from==='e'&&/^(?:hitactive|kw_Unblockable)$/.test(x.id))return 'y';const s=x.s;let t;
+  /* "This effect can be activated when your opponent attacks. Give…": the sentence before says when */
+  const all=x.when.length||x.from==='t'?'':mask(c.text),i=all.indexOf(s),before=i>0?all.slice(0,i).trim().split(/(?<=\.)\s+/).pop():'',cue=(/can be activated (?:when|at)|^When/.test(before)&&/^(?:If (?:that|you)|Give|Then|This|You|Draw|Up to)/.test(s)?before+' ':'')+s;
+  if(x.from==='t')t='o';
+  else if(x.when.includes('Your Turn')!==x.when.includes("Opponent's Turn"))t=x.when.includes('Your Turn')?'y':'o';
+  else if(x.when.length)t=[...new Set(x.when.map(w=>YOURS.test(w)?'y':THEIRS.test(w)?'o':'yo').join(''))].sort().reverse().join('');
+  else t=/\b(?:on|during) your opponent's turn|when your opponent(?:'s Character)? attacks|your opponent cannot attack/i.test(cue)||/if it is your opponent's turn/.test(s)&&x.id==='powerup'?'o'
+    :/\b(?:at the start of your turn|attack deals damage|when you deal damage|whenever your Leader attacks|when this (?:Leader|Character) attacks(?! or)|when your opponent activates (?:a )?\[Blocker\]|the next time you play|(?:this (?:Leader|Character)|you) cannot attack)/i.test(cue)?'y':'yo';
+  return LASTS.test(x.id)&&/until the (?:end of your (?:opponent's )?next|start of your next)|during your opponent's next/.test(s)?'yo':t}
+const whoseFits=(x,w)=>w===''||(w==='them'?x.whose==='opp'||x.whose==='either':w==='own'?x.whose==='you'||x.whose==='either':w==='pick'?x.whose==='either'&&!BOTH(x):w==='both'?BOTH(x):x.whose===(w==='o'?'opp':'you')||x.whose==='either'||x.whose==='?');
 /* a second, much looser look at the words: a card that says this should have one of these tags (or be in looked-at.json) */
 const plain=c=>(c.text+' ¦ '+c.trig).replace(/\([^()]*\)/g,' ').replace(/’/g,"'").replace(/[−–－](?=\s*\d)/g,'-').replace(/\{[^}]*\}/g,'T').replace(/\[(?!Trig|On|Bl|Ru|Un|Do|Ba|Co|Ma|Ac)[^\]]*\]/g,'N').replace(/other than N/g,'');
 const NETS=[
@@ -228,7 +251,9 @@ function read_all(E,brain){
   /* "[Trigger] Activate this card's [Main] effect" does the same as the other effect */
   ALL.forEach(({fx})=>fx.filter(x=>x.id==='same').forEach(s=>fx.filter(y=>y.from==='e'&&y.when.includes(s.same)).forEach(y=>fx.push({...y,from:'t'}))));
   for(const t in TAGS){const [ids,w,also]=TAGS[t],ok=x=>ids.includes(x.id)&&whoseFits(x,w)&&(!also||also(x))&&!(t==='noko'&&x.why==='rest');
-    const of=f=>ALL.filter(({fx})=>fx.some(x=>x.from===f&&ok(x))).map(x=>x.c.id);out[t]={e:of('e'),t:of('t')};hit[t]=new Set([...out[t].e,...out[t].t])}
+    const of=f=>ALL.filter(({fx})=>fx.some(x=>x.from===f&&ok(x))).map(x=>x.c.id);out[t]={e:of('e'),t:of('t')};
+    /* of the ones by effect: o = works on your opponent's turn, x = doesn't work on yours */
+    const on=k=>new Set(ALL.filter(({c:x0,fx})=>fx.some(x=>x.from==='e'&&ok(x)&&turnOf(x,x0).includes(k))).map(x=>x.c.id)),Y=on('y'),O=on('o');out[t].o=out[t].e.filter(i=>O.has(i));out[t].x=out[t].e.filter(i=>!Y.has(i));hit[t]=new Set([...out[t].e,...out[t].t])}
   hit.sac=new Set(ALL.filter(({fx})=>fx.some(x=>x.id==='ko'||x.id==='koStage')).map(x=>x.c.id));
   const look=[];
   LEFT.forEach(([id,what,s])=>look.push([`not read: ${id}`,`${what} … ${s}`]));
@@ -248,7 +273,7 @@ const data=()=>{const s=src('src/data.js');return JSON.parse(s.slice(s.indexOf('
 function load(D){const E=new Function(src('src/engine.js')+';return makeEngine')()(D);
   return {E,brain:new Function('E','OURTAGS',src('src/lib/brain.js')+';return makeBrain(E,OURTAGS)')(E,[])}}
 function make(D=data()){const {E,brain}=load(D),{out,look,words}=read_all(E,brain),seen=new Set(SEEN.fine);
-  const js='/* Made by tools/read_effects.cjs from the card texts: which cards each of our tags (ourtags.js) finds. Don\'t edit by hand.\n   e = by their effect, t = by their trigger */\nconst DOES={\n'+Object.entries(out).map(([t,x])=>`  ${t}:{e:'${x.e.join(' ')}',t:'${x.t.join(' ')}'}`).join(',\n')+'\n};\n';
+  const js='/* Made by tools/read_effects.cjs from the card texts: which cards each of our tags (ourtags.js) finds. Don\'t edit by hand.\n   e = by their effect, t = by their trigger (always the opponent\'s turn); of the ones in e: o = works on the opponent\'s turn, x = not on yours */\nconst DOES={\n'+Object.entries(out).map(([t,x])=>`  ${t}:{e:'${x.e.join(' ')}',t:'${x.t.join(' ')}',o:'${x.o.join(' ')}',x:'${x.x.join(' ')}'}`).join(',\n')+'\n};\n';
   return {data:js,words,look:JSON.stringify(Object.fromEntries(look.filter(x=>!seen.has(x[0]))),null,1)+'\n'}}
 module.exports={make};
 if(require.main===module){const {data,look}=make();fs.writeFileSync(path.join(ROOT,'src/lib/does_data.js'),data);fs.writeFileSync(path.join(ROOT,'tools/needs-a-look.json'),look);

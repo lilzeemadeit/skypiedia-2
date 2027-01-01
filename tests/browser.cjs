@@ -394,7 +394,7 @@ const results=[];const check=(name,ok,note)=>results.push({name,ok:!!ok,note});
     check(`Closing it goes back to the add cards pop-up with the tag in its bar on ${nm}`,(await pops())==='addcards'&&(await p.$$eval('.pop-layer .sc-tag',a=>a.map(x=>x.textContent).join())).startsWith('has rush'));
     await p.evaluate(()=>{for(const k of Object.keys(localStorage))if(k.startsWith('skypiedia2.'))localStorage.removeItem(k);sessionStorage.clear();history.replaceState(null,'')});await p.reload();await p.waitForTimeout(400)}
     // ---- regular search: tags with and / or / not, and tappable card text (2026-12-28) ----
-    {const tags=()=>p.$$eval('.sc-page .sc-term',a=>a.map(x=>x.textContent.replace('×','').trim())),sugs=()=>p.$$eval('#sc-sug button',a=>a.map(x=>x.querySelector('span').textContent)),says=async()=>(await t('#sc-n')).replace(/\s+/g,' ');
+    {const tags=()=>p.$$eval('.sc-page .sc-term',a=>a.map(x=>x.textContent.replace('×','').trim())),sugs=()=>p.$$eval('#sc-sug button:not([data-sbturn])',a=>a.map(x=>x.querySelector('span').textContent)),says=async()=>(await t('#sc-n')).replace(/\s+/g,' ');
     const focused=()=>p.evaluate(()=>document.activeElement.id),wait=()=>p.waitForTimeout(150);
     /* every card found, against a plain rule written out here */
     const same=rule=>p.evaluate(rule=>{const f=new Function('E','c','return '+rule),got=new Set(QS.run(SC.p(history.state.params),null).map(c=>c.id)),want=E.CARDS.filter(c=>f(E,c)).map(c=>c.id);return want.length>0&&got.size===want.length&&want.every(x=>got.has(x))},rule);
@@ -411,7 +411,7 @@ const results=[];const check=(name,ok,note)=>results.push({name,ok:!!ok,note});
     check(`A tag added to our list later is suggested and searchable by itself on ${nm}`,await p.evaluate(()=>{OURTAGS.push({id:'zz',name:'zesty test',cards:['OP05-060']});TERMS._cat=null;const s=SB.b.suggest([],'zes',null).groups.some(g=>g.items.some(x=>x.t.k==='our'&&x.t.v==='zz')),r=QS.run(SC.p({terms:[{k:'our',v:'zz',op:'and'}]}),null);OURTAGS.pop();TERMS._cat=null;return s&&r.length===1&&r[0].id==='OP05-060'}));
     check(`Every one of our tags finds cards on ${nm}`,await p.evaluate(()=>OURTAGS.every(o=>E.CARDS.some(c=>TERMS.test({k:'our',v:o.id},c)))));
     await p.fill('#qs-q','rush or bl');await wait();
-    await p.click('#sc-sug button:has-text("blocker")');await wait();
+    await p.click('#sc-sug button:not([data-sbturn]):has-text("blocker")');await wait();
     check(`Tapping a suggestion after "rush or bl" makes two tags joined by "or" on ${nm}`,(await tags()).join('|')==='has rush|orhas blocker'&&(await p.inputValue('#qs-q'))===''&&(await focused())==='qs-q',(await tags()).join('|'));
     check(`"rush or blocker" finds every card with either on ${nm}`,await same(`${gets('Rush')}||${gets('Blocker')}`)&&/rush or blocker · clear$/.test(await says()),await says());
     await p.keyboard.type('red');await p.keyboard.press('Enter');await p.keyboard.type('not trigger');await p.keyboard.press('Enter');await wait();

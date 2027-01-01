@@ -6,6 +6,7 @@
    status (legal, banned, rotated out, pair ban) · block (the block number it counts as today, or X) · our (ourtags.js) · mine (your own leader / color tag on a card) ·
    text (words on the card) · any (whatever you typed: name, number, type or effect) ·
    mention (an ability named in the effect or the trigger) · set and rar (one printing's set and rarity) · ncol (one or two colors).
+   at = whose turn an effect works on (y = yours, o = your opponent's), only on 'our'.
    w = where on the card to look (eff / trg / name / type), m = how the words match (phrase / all / anyw). filters.js sets those. */
 const TERMS={
   OPS:['and','or','not'],
@@ -24,7 +25,7 @@ const TERMS={
       case 'named':{const q=E.norm(t.v);return c.n===q||c.an.includes(q)}
       case 'status':return !!TERMS.STATUS[t.v]&&TERMS.STATUS[t.v](c);
       case 'block':return String(c.blk)===String(t.v);
-      case 'our':{const o=OURTAGS.find(o=>o.id===t.v);return !!o&&OURTAGS.hit(E,o,c,t.w)}
+      case 'our':{const o=OURTAGS.find(o=>o.id===t.v);return !!o&&OURTAGS.hit(E,o,c,t.w,t.at)}
       case 'rar':case 'set':{const i=TERMS.VER[t.k];return v?v[i]===t.v:c.ver.some(x=>x[i]===t.v)}
       case 'ncol':return t.v===1?c.col.length===1:c.col.length>1;
       case 'mine':return CTAGS.of(c.id).includes(t.v);
@@ -51,7 +52,7 @@ const TERMS={
       case 'color':return lc(E.CNAME[t.v]);
       case 'num':{if(t.f==='counter'&&!t.v)return W('noCounter');const n=W(t.f+'Is',t.m==='bt'?W('fromTo',t.v,t.v2):t.v);return t.m==='le'?W('orLess',n):t.m==='ge'?W('orMore',n):n}
       case 'block':return W('blockN',lc(String(t.v)));
-      case 'our':return at((OURTAGS.find(o=>o.id===t.v)||{}).name||t.v);
+      case 'our':{const o=OURTAGS.find(o=>o.id===t.v)||{},s=at(o.say||o.name||t.v);return t.at?W(t.at==='y'?'onYours':'onTheirs',s):s}
       case 'rar':return W('rar'+t.v);
       case 'set':return TERMS.setName(t.v);
       case 'ncol':return W(t.v===1?'oneColor':'twoColors');
@@ -67,7 +68,7 @@ const TERMS={
   },
   /* the whole search in plain words: "rush or blocker · red · no trigger" */
   says(ts){return TERMS.groups(ts).map(g=>{const s=g.ts.map(t=>TERMS.label(t,1)).join(` ${W('opor')} `);return g.not?W('trNo',s):s}).join(' · ')},
-  same(a,b){return a.k===b.k&&String(a.v)===String(b.v)&&a.f===b.f&&a.v2===b.v2&&(a.m||'phrase')===(b.m||'phrase')&&(a.w||'any')===(b.w||'any')},
+  same(a,b){return a.k===b.k&&String(a.v)===String(b.v)&&a.f===b.f&&a.v2===b.v2&&(a.m||'phrase')===(b.m||'phrase')&&(a.w||'any')===(b.w||'any')&&(a.at||'')===(b.at||'')},
   setName(v){return v==='Promotion card'?W('promoCards'):v==='Other Product Card'?W('otherCards'):lc(v)},
 
   /* everything you can pick, once: [tag, words it's found by, kind shown beside it] */

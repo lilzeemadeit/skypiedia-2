@@ -34,8 +34,11 @@ const FL={
   /* where a group looks: what its tags say, else what you picked last */
   where(ts,id,own){const t=ts.find(FL.of(id));return t?t.w||'':own[id+'W']||''},
   /* an ability, or something a card does, looked for anywhere, in the effect or in the trigger */
-  term(id,v,w){return id==='has'?(w?{k:'mention',v,w}:{k:'has',v}):{k:'our',v,...(w?{w}:{})}},
-  move(ts,id,w){return ts.map(t=>FL.of(id)(t)?{...FL.term(id,t.v,w),op:t.op}:t)},
+  term(id,v,w,at){return id==='has'?(w?{k:'mention',v,w}:{k:'has',v}):{k:'our',v,...(w?{w}:{}),...(at?{at}:{})}},
+  /* whose turn "what it does" has to work on, the same way */
+  turn(ts,own){const t=ts.find(FL.of('does'));return t?t.at||'':own.doesT||''},
+  moveTurn(ts,at){return ts.map(t=>FL.of('does')(t)?{...FL.term('does',t.v,t.w,at),op:t.op}:t)},
+  move(ts,id,w){return ts.map(t=>FL.of(id)(t)?{...FL.term(id,t.v,w,t.at),op:t.op}:t)},
   /* power from … to …: one number twice means exactly that */
   range(ts,f){const t=ts.find((x,i)=>x.k==='num'&&x.f===f&&!TERMS.isNot(ts,i));return t?[t.m==='le'?'':t.v,t.m==='ge'?'':t.m==='bt'?t.v2:t.v]:['','']},
   setRange(ts,f,a,b){const i=ts.findIndex((x,n)=>x.k==='num'&&x.f===f&&!TERMS.isNot(ts,n));if(a!==''&&b!==''&&a>b)[a,b]=[b,a];
