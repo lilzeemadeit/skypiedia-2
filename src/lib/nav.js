@@ -2,7 +2,7 @@
    Every screen and every pop-up is a browser history entry, so back, swipe-back and refresh all work:
    - back closes the top pop-up first, then goes to the screen you came from (or home if there is none),
    - refresh shows the same screen with the same pop-ups open (the browser keeps history.state; sessionStorage is a backup),
-   - × on a pop-up closes only that pop-up; nothing closes a pop-up you didn't ask to close.
+   - × on a pop-up (or a tap beside it, lib/outside.js) closes only that pop-up; nothing closes a pop-up you didn't ask to close.
    Links: data-go="screen" opens a screen; data-back goes back; data-pop="name" (+ data-id, or data-params='{…}') opens a pop-up;
    data-close closes the top pop-up; data-closeall closes every pop-up. #card=ID in the address opens that card. */
 const HOME={name:'home',params:{},pops:[],depth:0};
@@ -13,7 +13,7 @@ const nav={
   mark(){const c=this.state();if(!c)return;history.replaceState({...c,y:Math.round(scrollY),ys:[...document.querySelectorAll('#app .pop-sheet')].map(x=>Math.round(x.scrollTop))},'')},
   push(st){history.pushState(st,'');this.show(st)},
   replace(st){history.replaceState(st,'');this.show(st)},
-  go(name,params){this.mark();const c=this.cur();this.push({name,params:params||{},pops:[],depth:(c.depth||0)+1});
+  go(name,params){const c=this.cur();if(name!==c.name&&this.hold({go:[name,params]}))return;this.mark();this.push({name,params:params||{},pops:[],depth:(c.depth||0)+1});
     /* e.g. search puts the cursor in its bar when you open it (not on back or refresh) */
     const d=SCREENS[name];if(d&&d.opened)d.opened()},
   pop(name,params){this.mark();const c=this.cur();this.push({...c,pops:[...(c.pops||[]),{name,params:params||{}}],depth:(c.depth||0)+1});
@@ -26,9 +26,16 @@ const nav={
     if(c.depth>0)history.back();else this.replace({...c,pops:c.pops.slice(0,-1)})},
   closeAll(){const c=this.cur(),n=(c.pops||[]).length;if(!n)return;
     if(c.depth>=n)history.go(-n);else this.replace({...c,pops:[]})},
-  back(){const c=this.state();
+  back(){const c=this.state();if(c&&!(c.pops||[]).length&&this.hold(c.depth>0?{back:1}:{go:['home',{}]}))return;
     if(c&&c.depth>0)history.back();
     else this.replace({...HOME})},
+  /* leaving the themes page with unsaved changes asks first (screens/themesave.js). true = it's asking */
+  hold(next){if(this.cur().name!=='themes'||!THEME.dirty())return false;this.pop('themesave',{next});return true},
+  /* the browser's own back (or a swipe) has already moved by the time we hear of it: go back to where you were, then ask */
+  moved(st){const was=this._at,ask=this._ask;
+    if(ask){this._ask=null;if(st.name==='themes'){this.show(this._applyCarry(st));return this.hold(ask)}}
+    if(was&&was.name==='themes'&&st.name!=='themes'&&THEME.dirty()){const d=(was.depth||0)-(st.depth||0);if(d){this._ask=d>0?{back:d}:{go:[st.name,st.params]};return history.go(d)}}
+    this.show(this._applyCarry(st))},
   redraw(){this.show(this.cur(),true)},
   /* remember a change in the top pop-up's (or screen's) details without redrawing, e.g. what you're typing,
      so refresh keeps it but the keyboard stays up */
@@ -56,6 +63,8 @@ const nav={
     return out},
   show(st,keepScroll){
     st={...HOME,...st,pops:st.pops||[]};
+    /* a theme you're still changing shows on the themes page only, until you save it */
+    if(THEME.draft()&&(!this._at||this._at.name!==st.name))THEME.apply();this._at=st;
     try{sessionStorage.setItem(CONFIG.keys.nav,JSON.stringify(st))}catch(e){}
     const app=document.getElementById('app');
     const keep=keepScroll?[...app.querySelectorAll('.pop-sheet')].map(x=>x.scrollTop):st.ys||[];
@@ -83,7 +92,7 @@ const nav={
     if('scrollRestoration' in history)history.scrollRestoration='manual';
     addEventListener('pagehide',()=>this.mark());
     addEventListener('hashchange',fromHash);
-    addEventListener('popstate',e=>this.show(this._applyCarry(e.state&&e.state.name?e.state:{...HOME})));
+    addEventListener('popstate',e=>this.moved(e.state&&e.state.name?e.state:{...HOME}));
     addEventListener('keydown',e=>{if(e.key==='Escape'&&(this.cur().pops||[]).length)this.close()});
     document.addEventListener('click',e=>{
       const t=e.target.closest('[data-go],[data-back],[data-pop],[data-close],[data-closeall]');if(!t)return;

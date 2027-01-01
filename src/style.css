@@ -427,9 +427,11 @@ body.has-pop{overflow:hidden}
 .accent,.chip.on,.qs-cost button.on,.qs-seg button.on,.qs-n,.dk-star.on,.pk-pick.on .pk-box,.dk-mark.on,.lb-pill.on,.lb-new,.cv-card b,.sc-tag{--t:var(--a-t);--i:var(--a-i);--o:var(--a-o);--sub:var(--a-s);--accent2:var(--a-t);color:var(--t)}
 :is(.pop-layer[data-pop-name="zoom"],.pop-layer[data-pop-name="leadercard"]){--t:#fff;--i:255 255 255}
 /* pop-up look "photo": your background shows in pop-ups too */
-[data-look="photo"] :is(.pop-sheet,.pop-look){background:linear-gradient(var(--sheet),var(--sheet)),var(--pop-photo) var(--pop-pos,50% 50%)/cover}
+[data-look="photo"] :is(.pop-sheet,.pop-look){background:linear-gradient(var(--sheet),var(--sheet)),var(--pop-photo) var(--pop-pos,50% 50%)/var(--pop-size,cover) no-repeat,var(--sheet-c)}
+/* …and, faintly, in everything that drops down or opens as a menu. Menus the browser draws itself (sort, cost…) stay plain */
+[data-look="photo"] :is(.lib-menu,.ls-menu,.ls-pop,.lb-bar,.qs-kmenu,.sb-drop){background:linear-gradient(var(--menu-k),var(--menu-k)),var(--pop-photo) var(--pop-pos,50% 50%)/var(--pop-size,cover) no-repeat,var(--menu)}
 /* inside pop-ups everything uses the pop-up's own colors (its tint, and writing that goes with it) */
-:is(.pop-layer:not([data-pop-name="zoom"],[data-pop-name="leadercard"]) .pop-sheet,.pop-look){--g-t:var(--q-t);--g-i:var(--q-i);--g-o:var(--q-o);--g-s:var(--q-s);--g-a:var(--q-a);--a-t:var(--qa-t);--a-i:var(--qa-i);--a-o:var(--qa-o);--a-s:var(--qa-s);--accent:var(--q-accent);--dark:var(--q-dark);--menu:var(--q-menu);--danger:var(--q-danger);--caution:var(--q-caution);--wanted:var(--q-wanted)}
+:is(.pop-layer:not([data-pop-name="zoom"],[data-pop-name="leadercard"]) .pop-sheet,.pop-look){--g-t:var(--q-t);--g-i:var(--q-i);--g-o:var(--q-o);--g-s:var(--q-s);--g-a:var(--q-a);--a-t:var(--qa-t);--a-i:var(--qa-i);--a-o:var(--qa-o);--a-s:var(--qa-s);--accent:var(--q-accent);--dark:var(--q-dark);--menu:var(--q-menu);--menu-k:var(--q-menu-k);--danger:var(--q-danger);--caution:var(--q-caution);--wanted:var(--q-wanted)}
 /* account + themes */
 .th-label{font-size:13px;font-weight:700;color:var(--sub);margin:6px 2px -4px}
 .ac-me{display:flex;align-items:center;gap:12px}.ac-me svg{width:22px;height:22px;flex:none}.ac-me b{font-size:17px}.ac-me .sub{display:block;margin-top:2px;line-height:1.35}

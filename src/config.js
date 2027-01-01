@@ -15,6 +15,7 @@ const CONFIG={
     defTheme:'skypiedia2.deftheme',
     photo:'skypiedia2.photo.',    // + a theme's id: that theme's background photo
     pub:'skypiedia2.pub',         // the last copy of the themes for everyone
+    draft:'skypiedia2.themedraft',// changes to a theme you haven't saved yet
     prices:'skypiedia2.prices',
     added:'skypiedia2.added',     // admin-approved extra arts
     extras:'skypiedia2.extras',

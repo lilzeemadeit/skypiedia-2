@@ -3,7 +3,7 @@
    p = {for:'accent' | 'tint' | 'box' | 'hl0'…, h, s, v}: hue 0–360, strength and brightness 0–1. */
 const CPICK={
   now(k){const t=THEME.cur();return k==='accent'?t.accent:k==='tint'?t.tint||COLOR.fromHsl(...(([h,s])=>[h,Math.max(s,.25),.3])(COLOR.hsl(THEME.tones(t)[3]||'#4a3460'))):k==='box'?(t.box||{}).c||'#3a2f49':t.hl[+k.slice(2)]},
-  put(k,c){const t=THEME.cur();return THEME.edit(k==='box'?{box:{c,k:(t.box||{}).k??50}}:k.startsWith('hl')?{hl:t.hl.map((x,i)=>i===+k.slice(2)?c:x)}:{[k]:c})},
+  put(k,c){const t=THEME.cur();return THEME.try(k==='box'?{box:{c,k:(t.box||{}).k??50}}:k.startsWith('hl')?{hl:t.hl.map((x,i)=>i===+k.slice(2)?c:x)}:{[k]:c})},
   title(k){return W('cpFor_'+(k.startsWith('hl')?'hl':k))},
   hsv(c){const [r,g,b]=COLOR.rgb(c).map(v=>v/255),M=Math.max(r,g,b),d=M-Math.min(r,g,b);return {h:Math.round(COLOR.hsl(c)[0]),s:M?d/M:0,v:M}},
   hex({h,s,v}){const f=n=>{const k=(n+h/60)%6;return 255*(v-v*s*Math.max(0,Math.min(k,4-k,1)))};return COLOR.hex([f(5),f(3),f(1)])},

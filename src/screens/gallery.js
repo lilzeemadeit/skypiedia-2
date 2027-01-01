@@ -14,7 +14,7 @@ const GALLERY={
   /* redrawing home (closing the big card) keeps the row where you left it */
   x:0,
 };
-HOME_PARTS.push({id:'gallery',order:1,on:()=>!!THEME.cur().gallery,draw:GALLERY.draw});
+HOME_PARTS.push({id:'gallery',order:1,on:()=>HOMESHOW.on('gallery'),draw:GALLERY.draw});
 SCREENS.upcard=p=>{
   const l=GALLERY.list(),i=l.findIndex(c=>c.n===p.id),c=l[i];
   const x=`<button class="round dark zoom-x" data-close aria-label="${esc(W('close'))}">${ICON.x}</button>`;if(!c)return `${x}<p class="up-gone">${esc(W('upNone'))}</p>`;

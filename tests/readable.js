@@ -19,6 +19,8 @@ window.READABLE=()=>{
       if(b[3]>0){layers.push({b,at:op})}
       if(+c.opacity<1){op*=+c.opacity}
       if(e.classList.contains('pop-sheet')&&T.look==='photo'){layers.push({b:parse(T.vars['--sheet'].replace('/',' ')),at:op});onPhoto=true;break}
+      /* a menu with the pop-up picture faintly behind it */
+      if(T.look==='photo'&&e.matches('.lib-menu,.ls-menu,.ls-pop,.lb-bar,.qs-kmenu,.sb-drop')){layers.push({b:parse(T.vars[e.closest('.pop-sheet')?'--q-menu-k':'--menu-k'].replace('/',' ')),at:op});onPhoto=true;break}
       if(c.backgroundImage!=='none')img=true;
       if(b[3]>=1&&op===1)break}
     if(off||img)continue;

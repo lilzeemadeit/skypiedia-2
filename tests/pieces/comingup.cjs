@@ -1,17 +1,18 @@
-// The two extras on home: a row of cards that aren't out yet, and the dates. Both off until switched on in themes.
+// The two extras on home: a row of cards that aren't out yet, and the dates. Both off until switched on, on your account page
+// (until 2027-01-01 the switches were part of each theme; Z moved them so they belong to the person).
 module.exports=async({open,check})=>{
   const at=async(p,day)=>{await p.addInitScript(d=>{const go=()=>{if(typeof DAY!=='undefined')DAY.now=()=>d;else setTimeout(go,0)};document.addEventListener('DOMContentLoaded',()=>{DAY.now=()=>d;nav.redraw()})},day);await p.reload();await p.waitForTimeout(300)};
   const pops=p=>p.getAttribute('#app','data-pops'),tx=(p,s)=>p.textContent(s),wait=(p,n=150)=>p.waitForTimeout(n);
   let p=await open({test:1});await at(p,'2026-12-29');
   check('a fresh home shows neither extra',!(await p.$('.home-part')));
-  await p.click('#namepill');await wait(p);await p.click('[data-thopen="extras"]');await wait(p);
-  check('the theme page has both switches, off to begin with',(await p.$$('[data-exflip][aria-checked="false"]')).length===2&&/none/.test(await tx(p,'[data-thopen="extras"]')));
-  await p.click('[data-exflip="gallery"]');await wait(p);
-  check('switching on new cards leaves dates off and keeps the line open',await p.evaluate(()=>THEME.cur().gallery===true&&!THEME.cur().calendar)&&!!(await p.$('[data-exflip="gallery"].on')));
+  await p.click('#namepill');await wait(p);  check('your account has both switches, off to begin with',(await p.$$('#ac-home [data-homeshow][aria-checked="false"]')).length===2);
+  await p.click('[data-homeshow="gallery"]');await wait(p);
+  check('switching on new cards leaves dates off',await p.evaluate(()=>HOMESHOW.on('gallery')&&!HOMESHOW.on('calendar'))&&!!(await p.$('[data-homeshow="gallery"].on')));
+  check('what shows on home is yours: picking another theme or making one does not change it, and themes have no such line',await p.evaluate(()=>{THEME.use('paper');const a=HOMESHOW.on('gallery');THEME.copy(THEME.cur(),'x');const b=HOMESHOW.on('gallery')&&!HOMESHOW.on('calendar'),c=SCREENS.themes({});THEME.remove(THEME.cur().id);THEME.use('sky');return a&&b&&!/extras/.test(c)}));
   await p.goBack();await wait(p);
   check('home then shows the row of new cards, without the dates',!!(await p.$('#home-gallery'))&&!(await p.$('#home-calendar')));
   check('with only the cards on, home still fits a phone without scrolling',await p.evaluate(()=>document.documentElement.scrollHeight<=innerHeight));
-  await p.click('#namepill');await wait(p);if(!(await p.$('[data-exflip]')))await p.click('[data-thopen="extras"]');await p.click('[data-exflip="calendar"]');await wait(p);await p.goBack();await wait(p);await p.reload();await wait(p,350);
+  await p.click('#namepill');await wait(p);await p.click('[data-homeshow="calendar"]');await wait(p);await p.goBack();await wait(p);await p.reload();await wait(p,350);
   check('with both on, refresh keeps both, cards above dates',await p.evaluate(()=>{const a=document.querySelector('#home-gallery'),b=document.querySelector('#home-calendar');return a&&b&&a.getBoundingClientRect().bottom<=b.getBoundingClientRect().top}));
   // cards
   const n=await p.$$eval('.up-c',a=>a.length);check('every new card has a name, and the row says when the set is out',n===18&&/East Blue · out jan 29/.test(await tx(p,'#home-gallery .up-h')));
@@ -41,12 +42,12 @@ module.exports=async({open,check})=>{
   await p.goBack();await wait(p,200);check('back closes only the dates',(await pops(p))===''&&!!(await p.$('#home-calendar')));
   await p.click('#home-calendar .da-row:last-of-type');await wait(p);check('tapping a date on home opens its month',/january 2027/.test(await tx(p,'.da-mh')));await p.click('.pop-head [data-close]');await wait(p,200);
   check('the weekday lines up: january 29, 2027 is a friday',await p.evaluate(()=>{nav.pop('dates',{m:'2027-01'});const g=[...document.querySelectorAll('.da-g>*')];const i=g.indexOf(document.querySelector('[data-daday="2027-01-29"]'));nav.close();return i%7===5}));await wait(p,200);
-  await p.click('#namepill');await wait(p);if(!(await p.$('[data-exflip]')))await p.click('[data-thopen="extras"]');await p.click('[data-exflip="gallery"]');await wait(p);await p.click('[data-exflip="calendar"]');await wait(p);await p.goBack();await wait(p);
+  await p.click('#namepill');await wait(p);await p.click('[data-homeshow="gallery"]');await wait(p);await p.click('[data-homeshow="calendar"]');await wait(p);await p.goBack();await wait(p);
   check('switching both off again brings back the simple home',!(await p.$('.home-part')));
-  await p.evaluate(()=>{THEME.edit({gallery:true,calendar:true});nav.redraw()});
+  await p.evaluate(()=>{HOMESHOW.set('gallery',1);HOMESHOW.set('calendar',1);nav.redraw()});
   // looks
-  const bad=await p.evaluate(()=>{const out=[],keep=JSON.stringify(store.get().themes);for(const wd of ['casual','formal'])for(const t of THEME.READY){store.get().themes={cur:'x',mine:[{...t,id:'x',ready:false,word:wd,gallery:true,calendar:true}]};THEME.apply();
-    for(const s of [{name:'home'},{name:'home',pops:[{name:'dates',params:{m:'2027-01'}}]},{name:'account',params:{open:'extras'}}]){nav.show({params:{},pops:[],...s});out.push(...READABLE().filter(x=>!/up-/.test(x)).map(x=>t.name+' '+x));if(document.documentElement.scrollWidth>innerWidth)out.push('wide '+t.name)}}
+  const bad=await p.evaluate(()=>{const out=[],keep=JSON.stringify(store.get().themes);for(const wd of ['casual','formal'])for(const t of THEME.READY){store.get().themes={cur:'x',mine:[{...t,id:'x',ready:false,word:wd}]};THEME.apply();
+    for(const s of [{name:'home'},{name:'home',pops:[{name:'dates',params:{m:'2027-01'}}]},{name:'account'}]){nav.show({params:{},pops:[],...s});out.push(...READABLE().filter(x=>!/up-/.test(x)).map(x=>t.name+' '+x));if(document.documentElement.scrollWidth>innerWidth)out.push('wide '+t.name)}}
     store.get().themes=JSON.parse(keep);THEME.apply();nav.redraw();return out});
   check('every word is easy to read in all six themes and nothing spills off the side',!bad.length,[...new Set(bad)].slice(0,6).join(' | '));
   // time passing
@@ -54,4 +55,7 @@ module.exports=async({open,check})=>{
   await at(p,'2027-02-05');check('dates that have passed are gone',!/EB-06/.test(await tx(p,'#home-calendar')));
   await p.evaluate(()=>nav.pop('dates',{k:'pre'}));await wait(p);check('once the last pre-order date has passed, pre-orders says plainly that none are announced',/no pre-order dates announced yet/.test(await tx(p,'.da-list')));await p.goBack();await wait(p,200);
   await at(p,'2028-01-01');check('with nothing left, the dates say so instead of breaking',/nothing on the calendar yet/.test(await tx(p,'#home-calendar'))&&await p.evaluate(()=>SCREENS.dates({}).includes('da-g')));
+  // from when they were part of a theme
+  p=await open({test:1,seed:{'skypiedia2.v1':{v:1,decks:[],lists:[],themes:{cur:'t1',mine:[{id:'t1',name:'mine',bg:['#eceef3','#e5e8ee','#dce0e8'],glow:'#ffffff',shade:'#cfd5e0',accent:'#2563c9',panel:'light',look:'glass',word:'casual',title:{k:'app'},hl:['#f2c14e','#3cc8b4','#e8607a','#5b9cf0','#a77cf0','#f0904a','#7ccf6a'],calendar:true}]}}}});
+  check('someone who had dates switched on in their theme still has them on home, now as their own setting',await p.evaluate(()=>!!document.querySelector('#home-calendar')&&!document.querySelector('#home-gallery')&&!('calendar' in THEME.cur())&&HOMESHOW.on('calendar')));
 };

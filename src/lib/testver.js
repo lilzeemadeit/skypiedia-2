@@ -7,7 +7,7 @@ const TESTV={
   begin(){if(TESTV.on&&localStorage.getItem(CONFIG.keys.state)===null)TESTV.copy()},
   copy(){const real=localStorage.getItem(REALKEYS.state);let s={};try{s=JSON.parse(real)||{}}catch(e){}
     for(const k of Object.keys(localStorage))if(k.startsWith(CONFIG.keys.photo))localStorage.removeItem(k);
-    localStorage.setItem(CONFIG.keys.state,JSON.stringify(s));store._s=null;
+    localStorage.setItem(CONFIG.keys.state,JSON.stringify(s));store._s=null;THEME.undo();
     for(const t of (s.themes||{}).mine||[])for(const x of THEME.pics(t)){const ph=localStorage.getItem(REALKEYS.photo+x.id);if(ph)PHOTO.keep(x.id,ph)}},
   /* the top of the account page: who's signed in (with the email, since you can have several), then what the test version is */
   card(p){const b=(k,w,c)=>`<button class="btn ${c}" data-testv="${k}">${esc(W(w))}</button>`,a=AUTH.cur(),n=AUTH.name(),go=`data-acdo="in" ${AUTH.busy?'disabled':''}`;

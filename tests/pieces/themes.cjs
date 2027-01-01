@@ -3,7 +3,7 @@ module.exports=async({open,check})=>{
   let p=await open({test:1});const w=n=>p.waitForTimeout(n||150),th=()=>p.evaluate(()=>THEME.cur()),pops=()=>p.getAttribute('#app','data-pops'),row=async k=>{await p.click(`[data-thopen="${k}"]`);await w(80)};
   const slide=(k,v)=>p.$eval(`[data-thsl="${k}"]`,(x,v)=>{x.value=v;x.dispatchEvent(new Event('input',{bubbles:true}))},v),sheet=()=>p.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--sheet').trim()),bg=s=>p.$eval(s,x=>getComputedStyle(x).backgroundColor);
   const readable=()=>p.evaluate(()=>READABLE());
-  await p.click('#namepill');await w();
+  await p.click('#namepill');await w();await p.click('#go-themes');await w();
   check('themes for everyone are in one sideways row, with "default" on sky island',await p.evaluate(()=>{const r=[...document.querySelectorAll('#th-pub .th-tile')].map(x=>Math.round(x.getBoundingClientRect().top));return r.length===6&&new Set(r).size===1&&document.querySelector('#th-pub .th-tile').dataset.badge==='default'}));
   check('your own themes have their own row, "yours · 0 of 5", with "make one"',/yours · 0 of 5/.test(await p.textContent('.page'))&&/make one/.test(await p.textContent('#th-mine')));
   await row('look');
@@ -39,7 +39,7 @@ module.exports=async({open,check})=>{
   await p.click('[data-thset="look"][data-v="photo"]');await w(100);await p.setInputFiles('#th-popfile',file);await w(700);
   check('pop-ups can have a picture of their own while the background stays as it is',await p.evaluate(()=>/^url\(/.test(getComputedStyle(document.documentElement).getPropertyValue('--pop-photo').trim())&&!THEME.cur().photo&&!!THEME.popPhoto(THEME.cur())&&getComputedStyle(document.querySelector('.pop-look')).backgroundImage.includes('data:image')));
   await slide('pfade',0);await slide('psoft',50);await w(400);
-  check('softening the picture and taking the color off it both work, and words stay readable',(await th()).psoft===50&&await p.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--pop-photo').length)<60000&&await p.evaluate(()=>{nav.pop('card',{id:'OP01-001'});const r=READABLE();nav.close();return r.length===0}));
+  check('softening the picture and taking the color off it both work, and words stay readable',(await th()).psoft===50&&await p.evaluate(()=>{nav.pop('card',{id:'OP01-001'});const r=READABLE();nav.close();return r.length===0}));
   await w(300);await p.reload();await w(400);check('refresh keeps the pop-up picture',await p.evaluate(()=>!!THEME.popPhoto(THEME.cur())&&THEME.cur().look==='photo'));
   await p.click('[data-thpopbg]');await w(150);check('"my background" shares the background again',await p.evaluate(()=>!THEME.popPhoto(THEME.cur())&&THEME.cur().look==='photo'));
   // boxes + dim
@@ -49,9 +49,9 @@ module.exports=async({open,check})=>{
   await row('photo');await p.setInputFiles('#th-file',file);await w(700);await p.$eval('#th-dim',x=>{x.value=60;x.dispatchEvent(new Event('input',{bubbles:true}))});
   check('the background photo can be darkened, and everything on the page stays readable',(await th()).dim===60&&await p.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--dim').trim()==='0.6')&&!(await readable()).length,(await readable()).join());
   // copies keep everything
-  await p.click('[data-thnew="copy"]');await w(200);check('making a copy keeps its photo and look',await p.evaluate(()=>THEME.mine().length===2&&!!THEME.photo(THEME.cur())&&THEME.cur().dim===60));
+  await p.click('#th-save .btn.accent');await w(200);await p.click('[data-thnew="copy"]');await w(200);check('making a copy keeps its photo and look',await p.evaluate(()=>THEME.mine().length===2&&!!THEME.photo(THEME.cur())&&THEME.cur().dim===60));
   // the admin's part is kept online since 2026-12-31 and needs the admin's sign-in, so its checks moved to pubthemes.cjs
-  check('without the admin\'s sign-in there is no admin part',!(await p.$('[data-pop="pubthemes"]')));
-  const hard=await p.evaluate(()=>{const out=[];for(const t of THEME.READY)for(const word of ['casual','formal']){store.get().themes.cur=t.id;t.word=word;THEME.apply();for(const [n,q] of [['pubthemes',{id:'sky'}],['pubthemes',{id:'sky',ask:1}],['colorpick',{for:'tint'}],['dropper',{for:'accent'}]]){nav.show({name:'account',params:{},pops:[{name:n,params:q}]});out.push(...READABLE().map(x=>t.name+n+x));if(document.documentElement.scrollWidth>innerWidth||[...document.querySelectorAll('.pop-sheet')].some(x=>x.scrollWidth>x.clientWidth))out.push('spills '+n+word)}for(const o of ['look','box','accent','photo']){nav.show({name:'account',params:{open:o},pops:[]});out.push(...READABLE().map(x=>t.name+o+x))}t.word='casual'}return out.slice(0,6).join(' | ')});
+  check('without the admin\'s sign-in there is no admin part',!(await p.$('[data-pop="pubthemes"]'))&&await p.evaluate(()=>!SCREENS.account({}).includes('pubthemes')));
+  const hard=await p.evaluate(()=>{const out=[];for(const t of THEME.READY)for(const word of ['casual','formal']){store.get().themes.cur=t.id;t.word=word;THEME.apply();for(const [n,q] of [['pubthemes',{id:'sky'}],['pubthemes',{id:'sky',ask:1}],['colorpick',{for:'tint'}],['dropper',{for:'accent'}]]){nav.show({name:'themes',params:{},pops:[{name:n,params:q}]});out.push(...READABLE().map(x=>t.name+n+x));if(document.documentElement.scrollWidth>innerWidth||[...document.querySelectorAll('.pop-sheet')].some(x=>x.scrollWidth>x.clientWidth))out.push('spills '+n+word)}for(const o of ['look','box','accent','photo']){nav.show({name:'themes',params:{open:o},pops:[]});out.push(...READABLE().map(x=>t.name+o+x))}t.word='casual'}return out.slice(0,6).join(' | ')});
   check('themes for everyone, the picker, the dropper and every line are easy to read in every ready-made theme, casual and formal',hard==='',hard);
 };

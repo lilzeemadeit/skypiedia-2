@@ -23,7 +23,8 @@ SCREENS.pubthemes.popup=true;
     if(x.dataset.puup)return send(PUB.up(THEME.byId(x.dataset.puup)),{up:0});
     switch(x.dataset.pu){
       case 'open':return set({id:p.id===id?'':id});
-      case 'edit':THEME.use(id);return nav.closeAll();
+      case 'edit':{const c=nav.cur();nav.replace({name:'themes',params:{},pops:[],depth:c.depth});if(THEME.saved().id===id)return;
+        if(THEME.dirty())return nav.pop('themesave',{next:{use:id}});THEME.use(id);return nav.redraw()}
       case 'name':set({nm:1});{const i=document.getElementById('pu-name');i.focus();i.select()}return;
       case 'def':return send(PUB.setDef(id),{id:''});
       case 'down':return set({ask:1});

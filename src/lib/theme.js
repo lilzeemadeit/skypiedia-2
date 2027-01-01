@@ -3,7 +3,7 @@
      bg [3 colors] + glow, or your photo (px, py, zoom, tone) · accent · panel (dark / light) · look (glass / solid / photo:
      how pop-ups look) · title (what home says) · word (casual / formal) · hl (7 highlight colors)
    Pop-ups have choices of their own (Z, 2026-12-29): tint (any exact color, '' = matches the theme) · clear (glass: 10 see-through
-     to 100 solid) · pop, popTone (a picture just for pop-ups) · pfade, psoft (that picture faded / softened).
+     to 100 solid) · popfit ('fill' or 'small'), psize (small: how wide, % of the pop-up), ppx, ppy (where it sits, 0 to 100) · pop, popTone (a picture just for pop-ups) · pfade, psoft (that picture faded / softened).
    Boxes on the page: box {c color, k 0 to 100 how solid}. Background photo: dim (0 to 80).
    Ready-made themes never change; editing one makes your own copy. You can have up to 5.
    Saved: store.themes = {cur, mine:[…]}; each photo has its own key (CONFIG.keys.photo + theme id). */
@@ -23,36 +23,63 @@ const THEME={
   pub(){return PUB.list()},
   all(){return [...THEME.pub(),...THEME.mine()]},
   byId(id){return [...THEME.READY,...PUB.added(),...THEME.mine()].find(t=>t.id===id)},
-  cur(){return THEME.byId((store.get().themes||{}).cur)||THEME.byId(PUB.def())||THEME.READY[0]},
+  /* the theme in use. While you're changing it on the themes page that's your unsaved version, so you see it as you go */
+  cur(){const t=THEME.saved(),d=THEME.draft();return d&&d.id===t.id&&nav.cur().name==='themes'?d:t},
+  saved(){return THEME.byId((store.get().themes||{}).cur)||THEME.byId(PUB.def())||THEME.READY[0]},
   /* ready-made names follow the wording: "sky island" / "Sky island"; yours stay as you typed them */
   name(t){return t.ready&&THEME.cur().word==='formal'?t.name[0].toUpperCase()+t.name.slice(1):t.name},
   _s(){const s=store.get();s.themes=s.themes||{};s.themes.mine=s.themes.mine||[];return s.themes},
-  use(id){THEME._s().cur=id;store.save();THEME.apply()},
+  use(id){THEME.undo();THEME._s().cur=id;store.save();THEME.apply()},
   /* change is up to you, or does it make your own copy first? (ready-made ones, and everyone's unless you're the admin) */
   locked(t){return !!t.ready||!!t.pub&&!(t.net&&PUB.admin())},
+  /* ---- changes you haven't saved (Z, 2026-12-31: nothing sticks until you tap save). Kept on this device, so a refresh doesn't
+     lose them: CONFIG.keys.draft = the changed theme, its new pictures under "draft" and "draftpop" ---- */
+  _d:undefined,_dp:{},
+  draft(){if(THEME._d===undefined){let d=null;try{d=JSON.parse(localStorage.getItem(CONFIG.keys.draft))}catch(e){}THEME._d=d&&d.id&&THEME.byId(d.id)?d:null;
+      if(THEME._d)for(const k of ['','pop']){const x=THEME.here('draft'+k);if(x&&d['np'+k])THEME._dp[k]={v:d['np'+k],data:x}}}return THEME._d},
+  dirty(){const d=THEME.draft(),t=THEME.saved();return !!d&&d.id===t.id&&JSON.stringify(THEME._bare(d))!==JSON.stringify(t)},
+  _bare(d){const {draft,np,nppop,...t}=d;return JSON.parse(JSON.stringify(t))},
+  try(patch){const t=THEME.saved();let d=THEME.draft();if(!d||d.id!==t.id){THEME.undo();d=THEME._d={...JSON.parse(JSON.stringify(t)),draft:true}}
+    Object.assign(d,patch);try{localStorage.setItem(CONFIG.keys.draft,JSON.stringify(d))}catch(e){}THEME.apply();SAVEBAR.show();return d},
+  tryPic(k,v,data){THEME.try({['np'+k]:v});THEME._dp[k]={v,data};PHOTO.keep('draft'+k,data)},
+  undo(){THEME._d=null;THEME._dp={};localStorage.removeItem(CONFIG.keys.draft);THEME._drop('draft')},
+  /* keep the changes on the theme itself. '' = saved, or the word for why not */
+  save(){const d=THEME.draft(),t=THEME.saved();if(!d||d.id!==t.id)return '';if(THEME.locked(t))return THEME.saveNew(W('thMyCopy',t.name));
+    const patch=THEME._bare(d),fresh={};for(const k of ['','pop']){const s=k?'pop':'photo',m=THEME._dp[k];if(m&&m.v===d[s]&&d[s]!==t[s])fresh[k]=m}
+    THEME._drop('draft');for(const k in fresh)if(!THEME.setPic(t,k,fresh[k].v,fresh[k].data)){for(const q in THEME._dp)PHOTO.keep('draft'+q,THEME._dp[q].data);return 'thNoRoom'}
+    if(!t.net)for(const k of ['','pop'])if(!patch[k?'pop':'photo'])try{localStorage.removeItem(CONFIG.keys.photo+t.id+k)}catch(e){}
+    THEME.undo();const only={};for(const k in patch)if(JSON.stringify(patch[k])!==JSON.stringify(t[k]))only[k]=patch[k];THEME.edit(only);return ''},
+  saveNew(name){const t=THEME.cur();if(PUB.waiting(THEME.saved())&&!THEME.full(t,'')&&!THEME.full(t,'pop'))return 'thWait';if(THEME.mine().length>=THEME.MAX)return 'thFull';
+    return THEME.copy(THEME.draft()||t,name&&!THEME.mine().some(x=>x.name===name)?name:THEME.nextName(name||t.name))?'':'thNoRoom'},
+  /* your changes as a new copy, in the place of one of your own (you have as many as there's room for). Only gone once the new one is kept */
+  swap(id){const s=THEME._s(),i=s.mine.findIndex(x=>x.id===id),t=THEME.saved();if(i<0)return THEME.saveNew();const old=s.mine[i],pics=['','pop'].map(k=>THEME.here(id+k));
+    s.mine=s.mine.filter(x=>x.id!==id);THEME._drop(id);const m=THEME.saveNew(THEME.locked(t)?W('thMyCopy',t.name):'');
+    if(m){s.mine.splice(i,0,old);pics.forEach((d,j)=>d&&PHOTO.keep(id+(j?'pop':''),d));store.save()}return m},
+  nextName(n){const base=n.replace(/ \d+$/,''),used=new Set(THEME.mine().map(x=>x.name));let i=2;while(used.has(base+' '+i))i++;return (base+' '+i).slice(0,40)},
+  _new(t,k){const m=t.draft&&THEME._dp[k];return m&&m.v===(k?t.pop:t.photo)?m.data:''},
   /* a theme's own big picture, '' while one of everyone's is still on its way (photo() shows its small one meanwhile) */
-  full(t,k){const v=k?t.pop:t.photo;return !v?'':t.net?PUB.pic(t,k):THEME.here(t.id+k)},
-  photo(t){if(!t.photo)return '';if(t.net)return PUB.pic(t,'')||t.thumb||'';try{return localStorage.getItem(CONFIG.keys.photo+t.id)||''}catch(e){return ''}},
-  popPhoto(t){if(!t.pop)return '';if(t.net)return PUB.pic(t,'pop');try{return localStorage.getItem(CONFIG.keys.photo+t.id+'pop')||''}catch(e){return ''}},
+  full(t,k){const v=k?t.pop:t.photo;return !v?'':THEME._new(t,k)||(t.net?PUB.pic(t,k):THEME.here(t.id+k))},
+  photo(t){if(!t.photo)return '';const n=THEME._new(t,'');if(n)return n;if(t.net)return PUB.pic(t,'')||t.thumb||'';try{return localStorage.getItem(CONFIG.keys.photo+t.id)||''}catch(e){return ''}},
+  popPhoto(t){if(!t.pop)return '';const n=THEME._new(t,'pop');if(n)return n;if(t.net)return PUB.pic(t,'pop');try{return localStorage.getItem(CONFIG.keys.photo+t.id+'pop')||''}catch(e){return ''}},
   /* every picture a theme keeps: {id: its key, photo: its stamp} */
   pics(t){return [{id:t.id,photo:t.photo},{id:t.id+'pop',photo:t.pop}].filter(x=>x.photo)},
   here(id){try{return localStorage.getItem(CONFIG.keys.photo+id)||''}catch(e){return ''}},
   _drop(id){for(const k of ['','pop'])try{localStorage.removeItem(CONFIG.keys.photo+id+k)}catch(e){}},
   /* your own copy of a theme (picked right away); null when you already have 5, or the photo doesn't fit */
   copy(t,name){const m=THEME._s().mine;if(m.length>=THEME.MAX)return null;
-    const c={...JSON.parse(JSON.stringify(t)),id:'t'+Date.now().toString(36)+m.length,name:name||t.name,from:t.ready||t.pub?t.id:t.from};for(const k of ['ready','pub','net','thumb'])delete c[k];
+    const c={...JSON.parse(JSON.stringify(t)),id:'t'+Date.now().toString(36)+m.length,name:name||t.name,from:t.ready||t.pub?t.id:t.from};for(const k of ['ready','pub','net','thumb','draft','np','nppop'])delete c[k];
     if(!THEME.keepPics(t,c))return null;
-    m.push(c);THEME._s().cur=c.id;store.save();THEME.apply();return c},
-  keepPics(from,to){if(PUB.waiting(from))return false;const a=THEME.full(from,''),b=THEME.full(from,'pop');
+    THEME.undo();m.push(c);THEME._s().cur=c.id;store.save();THEME.apply();return c},
+  keepPics(from,to){if(!from.draft&&PUB.waiting(from))return false;const a=THEME.full(from,''),b=THEME.full(from,'pop');
     if((a&&!PHOTO.keep(to.id,a))||(b&&!PHOTO.keep(to.id+'pop',b))){THEME._drop(to.id);return false}return true},
-  /* change the theme you're using; a ready-made one (or one of everyone's) becomes your own copy first. null = no room for a copy */
-  edit(patch){let t=THEME.cur();if(THEME.locked(t)){t=THEME.copy(t,W('thMyCopy',t.name));if(!t)return null}
+  /* change the theme you're using right away (the theme page uses try() and save() instead); a ready-made one (or one of everyone's) becomes your own copy first. null = no room for a copy */
+  edit(patch){let t=THEME.saved();if(THEME.locked(t)){t=THEME.copy(t,W('thMyCopy',t.name));if(!t)return null}
     Object.assign(t,patch);if(t.net)PUB.touch(t,patch);else store.save();THEME.apply();return t},
   /* a new picture for a theme (k: '' background, 'pop' pop-ups), v = its stamp. false = no room */
   setPic(t,k,v,data){if(t.net){PUB.setPic(t,k,v,data);return true}return PHOTO.keep(t.id+k,data)},
   remove(id){const s=THEME._s(),t=s.mine.find(x=>x.id===id);if(!t)return;
     s.mine=s.mine.filter(x=>x.id!==id);if(s.cur===id)s.cur=t.from||THEME.READY[0].id;
-    THEME._drop(id);
+    THEME.undo();THEME._drop(id);
     store.save();THEME.apply()},
   /* what home says at the top */
   title(t=THEME.cur()){const k=(t.title||{}).k;if(k==='none')return '';if(k==='own')return t.title.v||'';
@@ -81,7 +108,9 @@ const THEME={
       [P+'danger']:C.fit('#ff9c9c',glx,!lt),[P+'caution']:C.fit('#ffc98a',glx,!lt),[P+'wanted']:C.fit('#f3dcb0',glx,!lt)}};
     /* panels: dark or light glass, only as solid as it has to be, or your own color */
     const gink=light?C.INK:C.PAPER,g=t.box?THEME.okInk(t.box.c,gink):tint(.13,.985),menu=t.box?g:tint(.2,.97);
-    const gmin=solid(g,gink,t.box?.1:.55,back,.13),ga=t.box?+(gmin+(1-gmin)*(t.box.k??50)/100).toFixed(2):gmin,glass=back.map(x=>C.over(g,x,ga)),gl=[...glass,menu],ac=accent(back.concat(gl));
+    /* drop-downs and menus show the pop-up picture too (Z, 2026-12-31), faintly: the menu's color stays at least this solid over it */
+    const mpic=t.look==='photo',mtones=mpic?(t.pop&&t.popTone?t.popTone:tones):[],mk=mpic?solid(menu,gink,.8,mtones,.13):1,mover=mtones.map(x=>C.over(menu,x,mk));
+    const gmin=solid(g,gink,t.box?.1:.55,back,.13),ga=t.box?+(gmin+(1-gmin)*(t.box.k??50)/100).toFixed(2):gmin,glass=back.map(x=>C.over(g,x,ga)),gl=[...glass,menu,...mover],ac=accent(back.concat(gl));
     /* pop-ups: their own color (or the theme's), and writing that goes with it */
     const [th,ts]=t.tint?C.hsl(t.tint):[h,s],under=back.concat(glass),pic=t.look==='photo',natural=t.tint?C.ink([t.tint])===C.INK:light;
     /* your own slider: the glass is exactly as clear as you say. What's behind it dims (or brightens) only as much as the words
@@ -96,13 +125,16 @@ const THEME={
     else if(t.look==='glass'&&t.clear==null){sa=solid(sh,qink,qlight?.88:.78,under.concat(dimmed()),.13);sheet=under.concat(dimmed()).map(x=>C.over(sh,x,sa))}
     else if(clear){sa=t.clear/100;dc=clear.dc;dk=clear.dk;sheet=clear.on}
     else sheet=[sh];
-    const qa=solid(qg,qink,.5,sheet,.13),qglass=sheet.map(x=>C.over(qg,x,qa)),qgl=[...sheet,...qglass,qmenu],qac=accent(qgl);
+    /* a small picture leaves the pop-up's plain color showing around it */
+    if(pic&&t.popfit==='small')sheet=sheet.concat(sh);
+    const qa=solid(qg,qink,.5,sheet,.13),qglass=sheet.map(x=>C.over(qg,x,qa)),qmk=mpic?solid(qmenu,qink,.8,mtones,.13):1,qgl=[...sheet,...qglass,qmenu,...mtones.map(x=>C.over(qmenu,x,qmk))],qac=accent(qgl);
     return {tones,popTones,page,glass,sheet,menu,gl,aon:ac.on,pop:{gl:qgl,aon:qac.on,sa,light:qlight},ga,wash:pg.k,vars:{
       '--bg':t.photo?'none':`radial-gradient(60% 40% at 70% 30%,rgb(${C.trio(t.glow)}/.55) 0%,rgb(${C.trio(t.glow)}/0) 60%),radial-gradient(80% 50% at 20% 90%,rgb(${C.trio(t.shade)}/.35) 0%,rgb(${C.trio(t.shade)}/0) 60%),linear-gradient(170deg,${t.bg[0]} 0%,${t.bg[1]} 55%,${t.bg[2]} 100%)`,
       '--bgc':C.over(pg.w,mid,pg.k),'--wash':`rgb(${C.trio(pg.w)}/${+pg.k.toFixed(2)})`,'--wash0':`rgb(${C.trio(pg.w)}/0)`,'--dim':t.photo?(t.dim||0)/100:0,
       '--shadow':pg.ink===C.PAPER?'0 1px 10px rgba(0,0,0,.25)':'none','--ph':`linear-gradient(160deg,${C.fromHsl(h,Math.min(s,.3),.88)},${C.fromHsl(h,Math.min(s,.14),.56)})`,
       '--p-t':pg.ink,'--p-i':C.trio(pg.ink),'--p-o':C.trio(pg.ink===C.PAPER?g:C.PAPER),'--p-s':C.soft(pg.ink,page),'--p-a':C.fit(t.accent,page,pg.ink===C.PAPER),
       ...set('g',gink,g,ga,menu,gl,glass,ac),...set('q',qink,qg,qa,qmenu,qgl,qglass,qac),
+      '--menu-k':`rgb(${C.trio(menu)}/${mk})`,'--q-menu-k':`rgb(${C.trio(qmenu)}/${qmk})`,'--sheet-c':sh,
       '--sheet':`rgb(${C.trio(sh)}/${sa})`,'--dimmer':`rgb(${C.trio(dc)}/${dk})`,'--pill':t.box?g:tint(.11,1)}};
   },
   /* the closest shade of a color that this writing reads on (most colors stay exactly as you picked them) */
@@ -121,12 +153,16 @@ const THEME={
       const [h,s,l]=COLOR.hsl(q[b]),oth=q.filter((x,i)=>i!==b);
       for(let d=6;d<=180;d+=6)for(const k of [h+d,h-d]){const y=COLOR.fromHsl((k+360)%360,Math.max(s,.55),Math.max(.45,Math.min(.72,l)));if(oth.every(o=>COLOR.apart(o,y)>=lim+2))return {a,b,to:y}}
       return {a,b,to:null}}return null},
+  /* softened (photo.js): it takes a blink to make, so the one before stays up meanwhile, and while you slide only the newest is made */
+  async soften(src,n){THEME._want={src,n};if(THEME._busy)return;THEME._busy=true;
+    try{while(THEME._want){const q=THEME._want;THEME._want=null;const d=await PHOTO.soft(q.src,q.n).catch(()=>''),t=THEME.cur(),now=t.look==='photo'&&t.psoft?THEME.popPhoto(t)||THEME.photo(t):'';
+      if(d&&now===q.src){document.documentElement.style.setProperty('--pop-photo',`url(${d})`);THEME._sof=q.src.length+q.src.slice(-40)}await new Promise(r=>setTimeout(r))}}finally{THEME._busy=false}},
   apply(){const t=THEME.cur();if(t.net)PUB.want(t);const v=THEME.colors(t).vars,s=document.documentElement.style,ph=THEME.photo(t),pp=THEME.popPhoto(t);
     for(const k in v)s.setProperty(k,v[k]);
     s.setProperty('--photo',ph?`url(${ph})`:v['--bg']);s.setProperty('--pos',`${t.px??50}% ${t.py??50}%`);s.setProperty('--zoom',t.zoom||1);
-    s.setProperty('--pop-photo',pp?`url(${pp})`:'var(--photo)');s.setProperty('--pop-pos',pp?'50% 50%':'var(--pos)');
-    /* softened: a small version of the picture, which the browser smooths out; it takes a moment to make */
-    const src=pp||ph;if(t.look==='photo'&&t.psoft&&src)PHOTO.soft(src,t.psoft).then(d=>{if(THEME.cur().id===t.id&&THEME.cur().psoft===t.psoft)s.setProperty('--pop-photo',`url(${d})`)}).catch(()=>{});
+    const src=t.look==='photo'&&t.psoft?pp||ph:'';if(!src||THEME._sof!==src.length+src.slice(-40)){THEME._sof='';s.setProperty('--pop-photo',pp?`url(${pp})`:'var(--photo)')}s.setProperty('--pop-pos',t.ppx!=null?`${t.ppx}% ${t.ppy}%`:pp?'50% 50%':'var(--pos)');
+    s.setProperty('--pop-size',t.popfit==='small'&&(pp||ph)?`${t.psize??40}% auto`:'cover');
+    if(src)THEME.soften(src,t.psoft);
     document.documentElement.dataset.look=t.look;
     const m=document.querySelector('meta[name=theme-color]');if(m)m.content=v['--bgc']},
 };

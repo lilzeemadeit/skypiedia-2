@@ -19,7 +19,7 @@ const DATES={
   /* the days a date sits on in the calendar: all of a short one, only the first day of a long one */
   on(x,day){return x.to&&(new Date(x.to)-new Date(x.d))/864e5>7?x.d===day:x.d<=day&&day<=DATES.end(x)},
 };
-HOME_PARTS.push({id:'calendar',order:2,on:()=>!!THEME.cur().calendar,draw:DATES.draw});
+HOME_PARTS.push({id:'calendar',order:2,on:()=>HOMESHOW.on('calendar'),draw:DATES.draw});
 SCREENS.dates=p=>{
   const now=DAY.now(),m0=now.slice(0,7),all=DATES.list(),last=all.reduce((a,x)=>x.d.slice(0,7)>a?x.d.slice(0,7):a,m0);
   let m=p.m||m0;if(m<m0)m=m0;if(m>last)m=last;
@@ -40,9 +40,3 @@ SCREENS.dates.popup=true;
 document.addEventListener('click',e=>{const t=e.target.closest('[data-damon],[data-dakind],[data-daday]');if(!t)return;
   const top=(nav.cur().pops||[]).slice(-1)[0];if(!top||top.name!=='dates')return;e.preventDefault();const a=t.dataset;
   if(a.damon)nav.update({m:a.damon,d:''});else if(a.dakind)nav.update({k:a.dakind,d:''});else nav.update({d:top.params.d===a.daday?'':a.daday})});
-/* the two switches, one line in the theme editor; each theme remembers its own, off to begin with */
-THEME_ROWS.push({k:'extras',order:20,label:'exRow',
-  val:t=>esc(W(t.gallery&&t.calendar?'exBoth':t.gallery?'exCards':t.calendar?'exDates':'exNone')),
-  draw:t=>[['gallery','exCards','exCardsSub'],['calendar','exDates','exDatesSub']].map(([k,a,b])=>`<div class="ex-row"><span><b>${esc(W(a))}</b><span class="sub">${esc(W(b))}</span></span><button class="dk-switch${t[k]?' on':''}" data-exflip="${k}" role="switch" aria-checked="${!!t[k]}" aria-label="${esc(W(a))}"><i></i></button></div>`).join('')});
-document.addEventListener('click',e=>{const t=e.target.closest('[data-exflip]');if(!t)return;e.preventDefault();
-  const k=t.dataset.exflip,ok=THEME.edit({[k]:!THEME.cur()[k]});nav.update({msg:ok?'':'thFull'})});

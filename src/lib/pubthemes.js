@@ -21,7 +21,8 @@ const PUB={
   clean({id,name,spec:s}){const col=c=>/^#[0-9a-f]{6}$/i.test(c),cols=(a,n)=>Array.isArray(a)&&a.length===n&&a.every(col),B=THEME.READY[0];
     if(!/^p[a-z0-9]{1,24}$/.test(id)||!s||!cols(s.bg,3)||!col(s.accent))return null;const t={...s,id,name:String(name),pub:true,net:true};delete t.ready;delete t.from;
     for(const k of ['glow','shade'])if(!col(t[k]))t[k]=B[k];if(!cols(t.hl,7))t.hl=HLSET;if(t.tint&&!col(t.tint))t.tint='';if(t.box&&!col(t.box.c))t.box=null;else if(t.box)t.box={c:t.box.c,k:+t.box.k||0};
-    for(const k of ['tone','popTone'])if(!cols(t[k],5))t[k]=null;for(const k of ['px','py','zoom','dim','clear','pfade','psoft','photo','pop'])if(t[k]!=null&&t[k]!==false)t[k]=+t[k]||0;
+    for(const k of ['tone','popTone'])if(!cols(t[k],5))t[k]=null;for(const k of ['px','py','zoom','dim','clear','pfade','psoft','photo','pop','ppx','ppy','psize'])if(t[k]!=null&&t[k]!==false)t[k]=+t[k]||0;
+    if(t.popfit!=='small')t.popfit='fill';if(t.ppx==null||t.ppy==null)t.ppx=t.ppy=null;
     if(!['glass','solid','photo'].includes(t.look))t.look='glass';if(t.panel!=='light')t.panel='dark';if(t.word!=='formal')t.word='casual';if(!t.title||typeof t.title!=='object')t.title={k:'app'};if(!PUB.isPic(t.thumb))delete t.thumb;return t},
   isPic(x){return typeof x==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(x)},
   async load(){
@@ -61,7 +62,7 @@ const PUB={
     PUB._set=true;Object.assign(c,value);PUB._keep();THEME.apply();return true},
   setDef(id){return PUB._sets({def:id})},
   back(id){return PUB._sets({off:PUB.c().off.filter(x=>x!==id)})},
-  _spec(t){const {id,name,pub,net,ready,from,...s}=t;return s},
+  _spec(t){const {id,name,pub,net,ready,from,draft,np,nppop,...s}=t;return s},
   async _thumb(t,photo){if(photo)try{t.thumb=await PHOTO.thumb(photo)}catch(e){delete t.thumb}else delete t.thumb},
   /* a copy goes up, so changing your own theme later doesn't change everybody's. null = it couldn't be saved */
   async up(t){const c={...JSON.parse(JSON.stringify(t)),id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),pub:true,net:true};delete c.ready;delete c.from;
