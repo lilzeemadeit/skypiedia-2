@@ -45,10 +45,10 @@ module.exports=async({open,check})=>{
 
   /* ---- typing what a card does drops down every kind of it, whose card and what it is (Z, 2027-01-01) ---- */
   const D=await p.evaluate(()=>{const s=q=>SB.b.suggest([],q,null),say=q=>s(q).groups.flatMap(g=>g.items.map(x=>TERMS.label(x.t,1))),miss=(q,w)=>{const a=say(q);return w.filter(x=>!a.includes(x)).map(x=>q+' > '+x)},ids=(v,o={})=>QS.run({all:1,terms:[{k:'our',v,op:'and'}],...o},null).map(c=>c.id);
-    const lost=[...miss('trash',["trashes opponent's character",'trashes your own character',"trashes opponent's life",'trashes your own life',"trashes cards from opponent's hand",'trashes cards from your hand','trashes from your deck','plays a card from your trash']),
-      ...miss('k.o.',["k.o.s opponent's character",'k.o.s your own character','protects your own characters']),...miss('ko',["k.o.s opponent's character",'k.o.s your own character']),
-      ...miss('life',["trashes opponent's life",'trashes your own life','adds to your life','takes your own life into hand',"puts opponent's life into their hand"]),...miss('cost',["lowers cost of opponent's characters",'costs you less to play','raises cost of your characters']),...miss('trashing',["trashes opponent's life"])];
-    const only=[['trash opponents life',"trashes opponent's life"],["opponent's life trash","trashes opponent's life"],['trash your character','trashes your own character']].filter(([q,w])=>say(q).join()!==w&&say(q)[0]!==w).map(x=>x[0]);
+    const lost=[...miss('trash',["Trash opponent's Character",'Trash your Character',"Trash opponent's Life card",'Trash your Life card',"Trash cards from opponent's hand",'Trash cards from your hand','Trash cards from top of your deck','Play a card from trash']),
+      ...miss('k.o.',["K.O. opponent's Character",'K.O. your Character',"Your Character can't be K.O.'d in battle","Your Character can't be K.O.'d by effects"]),...miss('ko',["K.O. opponent's Character",'K.O. your Character']),
+      ...miss('life',["Trash opponent's Life card",'Trash your Life card','Add a card to your Life','Add your Life card to hand',"Add opponent's Life card to their hand"]),...miss('cost',["Give opponent's Character −cost",'Give cards in your hand −cost','Give your Character +cost']),...miss('trashing',["Trash opponent's Life card"])];
+    const only=[['trash opponents life',"Trash opponent's Life card"],["opponent's life trash","Trash opponent's Life card"],['trash your character','Trash your Character']].filter(([q,w])=>say(q).join()!==w&&say(q)[0]!==w).map(x=>x[0]);
     /* every one of them: the number it shows is what tapping it gives, and it says whose cards it's about */
     const bad=[];let seen=0;for(const q of ['trash','ko','life','cost','power','hand','rest','don','red trash','luffy trash','straw hat ko','trash or ko']){const g=s(q);g.groups.forEach(x=>x.items.forEach(y=>{seen++;if(QS.run({all:1,terms:[...(y.whole?[]:g.pre),y.t]},null).length!==y.n)bad.push(q+' > '+TERMS.label(y.t,1))}))}
     const mixed=OURTAGS.filter(o=>o.side==='opp'&&/\byour\b/.test(o.name)||o.side==='you'&&/opponent/.test(o.name)).map(o=>o.name),empty=OURTAGS.filter(o=>!ids(o.id).length).map(o=>o.name),twice=OURTAGS.map(o=>o.name).filter((n,i,a)=>a.indexOf(n)!==i);
@@ -58,7 +58,7 @@ module.exports=async({open,check})=>{
     return {heads:s('trash').groups.slice(0,2).map(g=>g.head).join(' | '),lost:lost.join(' | '),only:only.join(),bad:bad.join(' | '),seen,mixed:[...mixed,...empty,...twice].join(' | '),words:words.slice(0,6).join(' | '),n:OURTAGS.length,
       same:QS.run({q:'trash',all:1},null).length===new Set([...E.CARDS.filter(c=>/\btrash/i.test(c.text+' '+c.trig+' '+c.name)).map(c=>c.id)]).size,
       op:say('op').length<8,names:s('nami').groups[0].head==='card name'&&s('red').groups[0].head==='color'&&s('block').groups[0].head==='ability'}});
-  check('typing "trash", "k.o.", "life" or "cost" drops down every kind of it: your opponent\'s character, your own, life, hand, deck',!D.lost,D.lost);check('under two headings: what it does to your opponent, and what it does for you',D.heads==='what it does to your opponent | what it does for you',D.heads);
+  check('typing "trash", "k.o.", "life" or "cost" drops down every kind of it: your opponent\'s character, your own, life, hand, deck',!D.lost,D.lost);check('under two headings: effects on opponent\'s side, and effects on your side',D.heads==="effects on opponent's side | effects on your side",D.heads);
   check('"trash opponents life" or "trash your character" goes straight to that one, in any order',!D.only,D.only);check(`the number beside each of those ${D.seen} choices is what tapping it gives`,D.seen>90&&!D.bad,D.bad);
   check(`all ${D.n} kinds of effect find cards, none has the same name as another, and none is under the wrong heading`,!D.mixed,D.mixed);check('no card that says it trashes an opponent\'s character, its own, a life or a hand card is missing from its choice',!D.words,D.words);
   check('typing trash and leaving it there still finds every card that says trash',D.same);check('names, colors and abilities still come first when that\'s what you typed',D.names&&D.op);
@@ -81,14 +81,27 @@ module.exports=async({open,check})=>{
     const wrong=[];let told=0;for(const at of ['y','o'])for(const q of ['trash','cost','power','ko','draw','return','life','red power']){const g=say(q,at);g.groups.forEach(h=>h.items.forEach(x=>{told++;if(QS.run({all:1,terms:[...(x.whole?[]:g.pre),x.t]},null).length!==x.n)wrong.push(at+' '+q+' '+TERMS.label(x.t,1))}))}
     const cr=QS.run({all:1,q:'cost reduction'},null).map(c=>c.id),un=new Set([...ids('costdownopp'),...ids('cheaper')]),tt=SB.b.read("lowers power on opponent's turn").map(x=>x.t),vague=OURTAGS.filter(o=>o.both).flatMap(o=>[o.say,o.name]);
     return {sums:sums.slice(0,5).join(),never:never.slice(0,8).join(),pick:pick.slice(0,5).join(),known:known.join(', '),first:first.length,off:off.slice(0,6).join(),told,wrong:wrong.slice(0,5).join(' | '),vague:[...OURTAGS.filter(o=>!o.side&&!o.both).map(o=>o.name),...['cost','power','returns to hand','discard','life'].flatMap(names).filter(n=>vague.includes(n))].join(),
-      cost:cr.length===un.size&&cr.every(i=>un.has(i))&&names('cost reduction').join()==="lowers cost of opponent's characters,costs you less to play",typed:tt.length===1&&tt[0].k==='our'&&tt[0].at==='o'}});
-  check('"cost reduction" asks which one: lowers cost of opponent\'s characters, or costs you less to play; left alone it finds both',V.cost);
+      cost:cr.length===un.size&&cr.every(i=>un.has(i))&&names('cost reduction').join()==="Give opponent's Character −cost,Give cards in your hand −cost",typed:tt.length===1&&tt[0].k==='our'&&tt[0].at==='o'}});
+  check('"cost reduction" asks which one: Give opponent\'s Character −cost, or Give cards in your hand −cost; left alone it finds both',V.cost);
   check('no effect you can pick leaves out whose cards it means',!V.vague,V.vague);
   check('every card of every effect works on your turn, on your opponent\'s, or both; none gets lost in the split',!V.sums,V.sums);
   check('every card the older, vaguer effects found is under one that says whose',!V.never,V.never);
   check('a card that lets you pick either side is under yours, your opponent\'s and "either side"',!V.pick,V.pick);check('22 cards read by hand are on the right turn',!V.known,V.known);
   check(`${V.first} cards that draw, with a single timing ([On Play], [Counter]…), are on that timing's turn`,V.first>60&&!V.off,V.first+' '+V.off);
   check(`with a turn picked, the number beside each of ${V.told} choices is still what tapping it gives`,V.told>60&&!V.wrong,V.wrong);check('"lowers power on opponent\'s turn" is understood when typed',V.typed);
+
+  /* ---- exact game terms, one effect per line (Z, 2027-01-02) ---- */
+  const G=await p.evaluate(()=>{const ids=v=>new Set(QS.run({all:1,terms:[{k:'our',v,op:'and'}]},null).map(c=>c.id)),names=q=>SB.b.suggest([],q,null).groups.flatMap(g=>g.items.filter(x=>x.t.k==='our').map(x=>TERMS.label(x.t,1))),own=OURTAGS.filter(o=>!o.both);
+    const casual=own.filter(o=>/\b(?:searcher|hits|takes?|gets?|picks? up|puts?|under the deck|lowers?|raises?|costs you|stands?|cancels?|something you|right away|ready|pays?)\b/i.test(o.name)&&!/extra turn/.test(o.name)||!/^[A-Z[]/.test(o.name)||/\b(?:don(?!['’!])|k\.o\.|character|leader|stage|life)\b/.test(o.name)).map(o=>o.name);
+    /* one that covers several is exactly the ones it names, added up */
+    const sum=[];for(const [a,b] of [['removal',['ko','bounceopp','bottomopp','trashopp','tolifeopp']],['noko',['nokobattle','nokoeffect','noremove','save']]]){const A=ids(a),B=new Set(b.flatMap(v=>[...ids(v)]));if(A.size!==B.size||[...A].some(i=>!B.has(i)))sum.push(a+' '+A.size+'/'+B.size)}
+    const old=[["lowers cost of opponent's characters",'costdownopp'],['raises your power','powerup'],['searcher','searcher'],['plays from trash','playtrash'],['k.o.s a character','ko'],['mill','mill'],['protects your own characters','noko']].filter(([q,v])=>{const r=SB.read(q);return r.length!==1||r[0].v!==v}).map(x=>x[0]);
+    const spot=[['restleadown','OP04-081'],['restown','OP01-055'],['reststageown','EB02-009'],['restleadopp','OP16-039'],['donopp','OP04-021'],['donlossopp','OP02-085'],['freezedon','OP10-033'],['lifeflip','EB01-040'],['lifedown','EB01-052'],['lookplay','EB01-009'],['revealtop','OP08-049'],['nokobattle','OP03-079'],['nokoeffect','OP02-102'],['noremove','OP10-082'],['save','EB01-008'],['norestown','OP15-024'],['readylead','OP18-024'],['readystage','P-077'],['limitplay','EB05-021'],['limitlead','OP06-026'],['drawopp','OP07-090'],['playopp','OP13-119'],['stagedeckany','OP06-102'],['koall','OP01-094']].filter(([v,i])=>!ids(v).has(i)).map(x=>x.join(' '));
+    const not=[['restown','OP04-081'],['nokobattle','OP02-102'],['nokoeffect','OP03-079'],['searcher','EB01-009'],['ready','OP18-024'],['selflimit','EB05-021']].filter(([v,i])=>ids(v).has(i)).map(x=>x.join(' '));
+    return {casual:casual.join(' | '),sum:sum.join(),old:old.join(' | '),spot:spot.join(', '),not:not.join(', '),cost:names('cost').filter(n=>!/cost/.test(n)).join(' | '),n:own.length}});
+  check(`all ${G.n} effects are named in the cards' own words, nothing casual`,!G.casual,G.casual);check('one that covers several effects is exactly the ones it names, added up',!G.sum,G.sum);
+  check('typing "cost" only offers effects that say cost',!G.cost,G.cost);check('a plain word like cost, power, trash or don typed by itself is still just that word',await p.evaluate(()=>['cost','power','trash','hand','don','character','leader','stage','deck'].every(q=>SB.read(q).every(t=>t.k!=='our'))));check('the older names and short words (searcher, mill…) are still understood',!G.old,G.old);
+  check('24 cards read by hand are each under their own exact effect',!G.spot,G.spot);check('and not under the one next to it (resting a Leader is not resting a Character)',!G.not,G.not);
 
   /* ---- the bar ---- */
   await p.evaluate(()=>nav.go('search'));await w();await fill('thrill');
@@ -108,26 +121,31 @@ module.exports=async({open,check})=>{
   check('a tag added there joins the search under it',(await p.$$('.pop-layer .sc-tag')).length===3);await p.goBack();await w(250);check('and back keeps it',(await tags()).join()==='red,has blocker,cost 4'&&(await n())<before,(await tags()).join()+' '+await n()+' / '+before);
 
   /* the same choices, in every place with the bar */
-  await p.evaluate(()=>nav.go('search',{}));await w();await fill('trash');const row=t=>p.locator('.sb-drop button',{hasText:t}).last(),want=parseInt(await row("trashes opponent's life").locator('i').textContent());
-  check('typing trash on the search page shows the choices under their two headings',(await heads()).slice(0,2).join(' | ')==='what it does to your opponent | what it does for you');
-  await row("trashes opponent's life").click();await w();check("tapping \"trashes opponent's life\" makes it a tag and finds the number it said",(await tags()).join()==="trashes opponent's life"&&(await n())===want&&want>5,`${await n()} / ${want}`);
-  await p.reload();await w(300);check('refresh keeps it',(await tags()).join()==="trashes opponent's life");
-  await p.click('.sb-adv');await w(250);await p.locator('.pop-layer '+q).fill('trash');await w();check('advanced has the same choices in its bar',(await rows()).includes('trashes cards from your hand'));await p.keyboard.press('Escape');await p.click('[data-flopen="does"]');await w();
-  const adv=await p.$$eval('.pop-layer .th-in .fl-lab',a=>a.map(x=>x.textContent));check('and lists them all under "what it does to your opponent", "what it does for you" and "either side"',adv.slice(1).join(' | ')==="whose turn it works on | what it does to your opponent | what it does for you | either side",adv.join(' | '));
-  check('with the one you picked lit up',(await p.$$eval('.pop-layer .th-in .lb-pill.on',a=>a.map(x=>x.textContent).join()))==="trashes opponent's life");await p.goBack();await w(200);
+  await p.evaluate(()=>nav.go('search',{}));await w();await fill('trash');const row=t=>p.locator('.sb-drop button',{hasText:t}).last(),want=parseInt(await row("Trash opponent's Life card").locator('i').textContent());
+  check('typing trash on the search page shows the choices under their two headings',(await heads()).slice(0,2).join(' | ')==="effects on opponent's side | effects on your side");
+  const look=await p.evaluate(()=>{const s=x=>getComputedStyle(document.querySelector('.sb-drop '+x)),h=s('.sb-h'),r=s('button[data-sbpick] span'),c=s('button[data-sbpick] i');return h.color!==r.color&&parseFloat(h.borderLeftWidth)>=3&&parseFloat(h.fontSize)>parseFloat(r.fontSize)&&+h.fontWeight>=800&&+r.fontWeight<600&&parseFloat(c.fontSize)<parseFloat(r.fontSize)});
+  check('headings are bigger, in another color, with a bar beside them, and card counts are smaller than the effects',look);
+  await fill('removal');check('"Remove opponent\'s Character" names every effect it covers, with commas',(await p.locator('.sb-drop small').first().textContent())==='K.O., return to hand, place at bottom of deck, trash, add to Life');await fill('trash');
+  await row("Trash opponent's Life card").click();await w();check("tapping \"Trash opponent's Life card\" makes it a tag and finds the number it said",(await tags()).join()==="Trash opponent's Life card"&&(await n())===want&&want>5,`${await n()} / ${want}`);
+  await p.reload();await w(300);check('refresh keeps it',(await tags()).join()==="Trash opponent's Life card");
+  await p.click('.sb-adv');await w(250);await p.locator('.pop-layer '+q).fill('trash');await w();check('advanced has the same choices in its bar',(await rows()).includes('Trash cards from your hand'));await p.keyboard.press('Escape');await p.click('[data-flopen="does"]');await w();
+  const adv=await p.$$eval('.pop-layer .th-in .fl-side',a=>a.map(x=>x.textContent)),subs=await p.$$eval('.pop-layer .th-in .fl-sub',a=>a.slice(0,5).map(x=>x.textContent));check('and lists them all under opponent\'s side, your side and either side',adv.join(' | ')==="effects on opponent's side | effects on your side | effects on either side, or both",adv.join(' | '));
+  check('with small headings for each part of the game under those',subs.join(' | ')==='Character, Leader, Stage | Cost, power, Counter | Hand, deck, trash | Life | DON!!',subs.join(' | '));
+  check('no filter in advanced runs off the side of the screen',await p.$$eval('.pop-layer .th-in .lb-pill',a=>a.length>90&&a.every(x=>x.getBoundingClientRect().right<=innerWidth-8&&x.scrollWidth<=x.clientWidth+1)));
+  check('with the one you picked lit up',(await p.$$eval('.pop-layer .th-in .lb-pill.on',a=>a.map(x=>x.textContent).join()))==="Trash opponent's Life card");await p.goBack();await w(200);
 
   /* whose turn, by tapping */
-  await p.evaluate(()=>nav.go('search',{}));await w();await fill('power');const pk=t=>p.locator('.sb-drop button[data-sbpick]',{hasText:t}).first(),rn=async t=>parseInt(await pk(t).locator('i').textContent()),any=await rn('raises your power');
-  await p.click('[data-sbturn="o"]');await w();const opp=await rn('raises your power');
+  await p.evaluate(()=>nav.go('search',{}));await w();await fill('power');const pk=t=>p.locator('.sb-drop button[data-sbpick]',{hasText:t}).first(),rn=async t=>parseInt(await pk(t).locator('i').textContent()),any=await rn('Give your Leader or Character +power');
+  await p.click('[data-sbturn="o"]');await w();const opp=await rn('Give your Leader or Character +power');
   check('tapping "opponent\'s turn" keeps the drop-down and the keyboard, and only counts effects that work then',opp>0&&opp<any&&await open_()&&(await foc())==='qs-q'&&(await p.getAttribute('[data-sbturn="o"]','aria-pressed'))==='true',`${opp} of ${any}`);
-  await pk('raises your power').click();await w();check('picking one says the turn on its tag and finds the number it said',(await tags()).join()==="raises your power, on opponent's turn"&&(await n())===opp,`${await n()} / ${opp}`);
-  await p.reload();await w(300);check('refresh keeps the turn',(await tags()).join()==="raises your power, on opponent's turn");
+  await pk('Give your Leader or Character +power').click();await w();check('picking one says the turn on its tag and finds the number it said',(await tags()).join()==="Give your Leader or Character +power, on opponent's turn"&&(await n())===opp,`${await n()} / ${opp}`);
+  await p.reload();await w(300);check('refresh keeps the turn',(await tags()).join()==="Give your Leader or Character +power, on opponent's turn");
   await fill('cost');check('the next search starts at any turn again',(await p.getAttribute('[data-sbturn=""]','aria-pressed'))==='true');
   await fill('trash on opponents turn');check('typing the turn lights up its button',(await p.getAttribute('[data-sbturn="o"]','aria-pressed'))==='true');
   await p.click('[data-sbturn="y"]');await w();check('and tapping another one takes those words out',(await p.inputValue(q))==='trash'&&(await p.getAttribute('[data-sbturn="y"]','aria-pressed'))==='true',await p.inputValue(q));
   await fill('straw hat');check('a search with no effects in it has no turn buttons',!(await p.$('[data-sbturn]')));await fill('');await p.keyboard.press('Escape');
   await p.click('.sb-adv');await w(250);await p.click('[data-flopen="does"]');await w();check('advanced shows the same turn',(await p.getAttribute('[data-flturn="o"]','aria-pressed'))==='true');
-  await p.click('[data-flturn="y"]');await w();check('changing it there changes the tag',(await p.$$eval('.pop-layer .sc-tag',a=>a.map(x=>x.firstChild.textContent.trim()).join()))==='raises your power, on your turn'&&(await p.$$('.pop-layer .th-in .lb-pill.on')).length===1);
+  await p.click('[data-flturn="y"]');await w();check('changing it there changes the tag',(await p.$$eval('.pop-layer .sc-tag',a=>a.map(x=>x.firstChild.textContent.trim()).join()))==='Give your Leader or Character +power, on your turn'&&(await p.$$('.pop-layer .th-in .lb-pill.on')).length===1);
   await p.goBack();await w(200);
 
   /* ---- which search opens where ---- */

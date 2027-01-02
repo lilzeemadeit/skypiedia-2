@@ -5,11 +5,11 @@
 (()=>{
   const seg=(attr,cur,opts)=>`<span class="qs-seg">${opts.map(([v,w])=>`<button class="${cur===v?'on':''}" ${attr}="${v}" aria-pressed="${cur===v}">${esc(W(w))}</button>`).join('')}</span>`;
   const lab=w=>`<div class="fl-lab">${esc(W(w))}</div>`;
-  const chip=(ts,t,label)=>{const s=FL.on(ts,t);return `<button class="lb-pill${s>0?' on':s<0?' fl-no':''}" data-fltap="${esc(JSON.stringify(t))}" aria-pressed="${s>0?'true':s<0?'mixed':'false'}"${s<0?` aria-label="${esc(W('trNo',label||TERMS.label(t,1)))}"`:''}>${esc(label||TERMS.label(t,1))}</button>`};
+  const chip=(ts,t,label)=>{const s=FL.on(ts,t);return `<button class="lb-pill${s>0?' on':s<0?' fl-no':''}" data-fltap="${esc(JSON.stringify(t))}" aria-pressed="${s>0?'true':s<0?'mixed':'false'}"${s<0?` aria-label="${esc(W('trNo',label||TERMS.label(t,1)))}"`:''}>${esc(label||TERMS.label(t,1))}${t.k==='our'?SB.parts(t):''}</button>`};
   const row=(ts,list)=>`<div class="fl-row">${list.map(x=>Array.isArray(x)?chip(ts,...x):chip(ts,x)).join('')}</div>`;
   const places=[['','whAny'],['eff','whEff'],['trg','whTrg']];
   /* groups = [heading or '', [[value, name], …]] */
-  const looked=(id,groups)=>(ts,o)=>{const w=FL.where(ts,id,o),at=id==='does'?FL.turn(ts,o):'';return lab('flWhere')+seg(`data-flwhere="${id}" data-v`,w,places)+(id==='does'?lab('sbTurn')+seg('data-flturn',at,SB.TURNS):'')+groups(ts).map(([h,vals])=>(h?lab(h):'')+row(ts,vals.map(([v,n])=>[FL.term(id,v,w,at),n]))).join('')};
+  const looked=(id,groups)=>(ts,o)=>{const w=FL.where(ts,id,o),at=id==='does'?FL.turn(ts,o):'';return lab('flWhere')+seg(`data-flwhere="${id}" data-v`,w,places)+(id==='does'?lab('sbTurn')+seg('data-flturn',at,SB.TURNS):'')+groups(ts).map(([h,vals])=>(h?h.startsWith('sh')?`<div class="fl-side">${esc(W(h))}</div>`:`<div class="fl-sub">${esc(W(h))}</div>`:'')+row(ts,vals.map(([v,n])=>[FL.term(id,v,w,at),n]))).join('')};
   /* the words box as a tag */
   const words=o=>({k:'text',v:(o.q||'').trim(),...(o.w?{w:o.w}:{}),...(/\s/.test((o.q||'').trim())&&o.m?{m:o.m}:{})});
   const live=(o,p)=>{const t=words(o);return t.v?`<span class="sub">${esc(W('flLive',E.CARDS.filter(c=>(p.all||E.legal(c))&&TERMS.test(t,c)).length))}</span>${/\s/.test(t.v)?seg('data-flm',o.m||'',[['','mPhrase'],['all','mAll'],['anyw','mAny']]):''}`:''};
@@ -19,7 +19,7 @@
       <div class="th-in" id="fl-live" style="padding:0">${live(o,p)}</div>
       <div class="fl-words"><button class="btn accent" data-fladd="1">${esc(W('flAdd'))}</button><button class="btn dark" data-fladd="0">${esc(W('flOut'))}</button></div>`,
     has:looked('has',()=>[['',E.HAS.filter(h=>h!=='Trigger').map(h=>[h,lc(h)])]]),
-    does:looked('does',ts=>[['shDoesOpp',x=>x.side==='opp'],['shDoesYou',x=>x.side==='you'],['shDoesAny',x=>x.side==='any'||ts.some(t=>t.k==='our'&&t.v===x.id)&&!x.side]].map(([h,f])=>[h,OURTAGS.filter(f).map(x=>[x.id,x.say||x.name])])),
+    does:looked('does',ts=>[['shDoesOpp',x=>x.side==='opp'],['shDoesYou',x=>x.side==='you'],['shDoesAny',x=>x.side==='any'||ts.some(t=>t.k==='our'&&t.v===x.id)&&!x.side]].flatMap(([h,f])=>{const l=OURTAGS.filter(f);return [[h,[]],...[...new Set(l.map(x=>x.z||'r'))].map(z=>['z'+z,l.filter(x=>(x.z||'r')===z).map(x=>[x.id,x.say||x.name])])]})),
     numbers:(ts,o,p,t)=>{const r=FL.range(ts,'power'),pw=[...Array(14).keys()].map(i=>i*1000);
       const sel=(e,v)=>`<select class="qs-num" data-flpow="${e}" aria-label="${esc(W('power')+' '+W(e?'flTo':'flFrom'))}"><option value="">${esc(W('flAnyN'))}</option>${pw.map(n=>`<option value="${n}"${n===v?' selected':''}>${n}</option>`).join('')}</select>`;
       return `${lab('sCost')}<div class="qs-cost">${[...Array(11).keys()].map(n=>{const on=(p.cost||[]).includes(n);return `<button class="${on?'on':''}" data-flcost="${n}" aria-pressed="${on}">${n}</button>`}).join('')}</div>

@@ -172,7 +172,7 @@ function makeBrain(E,OURTAGS,more={}){
     case 'our':{const o=OURTAGS.find(o=>o.id===t.v);return (o.say||o.name)+(t.at?t.at==='y'?', on your turn':", on opponent's turn":'')}case 'said':return `“${t.v}”`;case 'idpart':return 'number '+lc(t.v);case 'inname':return `any “${lc(t.v)}”`;
     case 'id':return `${E.BY[t.v].name} ${t.v}`;case 'idset':return lc(t.v);case 'has':return lc(t.v);
     default:return more.label?more.label(t):lc(t.v)}}
-  const HEADS={type:'type',name:'card name',ability:'ability','what it does':'what it does',opp:"what it does to your opponent",you:'what it does for you',any:'either side',color:'color','kind of card':'kind of card',number:'cost, power, counter',id:'card number',set:'set',attribute:'attribute',rarity:'rarity',block:'block','your tag':'your tag','legal or not':'legal or not',text:'in the card text'};
+  const HEADS={type:'type',name:'card name',ability:'ability','what it does':'what it does',opp:"effects on opponent's side",you:'effects on your side',any:'effects on either side, or both',color:'color','kind of card':'kind of card',number:'cost, power, counter',id:'card number',set:'set',attribute:'attribute',rarity:'rarity',block:'block','your tag':'your tag','legal or not':'legal or not',text:'in the card text'};
   /* the last thing being typed: the longest ending that fits a name, a type or something known; what's before it is kept */
   function tail(q){if(/\S\s+\S/.test(q)&&!known(q)&&doing(q).length)return {pre:'',s:q.trim()};const R=read(q),L=R[R.length-1];
     /* the end is a sentence off a card ("draw 2 cards"): keep it whole */
@@ -223,7 +223,7 @@ function makeBrain(E,OURTAGS,more={}){
     const many=ts=>only?E.CARDS.filter(c=>(!keep||keep(c))&&pass(ts,c)).length:find(ts,keep).flat().length;
     const n=t=>{const ts=[...base,{...t,op}];return many(ts)};
     const g={},tn=turned(s),does=!only&&fits(s).some(x=>x.t.k==='our');fits(s).filter(x=>!only||only.includes(x.g)).forEach(x=>{if(at&&x.t.k==='our'&&!x.t.at)x={...x,t:{...x.t,at}};(g[x.g]=g[x.g]||[]).push(x)});
-    let gs=Object.entries(g).map(([k,xs])=>({k,score:Math.min(...xs.map(x=>x.score)),items:xs.slice().sort((a,b)=>a.score-b.score).slice(0,DO.includes(k)&&norm(s).length>2?99:3)}))
+    let gs=Object.entries(g).map(([k,xs])=>({k,score:Math.min(...xs.map(x=>x.score)),items:xs.slice().sort((a,b)=>a.score-b.score).slice(0,DO.includes(k)&&(norm(s).length>2||norm(s)==='ko')?99:3)}))
       .sort((a,b)=>Math.round(a.score)-Math.round(b.score)||RANK.indexOf(a.k)-RANK.indexOf(b.k));
     /* the kinds of effect count as one, so they never push a name or a type out */
     let left=4;const first=gs.find(x=>DO.includes(x.k));if(first)left--;gs=gs.filter(x=>DO.includes(x.k)||left-->0);

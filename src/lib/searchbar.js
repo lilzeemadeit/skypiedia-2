@@ -37,13 +37,15 @@ const SB={
   html(p,o={}){const ts=p.terms||[];
     return `<div class="sb"><div class="sc-bar" data-sbfocus>${ICON.search}${SC.tags(ts,'data-scop','data-scoff',o.link)}<input id="qs-q" value="${esc(p.q||'')}" placeholder="${esc(W(ts.length?'sbMore':o.ph||'sbPh'))}" aria-label="${esc(W('search'))}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button class="sb-x" data-sbclear aria-label="${esc(W('sbClear'))}"${ts.length||p.q?'':' hidden'}>${ICON.x}</button></div><div class="sb-drop" id="sc-sug" hidden></div></div>`},
   TURNS:[['','trnAny'],['y','trnYours'],['o','trnTheirs']],
-  lit(s,q){const i=s.toLowerCase().indexOf(q.toLowerCase());if(i<0){const ws=q.toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>2).map(w=>w.length>5?w.replace(/(?:ing|es|s)$/,''):w);return ws.length?s.split(/(\s+)/).map(x=>{const w=ws.find(w=>x.toLowerCase().startsWith(w));return w?`<mark>${esc(x.slice(0,w.length))}</mark>${esc(x.slice(w.length))}`:esc(x)}).join(''):esc(s)}return `${esc(s.slice(0,i))}<mark>${esc(s.slice(i,i+q.length))}</mark>${esc(s.slice(i+q.length))}`},
+  lit(s,q){q=q.replace(/\bko(?=$|[^a-z])/gi,'k.o.');const i=s.toLowerCase().indexOf(q.toLowerCase());if(i<0){const ws=q.toLowerCase().split(/[^a-z0-9.]+/).filter(w=>w.length>2).map(w=>w.length>5?w.replace(/(?:ing|es|s)$/,''):w);return ws.length?s.split(/(\s+)/).map(x=>{const w=ws.find(w=>x.toLowerCase().startsWith(w));return w?`<mark>${esc(x.slice(0,w.length))}</mark>${esc(x.slice(w.length))}`:esc(x)}).join(''):esc(s)}return `${esc(s.slice(0,i))}<mark>${esc(s.slice(i,i+q.length))}</mark>${esc(s.slice(i+q.length))}`},
   drop(w){const sg=SB.shown=SB.b.suggest(w.p.terms,w.p.q||'',w.keep,w.only||null,SB.turn);if(!sg)return '';
     const last=SB.b.tail(w.p.q).s,n=w.leaders?'sbLeads':'sbCards';
     return (sg.does?`<div class="sb-turn" role="group" aria-label="${esc(W('sbTurn'))}"><span class="qs-seg">${SB.TURNS.map(([v,w])=>`<button data-sbturn="${v}" class="${sg.at===v?'on':''}" aria-pressed="${sg.at===v}">${esc(W(w))}</button>`).join('')}</span></div>`:'')
       +(sg.meant?`<button data-sbmeant><span>${esc(W('sbMeant'))} <mark>${esc(sg.meant.word)}</mark>?</span></button>`:'')
-      +sg.groups.map((g,a)=>`<div class="sb-h">${esc(g.head)}</div>${g.items.map((x,b)=>`<button data-sbpick="${a},${b}"><span>${SB.lit(TERMS.label(x.t.at?{...x.t,at:''}:x.t,1),last)}</span><i>${esc(W(n,x.n))}</i></button>`).join('')}`).join('')
+      +sg.groups.map((g,a)=>`<div class="sb-h">${esc(g.head)}</div>${g.items.map((x,b)=>`<button data-sbpick="${a},${b}"><span>${SB.lit(TERMS.label(x.t.at?{...x.t,at:''}:x.t,1),last)}</span>${SB.parts(x.t)}<i>${esc(W(n,x.n))}</i></button>`).join('')}`).join('')
       ||`<p class="sub">${esc(W('sbNothing',last,!w.p.all||(w.p.cols||[]).length||(w.p.cost||[]).length))}</p>`},
+  /* an effect that covers several names each of them, small, under its own name */
+  parts(t){const o=t.k==='our'&&OURTAGS.find(o=>o.id===t.v);return o&&o.parts?`<small>${esc(o.parts)}</small>`:''},
   /* the drop-down and the × follow what's typed; the rest of the bar stays as it is, so the keyboard stays up */
   paint(){const all=document.querySelectorAll('.sb'),el=all[all.length-1],w=el&&SB.at();if(!w)return;
     const d=el.querySelector('.sb-drop'),h=SB.isOpen?SB.drop(w):'';d.innerHTML=h;d.hidden=!h;d.scrollTop=0;el.classList.toggle('open',!!h);

@@ -528,7 +528,7 @@ Checks: "typing what a card does" in `tests/pieces/search.cjs`. The kinds are in
 
 | Check | Date | Result |
 |---|---|---|
-| Typing trash, k.o., life or cost drops down every kind of it (opponent's character, your own, life, hand, deck), under "what it does to your opponent" and "what it does for you" | 2027-01-01 | ✓ |
+| Typing trash, k.o., life or cost drops down every kind of it (opponent's character, your own, life, hand, deck), under "effects on opponent's side" and "effects on your side" | 2027-01-02 | ✓ |
 | "trash opponents life" or "trash your character" goes straight to that one; the number beside each choice is what tapping it gives | 2027-01-01 | ✓ |
 | No card that says it trashes an opponent's character, its own, a life or a hand card is missing from its choice | 2027-01-01 | ✓ |
 | Typing trash and leaving it there finds the same cards as before; names, colors and abilities still come first when that's what you typed | 2027-01-01 | ✓ |
@@ -547,3 +547,14 @@ Read by hand: 120 cards picked at random, in two lots of 60. First lot: 4 had so
 | Every card of every effect works on your turn, your opponent's, or both; none lost in the split; 22 cards read by hand are right | 2027-01-01 | ✓ |
 | The turn buttons keep the keyboard and the drop-down, change the numbers, go on the tag, survive refresh, start over with the next search; typing the turn works too | 2027-01-01 | ✓ |
 | Advanced search has the same turn choice, and changing it there changes the tag | 2027-01-01 | ✓ |
+
+## Search effects in exact game terms (Z, 2027-01-02)
+| What | Checked | Result |
+|---|---|---|
+| Every effect is named in the cards' own words, none casual; one effect per line | 2027-01-02 | ✓ |
+| One that covers several (Remove opponent's Character, Protect your Character…) names each, with commas, and finds exactly those added up | 2027-01-02 | ✓ |
+| Typing "cost" only offers effects that say cost (resting your DON!! no longer shows) | 2027-01-02 | ✓ |
+| Resting your Character, Leader, Stage and DON!! are apart; so are can't be K.O.'d in battle, by effects, can't be removed, and "instead"; 24 cards read by hand | 2027-01-02 | ✓ |
+| Older names and short words (searcher, mill, plays from trash) still work; a plain word by itself is still just that word | 2027-01-02 | ✓ |
+| Headings are bigger, in another color, with a bar; card counts are smaller; easy to read in all six themes | 2027-01-02 | ✓ |
+| Advanced lists them by side, then Character / cost and power / hand, deck, trash / Life / DON!!; nothing runs off the screen | 2027-01-02 | ✓ |

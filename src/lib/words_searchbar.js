@@ -11,7 +11,9 @@ Object.assign(WORDS,{
   sbInstead:  [w=>`search ${w} instead`,w=>`Search ${w} instead`],
   sbAny:      [q=>`any “${q}”`,q=>`Any “${q}”`],
   // the headings in the drop-down
-  shType:['type','Type'], shName:['card name','Card name'], shAbility:['ability','Ability'], shDoes:['what it does','What it does'], shDoesOpp:["what it does to your opponent",'What it does to your opponent'], shDoesYou:['what it does for you','What it does for you'], shDoesAny:['either side','Either side'],
+  shType:['type','Type'], shName:['card name','Card name'], shAbility:['ability','Ability'], shDoes:['what it does','What it does'], shDoesOpp:["effects on opponent's side","Effects on opponent's side"], shDoesYou:['effects on your side','Effects on your side'], shDoesAny:['effects on either side, or both','Effects on either side, or both'],
+  // the small headings under those, in advanced search
+  zc:['Character, Leader, Stage','Character, Leader, Stage'], zp:['Cost, power, Counter','Cost, power, Counter'], zh:['Hand, deck, trash','Hand, deck, trash'], zl:['Life','Life'], zd:['DON!!','DON!!'], zr:['Other','Other'],
   // whose turn an effect works on
   sbTurn:['whose turn it works on','Whose turn it works on'], trnAny:['any turn','Any turn'], trnYours:['your turn','Your turn'], trnTheirs:["opponent's turn","Opponent's turn"],
   onYours:[x=>`${x}, on your turn`,x=>`${x}, on your turn`], onTheirs:[x=>`${x}, on opponent's turn`,x=>`${x}, on opponent's turn`],
