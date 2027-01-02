@@ -48,5 +48,3 @@ select.qs-num{appearance:none;-webkit-appearance:none;text-align:center;text-ali
 .fl-side{margin:14px 0 0;padding:3px 0 3px 10px;font-size:17px;line-height:1.25;font-weight:800;color:var(--accent2);border-left:4px solid var(--accent2)}.fl-side::first-letter{text-transform:uppercase}.fl-side+.fl-row{display:none}
 .fl-sub{margin:2px 0 -4px;font-size:13.5px;font-weight:700;color:var(--sub)}
 .fl-list .fl-row .lb-pill{height:auto;min-height:36px;padding-top:6px;padding-bottom:6px;white-space:normal;text-align:left;line-height:1.25;flex:0 1 auto;max-width:100%;border-radius:18px}.fl-list .lb-pill small{display:block;font-size:12.5px;font-weight:500;color:var(--sub)}
-/* a long tag stays beside the magnifying glass and wraps inside itself */
-.sb .sc-tag{max-width:calc(100% - 34px)}
